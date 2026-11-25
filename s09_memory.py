@@ -254,7 +254,8 @@ class ProjectMemory:
 
 
 def run_agent(parser, args, auto, *, chapter=CHAPTER, memory_store=None, journal=None,
-              extra_tools=(), internal_handlers=None, extra_instruction="", background=None, scheduler=None, team=None):
+              extra_tools=(), internal_handlers=None, extra_instruction="", background=None, scheduler=None, team=None,
+              mcp_enabled=False, workflow_enabled=False):
     evidence = None
     review = nullcontext()
     if journal is not None:
@@ -301,11 +302,13 @@ def run_agent(parser, args, auto, *, chapter=CHAPTER, memory_store=None, journal
             background=background,
             scheduler=scheduler,
             team=team,
+            mcp_enabled=mcp_enabled,
+            workflow_enabled=workflow_enabled,
         )
 
 
 def main(*, chapter=CHAPTER, task_board_type=None, task_tools=(), task_instruction="", background_factory=None,
-         scheduler_type=None, scheduler_tools=(), team_type=None, team_tools=()):
+         scheduler_type=None, scheduler_tools=(), team_type=None, team_tools=(), mcp_enabled=False, workflow_enabled=False):
     parser = s08.make_parser(chapter)
     database = parser.add_mutually_exclusive_group()
     database.add_argument("--db-check", action="store_true", help="test PostgreSQL connectivity without changing data")
@@ -324,7 +327,7 @@ def main(*, chapter=CHAPTER, task_board_type=None, task_tools=(), task_instructi
     if args.context_chars <= 0:
         parser.error("--context-chars must be positive")
     if not (args.db_check or args.db_init or args.postgres):
-        run_agent(parser, args, mode == "on", chapter=chapter)
+        run_agent(parser, args, mode == "on", chapter=chapter, mcp_enabled=mcp_enabled, workflow_enabled=workflow_enabled)
         return
 
     from postgres_store import DatabaseError, PostgresJournal, PostgresMemories, connect
@@ -358,7 +361,8 @@ def main(*, chapter=CHAPTER, task_board_type=None, task_tools=(), task_instructi
                 handlers.update({tool["function"]["name"]: team.dispatch for tool in team_tools})
             run_agent(parser, args, mode == "on", chapter=chapter, memory_store=PostgresMemories(db, workspace_id, actor),
                       journal=journal, extra_tools=(*task_tools, *scheduler_tools, *team_tools), internal_handlers=handlers,
-                      extra_instruction=task_instruction, background=background, scheduler=scheduler, team=team)
+                      extra_instruction=task_instruction, background=background, scheduler=scheduler, team=team,
+                      mcp_enabled=mcp_enabled, workflow_enabled=workflow_enabled)
     except DatabaseError as exc:
         parser.exit(1, f"{exc}\n")
 

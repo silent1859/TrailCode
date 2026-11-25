@@ -4,7 +4,7 @@ import s01_agent_loop as s01
 import s02_tool_use as s02
 
 
-READ_ONLY_TOOLS = {"glob", "read_file"}
+READ_ONLY_TOOLS = {"glob", "grep", "read_file"}
 CONFIRM_TOOLS = {"write_file", "edit_file", "run_command"}
 ARGUMENT_LABELS = {
     "command": "命令",
@@ -15,7 +15,7 @@ ARGUMENT_LABELS = {
     "new_text": "替换后的内容",
 }
 TOOL_INSTRUCTION = (
-    "按路径找文件用 glob，查看行号和内容用 read_file。"
+    "按路径找文件用 glob，按内容定位用 grep，查看具体代码用 read_file。"
     "创建文件用 write_file，编辑已有文件时先读取，再用 edit_file。"
     "写文件、编辑文件和运行命令需要用户逐次确认。"
     "收到 permission_denied 时，说明该操作未执行，不要重试或绕过该决定。"
@@ -29,7 +29,8 @@ def ask_permission(tool_name, args, workspace, *, target=None):
         print(f"  目标文件 {str(target)!r}")
     for key, value in args.items():
         # Show the entire argument with line breaks and control characters escaped.
-        print(f"  {ARGUMENT_LABELS[key]} {value!r}")
+        label = ARGUMENT_LABELS.get(key, repr(key))
+        print(f"  {label} {value!r}")
     try:
         answer = input("允许本次操作？ [y/N] ")
     except EOFError:

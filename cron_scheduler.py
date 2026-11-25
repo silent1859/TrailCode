@@ -213,7 +213,7 @@ class CronScheduler:
                 return result
 
             messages = [{"role": "system", "content": (
-                f"你正在执行工作区 {workspace} 的一项定时任务。仅用 glob 和 read_file 查看工作区。"
+                f"你正在执行工作区 {workspace} 的一项定时任务。用 glob、grep 和 read_file 查看工作区。"
                 "依据工具证据给出简报，说明无法完成的步骤，遇到需要交互审批的操作应停止该步骤。"
             )}, {"role": "user", "content": prompt}]
             print(f"\n[定时] cron_{run.job_id.hex} 开始执行")

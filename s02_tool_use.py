@@ -9,7 +9,7 @@ import shutil
 from tempfile import TemporaryDirectory
 
 import s01_agent_loop as s01
-from search_tools import glob_files
+from search_tools import MAX_PATTERN_CHARS, glob_files, grep_files
 
 
 DEFAULT_LINE_COUNT = 50
@@ -77,6 +77,24 @@ TOOLS = [*s01.TOOLS, {
         "parameters": {
             "type": "object",
             "properties": {"pattern": {"type": "string"}},
+            "required": ["pattern"],
+            "additionalProperties": False,
+        },
+    },
+}, {
+    "type": "function",
+    "function": {
+        "name": "grep",
+        "description": "Search workspace contents and return matching paths, line numbers, and short previews. "
+                       "Files larger than 2 MiB are skipped. Narrow the pattern or glob if results are truncated.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "pattern": {"type": "string", "minLength": 1, "maxLength": MAX_PATTERN_CHARS,
+                            "description": "Literal text unless regex is enabled"},
+                "glob": {"type": "string", "description": "Optional workspace-relative file pattern, e.g. **/*.py"},
+                "regex": {"type": "boolean", "default": False},
+            },
             "required": ["pattern"],
             "additionalProperties": False,
         },
@@ -255,6 +273,7 @@ TOOL_HANDLERS = {
     "write_file": workspace_tool(write_file),
     "edit_file": workspace_tool(edit_file),
     "glob": workspace_tool(glob_files),
+    "grep": workspace_tool(grep_files),
 }
 EDIT_WITH_DETAILS = workspace_tool(edit_file, include_details=True)
 
@@ -274,7 +293,7 @@ if __name__ == "__main__":
         tools=TOOLS,
         tool_executor=execute_tool,
         tool_instruction=(
-            "按路径找文件用 glob。阅读工作区文本用 read_file，可指定起始行和行数，结果含原始行号。"
+            "按路径找文件用 glob，按内容定位用 grep。阅读工作区文本用 read_file，可指定起始行和行数。"
             "创建文件用 write_file，修改已有文件时先读取，再用 edit_file 精确替换。"
         ),
     )

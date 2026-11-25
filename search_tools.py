@@ -1,11 +1,18 @@
-"""Find workspace files by their path pattern using ripgrep."""
+"""Find workspace paths and matching lines using ripgrep."""
 
+from base64 import b64decode
+import json
 from pathlib import Path, PureWindowsPath
 import subprocess
+from tempfile import TemporaryFile
 
 
 MAX_FILES = 100
+MAX_MATCHES = 40
+MAX_PREVIEW_CHARS = 240
+MAX_PATTERN_CHARS = 1_000
 SEARCH_TIMEOUT = 10
+GREP_EXCLUSIONS = ("--iglob=!*.env", "--iglob=!.env.*", "--iglob=!.git", "--iglob=!.codeagent", "--iglob=!.venv")
 
 
 def glob_option(pattern):
@@ -18,11 +25,11 @@ def glob_option(pattern):
     return f"--glob={pattern}"
 
 
-def run_rg(workspace, *args):
+def run_rg(workspace, *args, stdout=subprocess.PIPE):
     try:
         result = subprocess.run(
             ["rg", "--no-config", "--color=never", "--sort=path", *args],
-            cwd=workspace, stdin=subprocess.DEVNULL, capture_output=True,
+            cwd=workspace, stdin=subprocess.DEVNULL, stdout=stdout, stderr=subprocess.PIPE,
             encoding="utf-8", errors="replace", timeout=SEARCH_TIMEOUT,
         )
     except FileNotFoundError as exc:
@@ -44,3 +51,50 @@ def glob_files(workspace, *, pattern):
         "paths": [Path(path).as_posix() for path in paths[:MAX_FILES]],
         "truncated": len(paths) > MAX_FILES,
     }
+
+
+def rg_bytes(value):
+    return value["text"].encode("utf-8") if "text" in value else b64decode(value["bytes"])
+
+
+def line_preview(data):
+    raw = rg_bytes(data["lines"])
+    text = raw.decode("utf-8", errors="replace").rstrip("\r\n")
+    if len(text) <= MAX_PREVIEW_CHARS:
+        return text
+    offset = data["submatches"][0]["start"] if data["submatches"] else 0
+    match_char = len(raw[:offset].decode("utf-8", errors="replace"))
+    start = max(0, min(match_char - MAX_PREVIEW_CHARS // 3, len(text) - MAX_PREVIEW_CHARS))
+    end = start + MAX_PREVIEW_CHARS
+    return ("…" if start else "") + text[start:end] + ("…" if end < len(text) else "")
+
+
+def grep_files(workspace, *, pattern, glob=None, regex=False):
+    if (not isinstance(pattern, str) or not 1 <= len(pattern) <= MAX_PATTERN_CHARS
+            or any(char in pattern for char in "\0\r\n")):
+        return {"error": f"'pattern' must be a single line of 1-{MAX_PATTERN_CHARS} characters"}
+    if type(regex) is not bool:
+        return {"error": "'regex' must be a boolean"}
+
+    matches = []
+    try:
+        options = ["--json", "--max-filesize=2M", f"--max-count={MAX_MATCHES + 1}"]
+        if not regex:
+            options.append("--fixed-strings")
+        if glob is not None:
+            options.append(glob_option(glob))
+        with TemporaryFile(mode="w+t", encoding="utf-8") as output:
+            run_rg(workspace, *options, *GREP_EXCLUSIONS, "--", pattern, ".", stdout=output)
+            output.seek(0)
+            for line in output:
+                record = json.loads(line)
+                if record["type"] != "match":
+                    continue
+                if len(matches) == MAX_MATCHES:
+                    return {"matches": matches, "truncated": True}
+                data = record["data"]
+                path = rg_bytes(data["path"]).decode("utf-8", errors="replace")
+                matches.append({"path": Path(path).as_posix(), "line": data["line_number"], "text": line_preview(data)})
+    except (OSError, RuntimeError, ValueError) as exc:
+        return {"error": str(exc)}
+    return {"matches": matches, "truncated": False}

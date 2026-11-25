@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+from threading import Lock
 
 
 MAX_MODEL_CALLS = 8
@@ -107,10 +108,14 @@ class ContextCapacityError(ValueError):
 
 def agent_loop(client, model, messages, workspace, *, tools=TOOLS, tool_executor=execute_tool,
                after_tool_round=None, max_model_calls=MAX_MODEL_CALLS, prepare_request=None, on_complete=None,
-               journal=None, on_model_response=None, stop_requested=None):
+               journal=None, on_model_response=None, stop_requested=None, tool_pool=None, goal=None):
     model_calls = 0
     turn_start = max(0, len(messages) - 1)
     thinking = {"thinking": {"type": "disabled"}}
+    goal_active = goal is not None and goal.active
+    limit_reason = f"已达到 {max_model_calls} 次模型请求上限。"
+    if goal_active:
+        goal.begin_turn()
 
     def request_json(prompt, max_tokens=1800, *, reserve=1):
         nonlocal model_calls
@@ -144,28 +149,49 @@ def agent_loop(client, model, messages, workspace, *, tools=TOOLS, tool_executor
     while model_calls < max_model_calls:
         if stop_requested is not None and stop_requested():
             return "本轮执行已停止。"
+        round_tools, round_executor = tool_pool() if tool_pool is not None else (tools, tool_executor)
         try:
-            request = messages if prepare_request is None else prepare_request(messages, tools, request_json)
+            request = messages if prepare_request is None else prepare_request(messages, round_tools, request_json)
         except ContextCapacityError as exc:
-            return f"本轮未完成，上下文整理失败：{exc}"
+            reason = f"本轮未完成，上下文整理失败：{exc}"
+            return goal.pause(reason) if goal_active else reason
         model_calls += 1
         if journal is not None:
             journal.model_call()
-        response = client.chat.completions.create(
-            model=model, messages=request, tools=tools, extra_body=thinking,
-        )
+        tool_options = {"tools": round_tools} if round_tools else {}
+        response = client.chat.completions.create(model=model, messages=request, extra_body=thinking, **tool_options)
         if stop_requested is not None and stop_requested():
             return "本轮执行已停止。"
         choice = response.choices[0]
         message = choice.message
         if choice.finish_reason not in {"stop", "tool_calls"}:
-            return f"本轮未完成，模型结束原因：{choice.finish_reason}。"
+            reason = f"本轮未完成，模型结束原因：{choice.finish_reason}。"
+            return goal.pause(reason) if goal_active else reason
         if on_model_response is not None:
             on_model_response()
         messages.append(message.model_dump(include={"role", "content", "tool_calls"}, exclude_none=True))
         if journal is not None:
             journal.record_history(messages)
         if not message.tool_calls:
+            goal_summary = ""
+            if goal_active:
+                if model_calls >= max_model_calls:
+                    return goal.pause(limit_reason)
+                if choice.finish_reason != "stop":
+                    return goal.pause("主模型没有给出完整的收尾结果。")
+                decision = goal.evaluate(messages, lambda prompt: request_json(prompt, 512, reserve=0))
+                if decision.action == "continue":
+                    if model_calls >= max_model_calls:
+                        return goal.pause(f"{limit_reason}{decision.reason}")
+                    messages.append({"role": "user", "content": f"[Goal 验收反馈] {decision.reason}\n继续处理尚未满足的条件。"})
+                    if journal is not None:
+                        journal.record_history(messages)
+                    continue
+                if decision.action == "pause":
+                    return goal.pause(decision.reason)
+                if decision.action == "impossible":
+                    return f"[Goal] 无法达成。{decision.reason}"
+                goal_summary = f"[Goal] 已达成。{decision.reason}\n"
             if journal is not None:
                 journal.responded = choice.finish_reason == "stop" and bool(message.content)
             if on_complete is not None and choice.finish_reason == "stop" and message.content:
@@ -173,12 +199,19 @@ def agent_loop(client, model, messages, workspace, *, tools=TOOLS, tool_executor
                     return request_json(prompt, max_tokens, reserve=0)
 
                 on_complete(messages[turn_start:], request_after_answer)
-            return message.content or "模型没有返回文字。"
+            return goal_summary + (message.content or "模型没有返回文字。")
 
         results = []
+        denied = False
         try:
-            for call in message.tool_calls:
-                results.append((call, tool_executor(call, workspace)))
+            for index, call in enumerate(message.tool_calls):
+                result = round_executor(call, workspace)
+                results.append((call, result))
+                if goal_active and result.get("status") == "permission_denied":
+                    denied = True
+                    results.extend((pending, {"error": "Tool was skipped after a permission denial"})
+                                   for pending in message.tool_calls[index + 1:])
+                    break
         except BaseException:
             interrupted = len(results)
             for index, call in enumerate(message.tool_calls[interrupted:], start=interrupted):
@@ -189,7 +222,11 @@ def agent_loop(client, model, messages, workspace, *, tools=TOOLS, tool_executor
         if after_tool_round is not None:
             after_tool_round(results)
         append_tool_results(results)
+        if denied:
+            return goal.pause("本轮有工具调用未获授权。")
 
+    if goal_active:
+        return goal.pause(limit_reason)
     return f"已达到 {max_model_calls} 次模型请求上限，模型未给出最终回答。"
 
 
@@ -203,7 +240,8 @@ def make_parser(chapter):
 def main(*, chapter="s01 Agent Loop", tools=TOOLS, tool_executor=execute_tool, tool_instruction="",
          on_prompt=None, on_stop=None, after_tool_round=None, max_model_calls=MAX_MODEL_CALLS,
          make_tool_executor=None, parser=None, args=None, prepare_request=None, on_complete=None,
-         handle_command=None, journal=None, background=None, on_model_response=None, scheduler=None, team=None):
+         handle_command=None, journal=None, background=None, on_model_response=None, scheduler=None, team=None,
+         tool_pool=None, make_tool_pool=None, goal=None):
     if parser is None:
         parser = make_parser(chapter)
     if args is None:
@@ -237,10 +275,17 @@ def main(*, chapter="s01 Agent Loop", tools=TOOLS, tool_executor=execute_tool, t
 
     cron_session = scheduler.running(model, workspace, open_client) if scheduler is not None else nullcontext()
     team_session = team.running(model, workspace, open_client) if team is not None else nullcontext()
-    agent_lock = scheduler.agent_lock if scheduler is not None else nullcontext()
-    with open_client(60) as client, session, worker_session, cron_session, team_session:
+    agent_lock = scheduler.agent_lock if scheduler is not None else Lock()
+    report_session = nullcontext()
+    if team is not None and team.auto_report:
+        from team_notifications import listen_for_team_results
+
+        report_session = listen_for_team_results(team, agent_lock, open_client, agent_loop, model, workspace, messages, journal)
+    with open_client(60) as client, session, worker_session, cron_session, team_session, report_session:
         if make_tool_executor is not None:
             tool_executor = make_tool_executor(client, model)
+        if make_tool_pool is not None:
+            tool_pool = make_tool_pool(client, model)
         while True:
             try:
                 query = input("你 > ").strip()
@@ -251,6 +296,10 @@ def main(*, chapter="s01 Agent Loop", tools=TOOLS, tool_executor=execute_tool, t
                 if team is not None and team.handle_command(query):
                     continue
                 with agent_lock:
+                    if goal is not None:
+                        query = goal.command(query, len(messages))
+                        if query is None:
+                            continue
                     if handle_command is not None and handle_command(query):
                         continue
                     if on_prompt is not None:
@@ -265,7 +314,7 @@ def main(*, chapter="s01 Agent Loop", tools=TOOLS, tool_executor=execute_tool, t
                                                 tools=tools, tool_executor=tool_executor,
                                                 after_tool_round=after_tool_round, max_model_calls=max_model_calls,
                                                 prepare_request=prepare_request, on_complete=on_complete, journal=journal,
-                                                on_model_response=on_model_response)
+                                                on_model_response=on_model_response, tool_pool=tool_pool, goal=goal)
                         finally:
                             if on_stop is not None:
                                 on_stop(messages[turn_start:])
@@ -274,7 +323,10 @@ def main(*, chapter="s01 Agent Loop", tools=TOOLS, tool_executor=execute_tool, t
                 print()
                 break
             except APIError as exc:
-                print(f"DeepSeek 请求失败：{exc}")
+                if goal is not None and goal.active:
+                    print(goal.pause(f"DeepSeek 请求失败（{type(exc).__name__}）。"))
+                else:
+                    print(f"DeepSeek 请求失败：{exc}")
 
 
 if __name__ == "__main__":

@@ -156,11 +156,13 @@ def check_permission(call, workspace):
 def main(*, chapter="s06 Subagent", extra_tools=(), internal_handlers=None,
          extra_instruction="", parser=None, args=None, prepare_request=None, full_command_output=False,
          on_complete=None, handle_command=None, journal=None, background=None, on_model_response=None, scheduler=None,
-         team=None):
+         team=None, mcp_enabled=False, workflow_enabled=False):
     todo = s05.TodoManager()
     internal_handlers = internal_handlers or {}
 
     def permission_hook(call, workspace):
+        if workflow_enabled and call.function.name == "Workflow":
+            return None
         if scheduler is not None and call.function.name == "schedule_cron":
             return scheduler.check_permission(call, workspace)
         if call.function.name in internal_handlers:
@@ -182,23 +184,53 @@ def main(*, chapter="s06 Subagent", extra_tools=(), internal_handlers=None,
     hooks = s04.create_hooks(permission_hook=permission_hook)
     hooks.register("UserPromptSubmit", todo.start_turn)
 
+    additional_approval = scheduler.approval_required if scheduler is not None else None
+
+    def parent_dispatch(client, model):
+        def dispatch(call, workspace):
+            if workflow_enabled and call.function.name == "Workflow":
+                return dispatch_workflow(client, model, call, workspace)
+            return dispatch_local(call, workspace)
+
+        return partial(dispatch_parent_tool, client, model, dispatch, journal=journal,
+                       context_chars=getattr(args, "context_chars", None))
+
     def make_tool_executor(client, model):
-        dispatch = partial(dispatch_parent_tool, client, model, dispatch_local, journal=journal,
-                           context_chars=getattr(args, "context_chars", None))
-        return partial(s04.execute_tool, hooks, dispatch_with_operation=dispatch, journal=journal, background=background,
-                       additional_approval=scheduler.approval_required if scheduler is not None else None)
+        return partial(s04.execute_tool, hooks, dispatch_with_operation=parent_dispatch(client, model),
+                       journal=journal, background=background, additional_approval=additional_approval)
 
     available_tools = [background.command_tool if background is not None and tool["function"]["name"] == "run_command"
                        else tool for tool in TOOLS]
+    available_tools.extend(extra_tools)
+    if workflow_enabled:
+        from workflow_runtime import WORKFLOW_INSTRUCTION, WORKFLOW_TOOL, dispatch_workflow
+
+        available_tools.append(WORKFLOW_TOOL)
+        extra_instruction += WORKFLOW_INSTRUCTION
+
+    make_tool_pool = None
+    if mcp_enabled:
+        from mcp_runtime import MCPState
+        from s14_mcp_plugin import MCP_INSTRUCTION, build_tool_pool
+
+        extra_instruction += MCP_INSTRUCTION
+
+        def make_tool_pool(client, model):
+            mcp = MCPState(available_tools, {})
+            return partial(build_tool_pool, mcp, permission_hook=permission_hook,
+                           dispatch_with_operation=parent_dispatch(client, model), journal=journal,
+                           background=background, additional_approval=additional_approval)
+
     s01.main(
         chapter=chapter,
-        tools=[*available_tools, *extra_tools],
+        tools=available_tools,
         tool_instruction=TOOL_INSTRUCTION + extra_instruction,
         on_prompt=lambda query: hooks.trigger("UserPromptSubmit", query),
         on_stop=lambda messages: hooks.trigger("Stop", messages),
         after_tool_round=todo.after_tool_round,
         max_model_calls=s05.MAX_MODEL_CALLS,
-        make_tool_executor=make_tool_executor,
+        make_tool_executor=make_tool_executor if make_tool_pool is None else None,
+        make_tool_pool=make_tool_pool,
         parser=parser,
         args=args,
         prepare_request=(partial(prepare_request, todo=todo) if prepare_request is not None else None),

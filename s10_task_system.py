@@ -5,11 +5,11 @@ from task_board import TOOLS, TaskBoard
 
 
 def main(*, chapter="s10 Task System", background_factory=None, extra_instruction="", scheduler_type=None,
-         scheduler_tools=(), team_type=None, team_tools=()):
+         scheduler_tools=(), team_type=None, team_tools=(), mcp_enabled=False, workflow_enabled=False):
     s09.main(
         chapter=chapter, task_board_type=TaskBoard, task_tools=TOOLS, background_factory=background_factory,
         scheduler_type=scheduler_type, scheduler_tools=scheduler_tools,
-        team_type=team_type, team_tools=team_tools,
+        team_type=team_type, team_tools=team_tools, mcp_enabled=mcp_enabled, workflow_enabled=workflow_enabled,
         task_instruction=(
             "对于需要跨会话跟踪、有依赖或用户要求登记的工作，使用持久任务工具。"
             "TodoWrite 是当前任务的临时清单。先创建前置任务，再把程序返回的任务 ID 填入 blockedBy。"

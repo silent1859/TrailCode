@@ -67,12 +67,14 @@ def worker_name(worker):
 
 
 class TeamRuntime:
-    def __init__(self, journal, dsn, context_chars):
+    def __init__(self, journal, dsn, context_chars, *, auto_report=False):
         self.journal, self.dsn, self.context_chars = journal, dsn, context_chars
         self.store = TeamStore(journal)
         self.lock = Lock()
         self.git_lock = Lock()
         self.stop = Event()
+        self.auto_report = auto_report
+        self.results_ready = Event()
         self.workers = {}
         self.approvals = {}
         self.reports = {}
@@ -214,6 +216,8 @@ class TeamRuntime:
                 finished = store.finish(job, worker.id, item, final_status, content, state)
                 if not finished:
                     self.reports.pop(job, None)
+            if self.auto_report:
+                self.results_ready.set()
             detail = (report.get("summary") or report.get("error") or "")[:240]
             if contains_secret(str(report)):
                 detail = ""
@@ -297,11 +301,19 @@ class TeamRuntime:
 
     def collect_messages(self):
         messages = []
-        for job, ident, status, name, path, branch, context, stored in self.store.deliveries():
+        rows = self.store.pending_deliveries() if self.auto_report else self.store.deliveries()
+        for job, ident, status, name, path, branch, context, stored in rows:
             with self.lock:
-                report = self.reports.pop(job, stored)
+                report = self.reports.get(job, stored) if self.auto_report else self.reports.pop(job, stored)
             event = {"event": "team_result", "job_id": f"teamjob_{job.hex}", "task_id": task_id(ident),
                      "status": status, "worker": name, "worktree": path, "branch": branch,
                      "context_id": str(context) if context else None, "report": report}
             messages.append({"role": "user", "content": json.dumps(event, ensure_ascii=False), "_team_event": str(job)})
         return messages
+
+    def acknowledge_messages(self, messages):
+        jobs = [UUID(message["_team_event"]) for message in messages]
+        self.store.acknowledge_deliveries(jobs)
+        with self.lock:
+            for job in jobs:
+                self.reports.pop(job, None)

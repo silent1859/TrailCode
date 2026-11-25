@@ -51,7 +51,8 @@ def make_parser(chapter=CHAPTER):
 
 def main(*, chapter=CHAPTER, parser=None, args=None, extra_tools=(), internal_handlers=None,
          extra_instruction="", prepare_request=None, full_command_output=False, on_complete=None,
-         handle_command=None, journal=None, background=None, on_model_response=None, scheduler=None, team=None):
+         handle_command=None, journal=None, background=None, on_model_response=None, scheduler=None, team=None,
+         mcp_enabled=False, workflow_enabled=False):
     if parser is None:
         parser = make_parser(chapter)
     if args is None:
@@ -85,6 +86,8 @@ def main(*, chapter=CHAPTER, parser=None, args=None, extra_tools=(), internal_ha
         background=background,
         scheduler=scheduler,
         team=team,
+        mcp_enabled=mcp_enabled,
+        workflow_enabled=workflow_enabled,
     )
 
 

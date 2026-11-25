@@ -125,6 +125,21 @@ class TeamStore:
             (self.session,),
         ).fetchall()
 
+    def pending_deliveries(self):
+        return self.db.execute(
+            """SELECT j.id, j.work_item_id, j.status, w.name, j.worktree_path, j.branch, j.context_id, j.content
+               FROM codeagent.team_jobs j LEFT JOIN codeagent.team_workers w ON w.id = j.worker_id
+               WHERE j.lead_session_id = %s AND j.ended_at IS NOT NULL AND j.delivered_at IS NULL
+               ORDER BY j.ended_at, j.id LIMIT 20""", (self.session,),
+        ).fetchall()
+
+    def acknowledge_deliveries(self, jobs):
+        self.db.execute(
+            """UPDATE codeagent.team_jobs SET delivered_at = now()
+               WHERE lead_session_id = %s AND id = ANY(%s::uuid[])
+                 AND ended_at IS NOT NULL AND delivered_at IS NULL""", (self.session, jobs),
+        )
+
     def close(self):
         with self.db.transaction():
             self.board.lock_workspace()

@@ -544,7 +544,7 @@ def make_parser(chapter=CHAPTER):
 
 def main(*, chapter=CHAPTER, parser=None, args=None, recall_memory=None, on_complete=None,
          handle_command=None, extra_instruction="", journal=None, extra_tools=(), internal_handlers=None,
-         background=None, scheduler=None, team=None):
+         background=None, scheduler=None, team=None, mcp_enabled=False, workflow_enabled=False):
     if parser is None:
         parser = make_parser(chapter)
     if args is None:
@@ -558,7 +558,7 @@ def main(*, chapter=CHAPTER, parser=None, args=None, recall_memory=None, on_comp
     def prepare(messages, tools, request_json, *, todo):
         if background is not None:
             messages.extend(background.collect_messages())
-        if team is not None:
+        if team is not None and not team.auto_report:
             messages.extend(team.collect_messages())
         memories = () if recall_memory is None else recall_memory(messages, request_json)
         return context.prepare(messages, tools, request_json, todo=todo, memories=memories)
@@ -587,6 +587,8 @@ def main(*, chapter=CHAPTER, parser=None, args=None, recall_memory=None, on_comp
         background=background,
         scheduler=scheduler,
         team=team,
+        mcp_enabled=mcp_enabled,
+        workflow_enabled=workflow_enabled,
     )
 
 

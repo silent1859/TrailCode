@@ -7,11 +7,11 @@ from s12_cron_scheduler import CRON_INSTRUCTION
 from team_runtime import TeamRuntime, TOOLS
 
 
-if __name__ == "__main__":
+def main(*, chapter="s13 Agent Teams", team_type=TeamRuntime, mcp_enabled=False, workflow_enabled=False):
     s10.main(
-        chapter="s13 Agent Teams", background_factory=background_factory,
+        chapter=chapter, background_factory=background_factory,
         scheduler_type=CronScheduler, scheduler_tools=CRON_TOOLS,
-        team_type=TeamRuntime, team_tools=TOOLS,
+        team_type=team_type, team_tools=TOOLS, mcp_enabled=mcp_enabled, workflow_enabled=workflow_enabled,
         extra_instruction=BACKGROUND_INSTRUCTION + CRON_INSTRUCTION + (
             "用户同意并行分工后，先创建工作项，再用 queue_team_task 登记允许队友领取的任务，"
             "用 spawn_teammate 启动队友。队友空闲时从队列认领依赖已完成的工作项。"
@@ -21,3 +21,7 @@ if __name__ == "__main__":
             "review 表示 worktree 待集成。复核、集成并在主工作区验证后，才用任务板完成该工作项并解除依赖。"
         ),
     )
+
+
+if __name__ == "__main__":
+    main()
