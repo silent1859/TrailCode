@@ -1,0 +1,216 @@
+"""Chapter 6: delegate a synchronous coding task with an independent context."""
+
+from collections import deque
+from contextlib import nullcontext
+from functools import partial
+import json
+from types import SimpleNamespace
+
+import s01_agent_loop as s01
+import s02_tool_use as s02
+import s03_permission as s03
+import s04_hooks as s04
+import s05_todo_write as s05
+
+
+MAX_SUBAGENT_MODEL_CALLS = 8
+MAX_RETURNED_EVIDENCE = 12
+TOOLS = [*s05.TOOLS, {
+    "type": "function",
+    "function": {
+        "name": "task",
+        "description": "Delegate an investigation, review, or coding task and wait for its report and tool evidence.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "prompt": {
+                    "type": "string", "minLength": 1,
+                    "description": "Self-contained task with scope, relevant project constraints, and expected evidence",
+                },
+            },
+            "required": ["prompt"],
+            "additionalProperties": False,
+        },
+    },
+}]
+TOOL_INSTRUCTION = (
+    s05.TOOL_INSTRUCTION
+    + "可以用 task 委派一项独立的调查、审查或代码实现。任务描述需自包含，传入目标、验收条件及相关项目约束。"
+    "子 Agent 共享工作目录，写文件、编辑与命令执行仍需逐次确认。"
+    "根据它返回的实际改动、验证结果和证据决定如何继续。子 Agent 自有历史，ref_id 只在它的上下文内使用。"
+)
+
+
+def run_subagent(client, model, prompt, workspace, *, context_chars=None, parent_journal=None, parent_execution=None,
+                 journal_scope=None, allowed_tools=None, confirm=None, stop_requested=None):
+    from openai import APIError
+    from s08_context_compact import CORRECT_SUMMARY_TOOL, DEFAULT_CONTEXT_CHARS, SOURCE_TOOL, ContextManager
+
+    messages = [
+        {"role": "system", "content": (
+            f"你是执行同步委派的编程助手，工作目录为 {workspace}。"
+            + s03.TOOL_INSTRUCTION
+            + "按委派范围工作。最终报告实际改动和文件行号、实际运行的命令及其结果、未完成或被拒绝的操作。"
+            "旧历史摘要供核对。需要原文时用 read_context_source，优先使用 source_spans。"
+            "摘要有疑点时先用可见证据核对，需要回查时指定 summary_item_id，证据充分用 correct_summary。"
+            "交回主 Agent 的证据优先用文件行号和实际执行编号。"
+        )},
+        {"role": "user", "content": prompt},
+    ]
+    private_tools = {SOURCE_TOOL["function"]["name"], CORRECT_SUMMARY_TOOL["function"]["name"]}
+    allowed = set(s02.TOOL_HANDLERS) if allowed_tools is None else allowed_tools
+    tools = [entry for entry in s02.TOOLS if entry["function"]["name"] in allowed]
+    tools.extend((SOURCE_TOOL, CORRECT_SUMMARY_TOOL))
+    evidence = deque(maxlen=MAX_RETURNED_EVIDENCE)
+    evidence_count = 0
+
+    def permission_hook(call, root):
+        name = call.function.name
+        if name in private_tools:
+            return None
+        if name not in allowed:
+            return {"error": f"Tool is unavailable to this agent: {name}"}
+        if name in s03.CONFIRM_TOOLS:
+            print("[Subagent] 以下是子 Agent 请求的操作")
+        return s03.check_permission(call, root, confirm=confirm)
+
+    hooks = s04.create_hooks(permission_hook=permission_hook)
+    session = journal_scope
+    if session is None:
+        session = (parent_journal.delegate(model, prompt, parent_execution) if parent_journal is not None
+                   else nullcontext())
+    print("[Subagent] 开始委派任务")
+    result = {}
+    try:
+        with session as journal:
+            context = ContextManager(context_chars or DEFAULT_CONTEXT_CHARS, journal=journal)
+            todo = SimpleNamespace(todos=[])
+            if journal is not None:
+                result["context_id"] = str(journal.context_id)
+                journal.record_history = context.index
+                journal.record_history(messages)
+
+            def dispatch(call, root):
+                name = call.function.name
+                if name in private_tools:
+                    return context.dispatch(call, root)
+                if name == "run_command":
+                    return s01.execute_tool(call, root, full_output=True)
+                return s02.execute_tool(call, root, edit_details=True)
+
+            def execute(call, root):
+                nonlocal evidence_count
+                output = s04.execute_tool(hooks, call, root, dispatch=dispatch, journal=journal)
+                if call.function.name in s03.CONFIRM_TOOLS:
+                    status = output.get("status") or ("failed" if "error" in output or output.get("exit_code", 0)
+                                                     else "succeeded")
+                    evidence.append({"tool": call.function.name, "status": status, **{
+                        key: output[key] for key in ("path", "start_line", "changed", "exit_code", "execution_id")
+                        if key in output
+                    }})
+                    evidence_count += 1
+                return output
+
+            summary = s01.agent_loop(
+                client, model, messages, workspace, tools=tools, tool_executor=execute,
+                max_model_calls=MAX_SUBAGENT_MODEL_CALLS, journal=journal,
+                prepare_request=lambda history, available, ask: context.prepare(history, available, ask, todo=todo),
+                on_model_response=context.note_model_response,
+                stop_requested=stop_requested,
+            )
+            final = messages[-1]
+            completed = final["role"] == "assistant" and bool((final.get("content") or "").strip())
+            result["summary" if completed else "error"] = s01.preview(summary)
+    except APIError as exc:
+        result["error"] = f"Subagent model request failed ({type(exc).__name__})"
+    if evidence:
+        result["tool_evidence"] = list(evidence)
+    if evidence_count > MAX_RETURNED_EVIDENCE:
+        result["omitted_tool_evidence"] = evidence_count - MAX_RETURNED_EVIDENCE
+    print("[Subagent] 委派未完成" if "error" in result else "[Subagent] 委派结束")
+    return result
+
+
+def dispatch_parent_tool(client, model, dispatch, call, workspace, operation, *, journal=None, context_chars=None):
+    if call.function.name != "task":
+        return dispatch(call, workspace)
+    try:
+        args = json.loads(call.function.arguments)
+    except json.JSONDecodeError:
+        return {"error": "Tool arguments must be valid JSON"}
+    if not isinstance(args, dict) or set(args) != {"prompt"}:
+        return {"error": "Expected an object containing only 'prompt'"}
+    prompt = args["prompt"]
+    if not isinstance(prompt, str) or not prompt.strip():
+        return {"error": "'prompt' must be a non-empty string"}
+    return run_subagent(client, model, prompt.strip(), workspace, context_chars=context_chars,
+                        parent_journal=journal, parent_execution=operation)
+
+
+def check_permission(call, workspace):
+    if call.function.name == "task":
+        return None
+    return s05.check_permission(call, workspace)
+
+
+def main(*, chapter="s06 Subagent", extra_tools=(), internal_handlers=None,
+         extra_instruction="", parser=None, args=None, prepare_request=None, full_command_output=False,
+         on_complete=None, handle_command=None, journal=None, background=None, on_model_response=None, scheduler=None,
+         team=None):
+    todo = s05.TodoManager()
+    internal_handlers = internal_handlers or {}
+
+    def permission_hook(call, workspace):
+        if scheduler is not None and call.function.name == "schedule_cron":
+            return scheduler.check_permission(call, workspace)
+        if call.function.name in internal_handlers:
+            return None
+        if background is not None and call.function.name == "run_command":
+            return s03.check_permission(call, workspace, command_parameters=background.command_tool["function"]["parameters"])
+        return check_permission(call, workspace)
+
+    def dispatch_local(call, workspace):
+        handler = internal_handlers.get(call.function.name)
+        if handler is not None:
+            return handler(call, workspace)
+        if full_command_output and call.function.name == "run_command":
+            return s01.execute_tool(call, workspace, full_output=True, allow_background_parameter=background is not None)
+        if full_command_output and call.function.name == "edit_file":
+            return s02.execute_tool(call, workspace, edit_details=True)
+        return todo.dispatch(call, workspace)
+
+    hooks = s04.create_hooks(permission_hook=permission_hook)
+    hooks.register("UserPromptSubmit", todo.start_turn)
+
+    def make_tool_executor(client, model):
+        dispatch = partial(dispatch_parent_tool, client, model, dispatch_local, journal=journal,
+                           context_chars=getattr(args, "context_chars", None))
+        return partial(s04.execute_tool, hooks, dispatch_with_operation=dispatch, journal=journal, background=background,
+                       additional_approval=scheduler.approval_required if scheduler is not None else None)
+
+    available_tools = [background.command_tool if background is not None and tool["function"]["name"] == "run_command"
+                       else tool for tool in TOOLS]
+    s01.main(
+        chapter=chapter,
+        tools=[*available_tools, *extra_tools],
+        tool_instruction=TOOL_INSTRUCTION + extra_instruction,
+        on_prompt=lambda query: hooks.trigger("UserPromptSubmit", query),
+        on_stop=lambda messages: hooks.trigger("Stop", messages),
+        after_tool_round=todo.after_tool_round,
+        max_model_calls=s05.MAX_MODEL_CALLS,
+        make_tool_executor=make_tool_executor,
+        parser=parser,
+        args=args,
+        prepare_request=(partial(prepare_request, todo=todo) if prepare_request is not None else None),
+        on_complete=on_complete,
+        on_model_response=on_model_response,
+        handle_command=handle_command,
+        journal=journal,
+        background=background,
+        scheduler=scheduler,
+        team=team,
+    )
+
+
+if __name__ == "__main__":
+    main()
