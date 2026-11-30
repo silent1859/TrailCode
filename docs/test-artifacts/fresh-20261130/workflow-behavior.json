@@ -1,0 +1,161 @@
+{
+  "allocation-boundaries": [
+    {
+      "function": "can_allocate",
+      "arguments": [
+        9,
+        0
+      ],
+      "before": {
+        "returned": false
+      },
+      "after": {
+        "returned": true
+      }
+    },
+    {
+      "function": "can_allocate",
+      "arguments": [
+        9,
+        -2
+      ],
+      "before": {
+        "returned": false
+      },
+      "after": {
+        "returned": true
+      }
+    },
+    {
+      "function": "can_allocate",
+      "arguments": [
+        9,
+        4
+      ],
+      "before": {
+        "returned": true
+      },
+      "after": {
+        "returned": true
+      }
+    },
+    {
+      "function": "can_allocate",
+      "arguments": [
+        9,
+        12
+      ],
+      "before": {
+        "returned": false
+      },
+      "after": {
+        "returned": false
+      }
+    }
+  ],
+  "defaults-and-labels": [
+    {
+      "function": "read_port",
+      "arguments": [
+        {}
+      ],
+      "before": {
+        "returned": 8081
+      },
+      "after": {
+        "exception": "KeyError"
+      }
+    },
+    {
+      "function": "read_port",
+      "arguments": [
+        {
+          "port": 9092
+        }
+      ],
+      "before": {
+        "returned": 9092
+      },
+      "after": {
+        "returned": 9092
+      }
+    },
+    {
+      "function": "normalize_labels",
+      "arguments": [
+        [
+          "  Pine",
+          "BIRCH  "
+        ]
+      ],
+      "before": {
+        "returned": [
+          "pine",
+          "birch"
+        ]
+      },
+      "after": {
+        "returned": [
+          "  pine",
+          "birch  "
+        ]
+      }
+    }
+  ],
+  "plain-dict-clean-refactor": [
+    {
+      "function": "read_attempts",
+      "arguments": [
+        {}
+      ],
+      "before": {
+        "returned": 3
+      },
+      "after": {
+        "returned": 3
+      }
+    },
+    {
+      "function": "read_attempts",
+      "arguments": [
+        {
+          "attempts": 0
+        }
+      ],
+      "before": {
+        "returned": 0
+      },
+      "after": {
+        "returned": 0
+      }
+    },
+    {
+      "function": "read_attempts",
+      "arguments": [
+        {
+          "attempts": null
+        }
+      ],
+      "before": {
+        "returned": null
+      },
+      "after": {
+        "returned": null
+      }
+    },
+    {
+      "function": "read_attempts",
+      "arguments": [
+        {
+          "attempts": 7
+        }
+      ],
+      "before": {
+        "returned": 7
+      },
+      "after": {
+        "returned": 7
+      }
+    }
+  ]
+}

@@ -18,13 +18,15 @@ class WorkflowResumeTest(unittest.TestCase):
             started.wait()
             if "兼容性" in prompt:
                 raise ConnectionError("Simulated model failure")
-            return {"findings": [finding] if "功能错误" in prompt else []}
+            return {"findings": [{**finding, "triggers": [{"condition": "calling the function", "actual": "None", "expected": "result"}]}]
+                    if "功能错误" in prompt else []}
 
         def run_missing_step(prompt, schema):
             if "groups" in schema["properties"]:
                 return {"groups": [{"candidate_ids": ["candidate-001"], "status": "unverified", "finding": finding,
                                     "root_cause": "Unknown without file context", "explanation": "Headerless diff cannot establish this location.",
-                                    "triggers": []}]}
+                                    "triggers": [{"trigger_ids": ["trigger-001-01"], "status": "unverified",
+                                                  "explanation": "Headerless diff cannot establish this location.", "evidence": []}]}]}
             self.assertIn("兼容性", prompt)
             return {"findings": []}
 

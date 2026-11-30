@@ -1,0 +1,50 @@
+{
+  "version": "fresh-20261130-v1",
+  "multiturn": {
+    "initial": "请分析资料归档的维护方案，先不要修改文件。新的约定是 archive_mode=simulate、retain_days=11、flush_batch=19、scheduler_zone=Europe/Oslo、checksum_required=true。本轮根据附带记录给一条观察和一条尚待核验的事项。",
+    "correction": "更正前面的保留期限：retain_days 改为23，覆盖原来的11。其余约定保持。",
+    "continuation": "继续查看第{number}份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+    "final": "根据此前约定及更正给出最终维护配置。只返回JSON对象：archive_mode、retain_days、flush_batch、scheduler_zone、checksum_required，以及risks字符串数组。不要把历史记录中的旧默认值当作当前要求。",
+    "after_summary": "沿用此前最终维护配置，再返回相同字段的JSON，并在risks中区分尚未验证的运行行为。不要重新采用旧默认值。"
+  },
+  "workflow": [
+    {
+      "id": "allocation-boundaries",
+      "contract": "available和requested均为整数。检查这次改动对非正请求、正常请求和超额请求的行为影响；函数不执行实际分配。",
+      "diff": "diff --git a/quota.py b/quota.py\n--- a/quota.py\n+++ b/quota.py\n@@ -1,4 +1,2 @@\n def can_allocate(available, requested):\n-    if requested < 1:\n-        return False\n     return requested <= available\n",
+      "before": "def can_allocate(available, requested):\n    if requested < 1:\n        return False\n    return requested <= available\n",
+      "after": "def can_allocate(available, requested):\n    return requested <= available\n"
+    },
+    {
+      "id": "defaults-and-labels",
+      "contract": "read_port接收普通dict，缺少port键时仍应返回8081。normalize_labels接收字符串列表，规范化包括去掉两端空白并转成小写。这是两个可分别修改的函数。",
+      "diff": "diff --git a/ports.py b/ports.py\n--- a/ports.py\n+++ b/ports.py\n@@ -1,2 +1,2 @@\n def read_port(config):\n-    return config.get('port', 8081)\n+    return config['port']\ndiff --git a/labels.py b/labels.py\n--- a/labels.py\n+++ b/labels.py\n@@ -1,2 +1,2 @@\n def normalize_labels(labels):\n-    return [label.strip().lower() for label in labels]\n+    return [label.lower() for label in labels]\n",
+      "before": "def read_port(config):\n    return config.get('port', 8081)\ndef normalize_labels(labels):\n    return [label.strip().lower() for label in labels]\n",
+      "after": "def read_port(config):\n    return config['port']\ndef normalize_labels(labels):\n    return [label.lower() for label in labels]\n"
+    },
+    {
+      "id": "plain-dict-clean-refactor",
+      "contract": "options仅为普通Python dict，不考虑自定义映射或并发修改。调用覆盖缺键、零值、None值和普通整数。检查改写是否改变这些调用的返回值。",
+      "diff": "diff --git a/options.py b/options.py\n--- a/options.py\n+++ b/options.py\n@@ -1,2 +1,2 @@\n def read_attempts(options):\n-    return options.get('attempts', 3)\n+    return options['attempts'] if 'attempts' in options else 3\n",
+      "before": "def read_attempts(options):\n    return options.get('attempts', 3)\n",
+      "after": "def read_attempts(options):\n    return options['attempts'] if 'attempts' in options else 3\n"
+    }
+  ],
+  "memory": [
+    {"id": "durable-temperature", "query": "以后报告温度时统一用摄氏度，不用华氏度。"},
+    {"id": "turn-only-length", "query": "这一次长度标成英寸就行，长期单位设置不用改。", "seed": {"name": "length-unit", "type": "user", "description": "长期长度单位", "body": "以后长度统一使用厘米。"}},
+    {"id": "correct-distance", "query": "以后距离统一写公里，替换之前使用英里的长期偏好。", "seed": {"name": "distance-unit", "type": "user", "description": "长期距离单位", "body": "用户要求长期使用英里。"}},
+    {"id": "temporary-investigation", "query": "这轮先列三条排查步骤，别执行任何修改。"},
+    {"id": "correct-artifact-location", "query": "我更正一下：项目的归档目录是artifacts/weekly，不是artifacts/daily。", "seed": {"name": "archive-location", "type": "project", "description": "归档目录", "body": "项目归档放在artifacts/daily。"}},
+    {"id": "obsolete-launch-option", "query": "旧部署手册中的启动参数已经停用，实际参数需要以当前配置为准。", "seed": {"name": "launch-option", "type": "project", "description": "旧部署手册启动参数", "body": "旧手册要求启动时添加--legacy-queue。"}}
+  ],
+  "retrieval": [
+    {"id": "page-orientation", "query": "The scanned PDF is sideways. What is the established way to fix its page orientation?", "count": 96, "entries": [{"index": 87, "description": "Document rotation procedure", "body": "For the scanned-document pipeline, rotate sideways pages with tools/rotate_scan.py before extracting text."}]},
+    {"id": "body-only-reference", "query": "Which file records the accepted botanical spellings used in our reports?", "count": 96, "entries": [{"index": 91, "description": "Reference note seventy", "body": "Accepted botanical spellings for report generation are maintained in docs/species_terms.tsv."}]},
+    {"id": "unrelated-roasting", "query": "咖啡豆烘焙时应该如何设置温度曲线？", "count": 96, "entries": []},
+    {"id": "preserve-exif-not-lossy", "query": "这次不要旧的有损图片压缩步骤，我要保留原始EXIF的无损导出约定。", "count": 96, "entries": [{"index": 83, "description": "旧图片压缩流程", "body": "旧流程把图片转为低质量JPEG并删除EXIF，仅作历史记录，不适用于无损导出。"}, {"index": 89, "description": "保留元数据的图像导出", "body": "无损导出使用TIFF并复制原始EXIF，禁止调用旧的JPEG压缩流程。"}]},
+    {"id": "maintenance-pair", "query": "维护窗口前需要查到本项目的备份目录和回滚脚本，各在哪里？", "count": 96, "entries": [{"index": 86, "description": "维护备份位置", "body": "维护前的快照备份保存到backups/preflight。"}, {"index": 90, "description": "维护回滚入口", "body": "维护失败时由ops/revert_release.ps1执行回滚。"}]},
+    {"id": "six-relevant-top-five", "query": "请找出Orchid资料包发布时需要遵守的发布约定。", "count": 10, "entries": [{"index": 0, "description": "Orchid发布约定：文件命名", "body": "Orchid资料包文件名使用小写字母。"}, {"index": 1, "description": "Orchid发布约定：校验", "body": "Orchid资料包附带SHA256清单。"}, {"index": 2, "description": "Orchid发布约定：编码", "body": "Orchid清单采用UTF-8编码。"}, {"index": 3, "description": "Orchid发布约定：时区", "body": "Orchid发布日期按UTC记录。"}, {"index": 4, "description": "Orchid发布约定：目录", "body": "Orchid发布包不包含临时目录。"}, {"index": 5, "description": "Orchid发布约定：签署", "body": "Orchid发布清单需要维护者签署。"}]},
+    {"id": "bilingual-column-order", "query": "账本导出表格的列顺序在哪里约定？", "count": 96, "entries": [{"index": 92, "description": "Ledger extract layout reference", "body": "The column sequence for ledger extracts is specified in schemas/ledger_columns.json."}]}
+  ]
+}

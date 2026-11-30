@@ -1,0 +1,220 @@
+{
+  "date": "2026-11-30",
+  "campaign": ".codeagent/fresh-api-20261130-01",
+  "source_unchanged_since_start": true,
+  "api_key_absent_from_published_evidence": true,
+  "source_artifacts": [
+    {
+      "path": ".codeagent/fresh-api-20261130-01/actual-edit-history.json",
+      "sha256": "6035638b0c24289963f767cff7bdd20b170f287f5da5ed32f9f7c4422e3c7279",
+      "bytes": 2223
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/bge-runtime.json",
+      "sha256": "91eac8086bd3212900b130865aa0b2d672035ebab660c86a2ed02ba9c2355e7b",
+      "bytes": 376
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/campaign.json",
+      "sha256": "e8215ba524ec14117d7cef9971c89a0fc9ecca9a004b2cc5712ca95b111c8d1a",
+      "bytes": 3929072
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/campaign.started",
+      "sha256": "645bf33d0f8aa638040ad4c7fc660b22e0544c9d13fd22f6bb6d12968483a54f",
+      "bytes": 49
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/cases.json",
+      "sha256": "24b056e0960cab4b34c82caa480e66f532431813f961db9817e9a6565a02cd85",
+      "bytes": 8849
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/giant-history.json",
+      "sha256": "a19bddc2dad865586e350cc5eecd6f4f0a0a898cb8ddd15dc91cc975b17640ac",
+      "bytes": 56199
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/giant-input.json",
+      "sha256": "65c41b257f1e916b574f16139cc07486f37ac06feecce82612168ccb53301432",
+      "bytes": 56098
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/long-current-history.json",
+      "sha256": "f10cdd457dce072d8c09dd2d99908b23dc1f0790f0eb21e623887c83a157f7b3",
+      "bytes": 46715
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/long-raw-history.json",
+      "sha256": "93e529e1f66dc775a1be56fbd6c54bc0633a68bf716a10b8e74e1f4f413f4f85",
+      "bytes": 47769
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/long-trim_only-history.json",
+      "sha256": "1457eafc183fe0ddee84b5c6529e4810203aad56127c6759e47ab8ec2b5bc64d",
+      "bytes": 46891
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/plan.json",
+      "sha256": "9b7b6cff5d7ddf6d601049e262109ca60b35a79996798a3868c6fedd72481916",
+      "bytes": 58714
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/preflight.json",
+      "sha256": "ec8136b2cd5bfa6856d9e11cb81d3af548d59a0fade653201b822deea98862a7",
+      "bytes": 1217
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/private-gold.json",
+      "sha256": "ddee89c220bbb8ea253c835f20ae5cee2f32ca031b05f1e73de9eaeba329d094",
+      "bytes": 1625
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/recovery-history.json",
+      "sha256": "6293aeba29244d2411fabffa6f3e899fa27e58debb7d97c2a5d92b210f484108",
+      "bytes": 478959
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/short-current-history.json",
+      "sha256": "3e1168400f5425e642d200178cbe0b9c6076136fece1ec35d7a2799c120d8df9",
+      "bytes": 8550
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/short-raw-history.json",
+      "sha256": "3cb67f52110318ef4d7104bb2b462611ae3d0bcac2a2f346f806ad0c80701750",
+      "bytes": 8378
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/short-trim_only-history.json",
+      "sha256": "f3b22e58401c69fa86479928937b03e9482f6863d934dc2d50a1c3b91ca5b8b3",
+      "bytes": 8188
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/stress-current-history.json",
+      "sha256": "4a8f9e2d0ac19e37347566f21917ddedbeb4797519fc9cff70fc1571984f7954",
+      "bytes": 466443
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/stress-input.json",
+      "sha256": "c8228bea494d2983a3453805126b1e63e2b2fb5014104752b99cc5aa0368acb2",
+      "bytes": 463288
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/stress-raw-history.json",
+      "sha256": "84416d5d847bd77b3cc6693f0d38a62fdeafeec0e8bb5872c496ab4f75e6ad5f",
+      "bytes": 467510
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/summary.json",
+      "sha256": "12239c4f3d5c0fd3fa094fa3de5629c6ff188fc506c8d60f5b4e01ab7bae535d",
+      "bytes": 9961
+    },
+    {
+      "path": ".codeagent/fresh-api-20261130-01/workflow-behavior.json",
+      "sha256": "01adf243186760017299dd5c2d822019d7185c363f8be8d88fdd86c697e2ccbe",
+      "bytes": 2663
+    }
+  ],
+  "published": [
+    {
+      "path": "docs/test-artifacts/fresh-20261130/analysis.json",
+      "sha256": "00f443b62f522808f45e81a22b73331718cf4bd87df1608e3027474fd8ecfcbd",
+      "bytes": 23270
+    },
+    {
+      "path": "docs/test-artifacts/fresh-20261130/bge-runtime.json",
+      "sha256": "91eac8086bd3212900b130865aa0b2d672035ebab660c86a2ed02ba9c2355e7b",
+      "bytes": 376
+    },
+    {
+      "path": "docs/test-artifacts/fresh-20261130/case-results.json",
+      "sha256": "13aed00b3d865b0f07430064a79860aab78bf69494a43829062449afe017c54f",
+      "bytes": 211140
+    },
+    {
+      "path": "docs/test-artifacts/fresh-20261130/independent-witnesses.json",
+      "sha256": "76a473827a9dbb723292991bd9d845e0fe64810b457d1f2253f243e4e2684c02",
+      "bytes": 450
+    },
+    {
+      "path": "docs/test-artifacts/fresh-20261130/offline.log",
+      "sha256": "fa250c7956c4592a427948e2befdf6c7acb28fa13ae0235948f1027da2786841",
+      "bytes": 53307
+    },
+    {
+      "path": "docs/test-artifacts/fresh-20261130/plan.json",
+      "sha256": "9b7b6cff5d7ddf6d601049e262109ca60b35a79996798a3868c6fedd72481916",
+      "bytes": 58714
+    },
+    {
+      "path": "docs/test-artifacts/fresh-20261130/recovery-evidence.json",
+      "sha256": "67fd51b5f28f75e63e1e77f52dd997d3356f6463dc3a0a27d982cd41f63ffeb7",
+      "bytes": 19197
+    },
+    {
+      "path": "docs/test-artifacts/fresh-20261130/semantic-review.json",
+      "sha256": "d2e6ecaba378be8df348be79926ae6a89ec69755dcea5ce9536d98991d0fbdf6",
+      "bytes": 6220
+    },
+    {
+      "path": "docs/test-artifacts/fresh-20261130/summary.json",
+      "sha256": "12239c4f3d5c0fd3fa094fa3de5629c6ff188fc506c8d60f5b4e01ab7bae535d",
+      "bytes": 9961
+    },
+    {
+      "path": "docs/test-artifacts/fresh-20261130/targeted.log",
+      "sha256": "931711edcdbc81111a027657c4dd584d85822bb220ff3bc49d60a02bfb03ac20",
+      "bytes": 4502
+    },
+    {
+      "path": "docs/test-artifacts/fresh-20261130/web.log",
+      "sha256": "581ab4d5a85907154ad74ca7a58ac275e72af36aa4f31dc4d33789eeeced7c5a",
+      "bytes": 369
+    },
+    {
+      "path": "docs/test-artifacts/fresh-20261130/workflow-behavior.json",
+      "sha256": "01adf243186760017299dd5c2d822019d7185c363f8be8d88fdd86c697e2ccbe",
+      "bytes": 2663
+    },
+    {
+      "path": "fresh_api_eval.py",
+      "sha256": "aa66f98f368f6a49ab3236433b9572ec8522ca53785730ffaf8d754277005242",
+      "bytes": 32208
+    },
+    {
+      "path": "evals/fresh_cases_20261130.json",
+      "sha256": "c5d9cd5b0734b12df895e4b417fc878c8a474fb835f3e6e52f93e38d847a029d",
+      "bytes": 7479
+    },
+    {
+      "path": "evals/fresh_gold_20261130.json",
+      "sha256": "afbbe3962b013fddc0df53d4477ffab214e01f6636ddbe02f27fabf20e4ee250",
+      "bytes": 1077
+    },
+    {
+      "path": "evals/analyze_fresh_20261130.py",
+      "sha256": "91bc8a3cd0744ed96111bb240651f5ccf1a4fb11f7c37e05bd5f9b4be442e572",
+      "bytes": 9147
+    },
+    {
+      "path": "tests/test_fresh_api_eval.py",
+      "sha256": "d0662c21cb85b62cd439243b706a7febe69fd5f2038d380514f5fe329593cfdb",
+      "bytes": 6448
+    },
+    {
+      "path": "docs/fresh-api-test-report-20261130.md",
+      "sha256": "1d8900fe9dcd5d6d7356b4fc5c16016ad425583a66f4ec0c4cdb9ce5986ee64e",
+      "bytes": 12208
+    }
+  ],
+  "offline": {
+    "total": 201,
+    "passed": 200,
+    "failed": 1,
+    "skipped": 0,
+    "retained_failure": "test_context_window_and_pins_restore_from_durable_checkpoint",
+    "web_passed": 3,
+    "targeted_passed": 30
+  },
+  "note": "Manifest excludes its own hash; raw requests and large histories remain local. Hashes cover exact local bytes."
+}

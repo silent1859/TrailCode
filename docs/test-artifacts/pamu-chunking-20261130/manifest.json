@@ -1,0 +1,20 @@
+{
+  "files": [
+    {
+      "file": "coverage.json",
+      "sha256": "2d3ee013dbdb820d742cb7f0c783b86fc1f7ba5e80fcc4835c8cd2348624f998"
+    },
+    {
+      "file": "offline.log",
+      "sha256": "a9a7851c62379aaa9a48b8fdc35cae78e5d297fb8d362396d060b3ab18acdcd1"
+    },
+    {
+      "file": "validation.json",
+      "sha256": "1b414021dd6a8219ac3273f294c25b53a4328ac4aeb6187f4f2322c4f267a338"
+    },
+    {
+      "file": "web.log",
+      "sha256": "dc5eb7d3ca3837eda8445d1aa0eec41439cda19d3743266028c9b4fdf8e3433b"
+    }
+  ]
+}

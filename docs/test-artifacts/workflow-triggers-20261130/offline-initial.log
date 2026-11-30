@@ -1,0 +1,544 @@
+test_actual_model_attempt_cap_includes_transient_retries (test_context_policy.ContextPolicyTest.test_actual_model_attempt_cap_includes_transient_retries) ... ok
+test_compresses_before_hard_limit_and_does_not_repeat_without_new_history (test_context_policy.ContextPolicyTest.test_compresses_before_hard_limit_and_does_not_repeat_without_new_history) ... ok
+test_defaults_reserve_output_and_safety_then_compute_watermarks (test_context_policy.ContextPolicyTest.test_defaults_reserve_output_and_safety_then_compute_watermarks) ... ok
+test_emergency_forces_compaction_below_normal_trigger (test_context_policy.ContextPolicyTest.test_emergency_forces_compaction_below_normal_trigger) ... ok
+test_estimate_counts_utf8_system_and_tool_definitions (test_context_policy.ContextPolicyTest.test_estimate_counts_utf8_system_and_tool_definitions) ... ok
+test_invalid_summary_retried_three_times_and_failed_summary_keeps_history (test_context_policy.ContextPolicyTest.test_invalid_summary_retried_three_times_and_failed_summary_keeps_history) ... ok
+test_legacy_summary_and_explicit_character_budget_remain_usable (test_context_policy.ContextPolicyTest.test_legacy_summary_and_explicit_character_budget_remain_usable) ... ok
+test_mandatory_current_request_is_never_dropped_to_fit (test_context_policy.ContextPolicyTest.test_mandatory_current_request_is_never_dropped_to_fit) ... ok
+test_missing_refs_remain_invalid_for_facts_and_suggestions_alone_are_insufficient (test_context_policy.ContextPolicyTest.test_missing_refs_remain_invalid_for_facts_and_suggestions_alone_are_insufficient) ... ok
+test_next_steps_supplied_refs_are_still_validated (test_context_policy.ContextPolicyTest.test_next_steps_supplied_refs_are_still_validated) ... ok
+test_next_steps_without_refs_are_normalized_in_current_and_legacy_summaries (test_context_policy.ContextPolicyTest.test_next_steps_without_refs_are_normalized_in_current_and_legacy_summaries) ... ok
+test_primary_output_limit_and_usage_observer_are_wired (test_context_policy.ContextPolicyTest.test_primary_output_limit_and_usage_observer_are_wired) ... ok
+test_server_calibration_is_model_scoped_and_tracks_last_eight (test_context_policy.ContextPolicyTest.test_server_calibration_is_model_scoped_and_tracks_last_eight) ... ok
+test_small_summary_batches_cannot_exceed_eight_logical_calls (test_context_policy.ContextPolicyTest.test_small_summary_batches_cannot_exceed_eight_logical_calls) ... ok
+test_summary_accepts_many_valid_refs_and_deduplicates_in_order (test_context_policy.ContextPolicyTest.test_summary_accepts_many_valid_refs_and_deduplicates_in_order) ... ok
+test_summary_can_succeed_on_third_retry_with_specific_feedback (test_context_policy.ContextPolicyTest.test_summary_can_succeed_on_third_retry_with_specific_feedback) ... ok
+test_summary_correction_retains_all_refs_and_tail_source_spans (test_context_policy.ContextPolicyTest.test_summary_correction_retains_all_refs_and_tail_source_spans) ... ok
+test_summary_ref_validation_still_rejects_invalid_or_missing_sources (test_context_policy.ContextPolicyTest.test_summary_ref_validation_still_rejects_invalid_or_missing_sources) ... ok
+test_summary_retry_stops_early_when_correction_prompt_exceeds_budget (test_context_policy.ContextPolicyTest.test_summary_retry_stops_early_when_correction_prompt_exceeds_budget) ... ok
+test_summary_validation_reports_field_paths_and_actual_failure_reasons (test_context_policy.ContextPolicyTest.test_summary_validation_reports_field_paths_and_actual_failure_reasons) ... ok
+test_summary_validation_reports_root_and_field_shape_errors (test_context_policy.ContextPolicyTest.test_summary_validation_reports_root_and_field_shape_errors) ... ok
+test_window_command_changes_session_but_does_not_override_explicit_setting (test_context_policy.ContextPolicyTest.test_window_command_changes_session_but_does_not_override_explicit_setting) ... ok
+test_answer_keywords_cannot_replace_actual_tool_execution (test_evaluation_audit.EvaluationAuditTest.test_answer_keywords_cannot_replace_actual_tool_execution) ... ok
+test_fallback_injection_is_not_counted_as_model_selection (test_evaluation_audit.EvaluationAuditTest.test_fallback_injection_is_not_counted_as_model_selection) ... ok
+[Context] 已压缩至记录 14，原文仍可回查
+[Context] 已压缩至记录 14，原文仍可回查
+[Context] 已压缩至记录 14，原文仍可回查
+[Context] 已压缩至记录 14，原文仍可回查
+当前会话窗口已设为 32768 tokens
+启动参数或环境变量已明确配置窗口，本次会话覆盖未生效
+{"case": "infrastructure-fixture", "status": "unscored_error", "passed": null, "api_requests": 0}
+test_infrastructure_exception_is_not_a_semantic_failure (test_evaluation_audit.EvaluationAuditTest.test_infrastructure_exception_is_not_a_semantic_failure) ... ok
+test_known_persistence_or_missing_output_failure_still_fails_mechanism (test_evaluation_audit.EvaluationAuditTest.test_known_persistence_or_missing_output_failure_still_fails_mechanism) ... ok
+test_literal_match_does_not_establish_semantic_truth (test_evaluation_audit.EvaluationAuditTest.test_literal_match_does_not_establish_semantic_truth) ... ok
+test_nearby_anchor_is_only_a_location_mismatch (test_evaluation_audit.EvaluationAuditTest.test_nearby_anchor_is_only_a_location_mismatch) ... ok
+test_negated_memory_keywords_do_not_pass_semantics (test_evaluation_audit.EvaluationAuditTest.test_negated_memory_keywords_do_not_pass_semantics) ... ok
+test_persistence_invariants_remain_exact (test_evaluation_audit.EvaluationAuditTest.test_persistence_invariants_remain_exact) ... ok
+test_retrieval_uses_actual_catalog_including_dialogue_prefix_effect (test_evaluation_audit.EvaluationAuditTest.test_retrieval_uses_actual_catalog_including_dialogue_prefix_effect) ... ok
+test_right_line_wrong_reason_is_not_quality_success (test_evaluation_audit.EvaluationAuditTest.test_right_line_wrong_reason_is_not_quality_success) ... ok
+test_same_line_reports_are_not_silently_counted_as_independent_or_duplicates (test_evaluation_audit.EvaluationAuditTest.test_same_line_reports_are_not_silently_counted_as_independent_or_duplicates) ... ok
+test_selection_and_artifact_fences_match_production_parser (test_evaluation_audit.EvaluationAuditTest.test_selection_and_artifact_fences_match_production_parser) ... ok
+test_translated_constraint_is_not_automatically_failed (test_evaluation_audit.EvaluationAuditTest.test_translated_constraint_is_not_automatically_failed) ... ok
+test_valid_function_outside_verifier_subset_is_unscored (test_evaluation_audit.EvaluationAuditTest.test_valid_function_outside_verifier_subset_is_unscored) ... ok
+test_valid_paraphrase_is_not_failed_by_missing_english_keyword (test_evaluation_audit.EvaluationAuditTest.test_valid_paraphrase_is_not_failed_by_missing_english_keyword) ... ok
+test_verified_tool_does_not_automatically_validate_negated_answer (test_evaluation_audit.EvaluationAuditTest.test_verified_tool_does_not_automatically_validate_negated_answer) ... ok
+test_cancelled_batch_retains_finished_result_and_marks_unstarted_calls (test_evaluation_metrics.EvaluationMetricsTest.test_cancelled_batch_retains_finished_result_and_marks_unstarted_calls) ... ok
+test_compaction_positive_negative_and_pinned_cases (test_evaluation_metrics.EvaluationMetricsTest.test_compaction_positive_negative_and_pinned_cases) ... ok
+test_env_config_does_not_mutate_environment_or_execute_values (test_evaluation_metrics.EvaluationMetricsTest.test_env_config_does_not_mutate_environment_or_execute_values) ... ok
+test_goal_and_compaction_have_separate_trace_durations (test_evaluation_metrics.EvaluationMetricsTest.test_goal_and_compaction_have_separate_trace_durations) ... ok
+test_policy_comparison_probe_requires_explicit_manual_pin_control (test_evaluation_metrics.EvaluationMetricsTest.test_policy_comparison_probe_requires_explicit_manual_pin_control) ... ok
+test_primary_compaction_evaluation_does_not_pre_pin_the_expected_answer (test_evaluation_metrics.EvaluationMetricsTest.test_primary_compaction_evaluation_does_not_pre_pin_the_expected_answer) ... ok
+test_shared_quota_stops_api_attempts_and_compatibility_removes_vendor_options (test_evaluation_metrics.EvaluationMetricsTest.test_shared_quota_stops_api_attempts_and_compatibility_removes_vendor_options) ... ok
+test_transient_429_only_retries_once_within_budget (test_evaluation_metrics.EvaluationMetricsTest.test_transient_429_only_retries_once_within_budget) ... ok
+test_goal_feedback_is_not_user_memory_and_pins_survive_projection (test_execution_runtime.ExecutionRuntimeTest.test_goal_feedback_is_not_user_memory_and_pins_survive_projection) ... ok
+test_incomplete_stream_does_not_dispatch_tool (test_execution_runtime.ExecutionRuntimeTest.test_incomplete_stream_does_not_dispatch_tool) ... ok
+test_model_budget_is_shared_and_usage_recorded (test_execution_runtime.ExecutionRuntimeTest.test_model_budget_is_shared_and_usage_recorded) ... ok
+test_multi_file_undo_conflict_prevents_any_write (test_execution_runtime.ExecutionRuntimeTest.test_multi_file_undo_conflict_prevents_any_write) ... ok
+test_paused_goal_requires_explicit_resume (test_execution_runtime.ExecutionRuntimeTest.test_paused_goal_requires_explicit_resume) ... ok
+test_private_files_are_unreadable_and_child_env_drops_secrets (test_execution_runtime.ExecutionRuntimeTest.test_private_files_are_unreadable_and_child_env_drops_secrets) ... ok
+test_schema_error_is_rejected_before_approval (test_execution_runtime.ExecutionRuntimeTest.test_schema_error_is_rejected_before_approval) ... ok
+test_automatic_team_reporting_stops_after_three_failed_attempts (test_failure_boundaries.FailureBoundariesTest.test_automatic_team_reporting_stops_after_three_failed_attempts) ... ok
+test_emergency_context_failure_pauses_instead_of_escaping (test_failure_boundaries.FailureBoundariesTest.test_emergency_context_failure_pauses_instead_of_escaping) ... ok
+test_headless_replay_records_configuration_and_actual_loaded_skills (test_failure_boundaries.FailureBoundariesTest.test_headless_replay_records_configuration_and_actual_loaded_skills) ... ok
+test_invalid_arguments_only_get_one_correction_and_skip_rest_of_batch (test_failure_boundaries.FailureBoundariesTest.test_invalid_arguments_only_get_one_correction_and_skip_rest_of_batch) ... ok
+test_late_model_reply_after_cancellation_cannot_dispatch (test_failure_boundaries.FailureBoundariesTest.test_late_model_reply_after_cancellation_cannot_dispatch) ... ok
+test_registered_tool_schemas_are_supported (test_failure_boundaries.FailureBoundariesTest.test_registered_tool_schemas_are_supported) ... ok
+test_retrieval_evaluation_exposes_synonym_and_injection_limits (test_failure_boundaries.FailureBoundariesTest.test_retrieval_evaluation_exposes_synonym_and_injection_limits) ... ok
+test_shell_timeout_uses_remaining_turn_budget (test_failure_boundaries.FailureBoundariesTest.test_shell_timeout_uses_remaining_turn_budget) ... ok
+test_stream_disconnect_after_text_is_not_retried (test_failure_boundaries.FailureBoundariesTest.test_stream_disconnect_after_text_is_not_retried) ... ok
+test_temporary_preferences_do_not_overwrite_durable_memory (test_failure_boundaries.FailureBoundariesTest.test_temporary_preferences_do_not_overwrite_durable_memory) ... ok
+test_undo_handles_second_write_applied_before_checkpoint_confirmation (test_failure_boundaries.FailureBoundariesTest.test_undo_handles_second_write_applied_before_checkpoint_confirmation) ... ok
+test_undo_resumes_if_process_stops_after_restoring_a_file (test_failure_boundaries.FailureBoundariesTest.test_undo_resumes_if_process_stops_after_restoring_a_file) ... ok
+test_unsupported_tool_schema_never_executes (test_failure_boundaries.FailureBoundariesTest.test_unsupported_tool_schema_never_executes) ... ok
+test_valid_correction_can_execute (test_failure_boundaries.FailureBoundariesTest.test_valid_correction_can_execute) ... ok
+test_cancelling_shell_stops_its_child_tree (test_failure_boundaries.ProcessCleanupTest.test_cancelling_shell_stops_its_child_tree) ... ok
+test_goal_pauses_on_denied_tool_without_retrying_batch (test_goal_loop.GoalLoopTest.test_goal_pauses_on_denied_tool_without_retrying_batch) ... ok
+test_goal_survives_judge_failure_and_request_limit (test_goal_loop.GoalLoopTest.test_goal_survives_judge_failure_and_request_limit) ... ok
+test_missing_evidence_continues_until_command_result (test_goal_loop.GoalLoopTest.test_missing_evidence_continues_until_command_result) ... ok
+test_generated_code_cannot_import_or_call_runtime (test_live_api_eval.LiveEvaluationHarnessTest.test_generated_code_cannot_import_or_call_runtime) ... ok
+test_generated_function_is_verified_with_real_python (test_live_api_eval.LiveEvaluationHarnessTest.test_generated_function_is_verified_with_real_python) ... ok
+test_global_budget_counts_failed_attempts_and_redacts_audit (test_live_api_eval.LiveEvaluationHarnessTest.test_global_budget_counts_failed_attempts_and_redacts_audit) ... ok
+test_cancel_between_batches_never_returns_partial_vectors (test_local_bge.LocalBGETest.test_cancel_between_batches_never_returns_partial_vectors) ... ok
+test_configuration_loads_local_manifest_without_contacting_service (test_local_bge.LocalBGETest.test_configuration_loads_local_manifest_without_contacting_service) ... ok
+test_corrupt_weights_fail_before_model_loader_runs (test_local_bge.LocalBGETest.test_corrupt_weights_fail_before_model_loader_runs) ... ok
+test_incomplete_download_is_not_loadable (test_local_bge.LocalBGETest.test_incomplete_download_is_not_loadable) ... ok
+test_local_batches_normalization_and_no_api_accounting (test_local_bge.LocalBGETest.test_local_batches_normalization_and_no_api_accounting) ... ok
+test_local_work_is_not_limited_as_remote_api_requests (test_local_bge.LocalBGETest.test_local_work_is_not_limited_as_remote_api_requests) ... ok
+test_manifest_cannot_read_files_outside_snapshot (test_local_bge.LocalBGETest.test_manifest_cannot_read_files_outside_snapshot) ... ok
+test_no_silent_input_truncation (test_local_bge.LocalBGETest.test_no_silent_input_truncation) ... ok
+test_remote_evaluation_cannot_silently_use_a_configured_local_model (test_local_bge.LocalBGETest.test_remote_evaluation_cannot_silently_use_a_configured_local_model) ... ok
+test_429_retries_once_and_counts_actual_requests_and_usage (test_local_sdk.LocalSDKTest.test_429_retries_once_and_counts_actual_requests_and_usage) ... ok
+test_cancellation_returns_promptly_and_late_response_cannot_dispatch (test_local_sdk.LocalSDKTest.test_cancellation_returns_promptly_and_late_response_cannot_dispatch) ... ok
+test_complete_sse_assembles_tool_arguments_and_final_usage (test_local_sdk.LocalSDKTest.test_complete_sse_assembles_tool_arguments_and_final_usage) ... ok
+test_context_output_configuration_does_not_overwrite_usage_counter (test_local_sdk.LocalSDKTest.test_context_output_configuration_does_not_overwrite_usage_counter) ... ok
+test_partial_sse_never_dispatches_tool_or_retries_text (test_local_sdk.LocalSDKTest.test_partial_sse_never_dispatches_tool_or_retries_text) ... ok
+test_real_sdk_context_rejection_enters_emergency_once (test_local_sdk.LocalSDKTest.test_real_sdk_context_rejection_enters_emergency_once) ... ok
+test_repeated_429_stops_after_two_actual_attempts (test_local_sdk.LocalSDKTest.test_repeated_429_stops_after_two_actual_attempts) ... ok
+test_bad_vector_payloads_are_rejected (test_memory_retrieval.HybridRetrievalTest.test_bad_vector_payloads_are_rejected) ... ok
+test_bm25_reads_body_beyond_the_old_64_record_cutoff (test_memory_retrieval.HybridRetrievalTest.test_bm25_reads_body_beyond_the_old_64_record_cutoff) ... ok
+test_cache_scope_differs_between_actors (test_memory_retrieval.HybridRetrievalTest.test_cache_scope_differs_between_actors) ... ok
+test_cache_tracks_revision_body_model_and_removes_deleted_rows (test_memory_retrieval.HybridRetrievalTest.test_cache_tracks_revision_body_model_and_removes_deleted_rows) ... ok
+test_fixture_dense_branch_can_supply_an_item_without_lexical_overlap (test_memory_retrieval.HybridRetrievalTest.test_fixture_dense_branch_can_supply_an_item_without_lexical_overlap) ... ok
+test_invalid_model_output_falls_back_to_body_search_and_is_marked (test_memory_retrieval.HybridRetrievalTest.test_invalid_model_output_falls_back_to_body_search_and_is_marked) ... ok
+test_local_http_contract_reorders_indices_and_counts_embedding_usage (test_memory_retrieval.HybridRetrievalTest.test_local_http_contract_reorders_indices_and_counts_embedding_usage) ... ok
+test_memory_revision_changes_during_model_selection_are_not_injected (test_memory_retrieval.HybridRetrievalTest.test_memory_revision_changes_during_model_selection_are_not_injected) ... ok
+test_missing_or_failed_dense_service_is_explicitly_degraded (test_memory_retrieval.HybridRetrievalTest.test_missing_or_failed_dense_service_is_explicitly_degraded) ... ok
+test_pending_and_stale_rows_never_reach_encoder (test_memory_retrieval.HybridRetrievalTest.test_pending_and_stale_rows_never_reach_encoder) ... ok
+test_postgres_snapshot_is_workspace_scoped_without_pretruncation (test_memory_retrieval.HybridRetrievalTest.test_postgres_snapshot_is_workspace_scoped_without_pretruncation) ... ok
+test_remote_failure_does_not_echo_response_body_or_credentials (test_memory_retrieval.HybridRetrievalTest.test_remote_failure_does_not_echo_response_body_or_credentials) ... ok
+test_request_ceiling_does_not_silently_run_dense_on_a_subset (test_memory_retrieval.HybridRetrievalTest.test_request_ceiling_does_not_silently_run_dense_on_a_subset) ... ok
+test_rrf_uses_rank_positions_not_incomparable_raw_scores (test_memory_retrieval.HybridRetrievalTest.test_rrf_uses_rank_positions_not_incomparable_raw_scores) ... ok
+test_same_turn_cached_recall_is_invalidated_after_deletion (test_memory_retrieval.HybridRetrievalTest.test_same_turn_cached_recall_is_invalidated_after_deletion) ... ok
+test_service_config_never_reuses_deepseek_key_and_unpinned_alias_disables_cache (test_memory_retrieval.HybridRetrievalTest.test_service_config_never_reuses_deepseek_key_and_unpinned_alias_disables_cache) ... ok
+test_stale_cache_dimension_is_removed_so_next_search_can_recover (test_memory_retrieval.HybridRetrievalTest.test_stale_cache_dimension_is_removed_so_next_search_can_recover) ... ok
+test_tokenization_preserves_code_and_chinese_terms (test_memory_retrieval.HybridRetrievalTest.test_tokenization_preserves_code_and_chinese_terms) ... ok
+test_large_default_does_not_claim_summary_effect_on_old_fixture (test_multiturn_api_eval.MultiturnEvaluationTest.test_large_default_does_not_claim_summary_effect_on_old_fixture) ... ok
+test_large_history_probe_triggers_real_default_and_retains_archive (test_multiturn_api_eval.MultiturnEvaluationTest.test_large_history_probe_triggers_real_default_and_retains_archive) ... ok
+test_numeric_config_is_scored_without_prose_keyword_matching (test_multiturn_api_eval.MultiturnEvaluationTest.test_numeric_config_is_scored_without_prose_keyword_matching) ... ok
+test_same_tool_records_all_arms_and_explicit_legacy_window_trigger (test_multiturn_api_eval.MultiturnEvaluationTest.test_same_tool_records_all_arms_and_explicit_legacy_window_trigger) ... ok
+test_summary_callback_rejects_length_even_if_json_looks_valid (test_multiturn_api_eval.MultiturnEvaluationTest.test_summary_callback_rejects_length_even_if_json_looks_valid) ... ok
+test_token_total_counts_auxiliary_cache_and_unknown_separately (test_multiturn_api_eval.MultiturnEvaluationTest.test_token_total_counts_auxiliary_cache_and_unknown_separately) ... ok
+test_explicit_durable_preference_correction_uses_existing_name (test_offline_acceptance.OfflineAcceptanceTest.test_explicit_durable_preference_correction_uses_existing_name) ... ok
+test_file_success_is_not_reported_after_post_write_content_changes (test_offline_acceptance.OfflineAcceptanceTest.test_file_success_is_not_reported_after_post_write_content_changes) ... ok
+test_history_search_is_bounded_and_does_not_expose_credentials (test_offline_acceptance.OfflineAcceptanceTest.test_history_search_is_bounded_and_does_not_expose_credentials) ... ok
+test_search_read_and_append_missing_summary_without_pre_pin (test_offline_acceptance.OfflineAcceptanceTest.test_search_read_and_append_missing_summary_without_pre_pin) ... ok
+test_undo_rechecks_after_approval_and_retains_concurrent_manual_change (test_offline_acceptance.OfflineAcceptanceTest.test_undo_rechecks_after_approval_and_retains_concurrent_manual_change) ... ok
+[Goal] 已设置验收条件：verify
+[Goal] 已设置验收条件：tests pass
+[Teams] 暂未能汇报队友结果，将重试
+[Teams] 暂未能汇报队友结果，将重试
+[Teams] 自动汇报连续失败 3 次，原始报告保留，等待下一条用户消息或新结果后重试
+[Memory] 已记住 language
+[Memory] 已召回 one
+[Memory] 已召回 one
+[Context] 已压缩至记录 67，原文仍可回查
+[Context] 已压缩至记录 6，原文仍可回查
+[Context] 已压缩至记录 10，原文仍可回查
+[Context] 已压缩至记录 14，原文仍可回查
+[Context] 已压缩至记录 18，原文仍可回查
+[Context] 已压缩至记录 22，原文仍可回查
+[Context] 已压缩至记录 26，原文仍可回查
+[Context] 已压缩至记录 30，原文仍可回查
+[Context] 已压缩至记录 34，原文仍可回查
+[Context] 已压缩至记录 38，原文仍可回查
+[Context] 已压缩至记录 42，原文仍可回查
+[Memory] 已记住 language
+[Memory] 已记住 language
+[Goal] 已设置验收条件：Review changes and run verification
+[Workflow] review-changes workflow_ef318f50ed614a9db951ea58d9152f40 started
+test_workflow_goal_missing_evidence_real_command_and_acceptance (test_offline_acceptance.OfflineAcceptanceTest.test_workflow_goal_missing_evidence_real_command_and_acceptance) ... ok
+test_actual_connection_loss_blocks_tool_before_file_creation (test_offline_database.OfflineDatabaseTest.test_actual_connection_loss_blocks_tool_before_file_creation) ... ok
+test_append_audit_and_source_survive_restore (test_offline_database.OfflineDatabaseTest.test_append_audit_and_source_survive_restore) ... ok
+test_hybrid_injection_rechecks_revision_after_model_choice (test_offline_database.OfflineDatabaseTest.test_hybrid_injection_rechecks_revision_after_model_choice) ... ok
+test_hybrid_snapshot_covers_full_eligible_workspace_and_excludes_other_workspace (test_offline_database.OfflineDatabaseTest.test_hybrid_snapshot_covers_full_eligible_workspace_and_excludes_other_workspace) ... ok
+test_integrated_small_window_stops_before_model_and_explains_configuration (test_offline_database.OfflineDatabaseTest.test_integrated_small_window_stops_before_model_and_explains_configuration) ... ok
+test_intent_failure_prevents_file_side_effect (test_offline_database.OfflineDatabaseTest.test_intent_failure_prevents_file_side_effect) ... ok
+test_result_save_failure_reconciles_even_with_existing_unknown_message (test_offline_database.OfflineDatabaseTest.test_result_save_failure_reconciles_even_with_existing_unknown_message) ... ok
+test_stale_file_memory_is_excluded_and_old_review_cannot_overwrite_correction (test_offline_database.OfflineDatabaseTest.test_stale_file_memory_is_excluded_and_old_review_cannot_overwrite_correction) ... ok
+test_upgrade_schema_12_to_13_and_repeated_initialization (test_offline_database.OfflineDatabaseTest.test_upgrade_schema_12_to_13_and_repeated_initialization) ... ok
+test_writable_teammate_integration_main_verification_and_cleanup_gate (test_offline_database.OfflineDatabaseTest.test_writable_teammate_integration_main_verification_and_cleanup_gate) ... FAIL
+test_wrong_command_and_changed_code_reject_receipts (test_offline_database.OfflineDatabaseTest.test_wrong_command_and_changed_code_reject_receipts) ... ok
+test_cancel_from_another_service_reaches_running_executor (test_postgres_recovery.PostgresRecoveryTest.test_cancel_from_another_service_reaches_running_executor) ... ok
+test_cleanup_database_failure_releases_transaction_lock (test_postgres_recovery.PostgresRecoveryTest.test_cleanup_database_failure_releases_transaction_lock) ... ok
+test_conflicting_reports_reopen_completion_and_require_fresh_check (test_postgres_recovery.PostgresRecoveryTest.test_conflicting_reports_reopen_completion_and_require_fresh_check) ... ok
+test_context_window_and_pins_restore_from_durable_checkpoint (test_postgres_recovery.PostgresRecoveryTest.test_context_window_and_pins_restore_from_durable_checkpoint) ... FAIL
+test_dag_retry_keeps_downstream_blocked_and_write_task_requires_review (test_postgres_recovery.PostgresRecoveryTest.test_dag_retry_keeps_downstream_blocked_and_write_task_requires_review) ... ok
+test_integrated_entry_has_workflow_and_goal_with_durable_state (test_postgres_recovery.PostgresRecoveryTest.test_integrated_entry_has_workflow_and_goal_with_durable_state) ... ok
+test_read_only_expired_attempt_is_requeued_and_late_owner_rejected (test_postgres_recovery.PostgresRecoveryTest.test_read_only_expired_attempt_is_requeued_and_late_owner_rejected) ... ok
+test_recovery_distinguishes_unchanged_file_and_user_conflict (test_postgres_recovery.PostgresRecoveryTest.test_recovery_distinguishes_unchanged_file_and_user_conflict) ... ok
+test_saved_tool_result_repaired_without_reexecution_and_lease_exclusive (test_postgres_recovery.PostgresRecoveryTest.test_saved_tool_result_repaired_without_reexecution_and_lease_exclusive) ... ok
+test_team_web_approval_remains_available_after_foreground_finishes (test_postgres_recovery.PostgresRecoveryTest.test_team_web_approval_remains_available_after_foreground_finishes) ... ok
+test_three_parallel_dag_branches_wait_for_retried_d (test_postgres_recovery.PostgresRecoveryTest.test_three_parallel_dag_branches_wait_for_retried_d) ... ok
+test_torn_write_is_conflict_after_process_is_killed (test_postgres_recovery.PostgresRecoveryTest.test_torn_write_is_conflict_after_process_is_killed) ... ok
+test_two_connections_can_only_claim_one_ready_item_once (test_postgres_recovery.PostgresRecoveryTest.test_two_connections_can_only_claim_one_ready_item_once) ... ok
+test_web_commands_and_undo_use_events_and_web_approval (test_postgres_recovery.PostgresRecoveryTest.test_web_commands_and_undo_use_events_and_web_approval) ... ok
+test_web_request_dedup_snapshot_and_sse_replay (test_postgres_recovery.PostgresRecoveryTest.test_web_request_dedup_snapshot_and_sse_replay) ... ok
+test_write_without_result_is_reconciled_from_actual_content (test_postgres_recovery.PostgresRecoveryTest.test_write_without_result_is_reconciled_from_actual_content) ... ok
+test_explicit_glob_still_excludes_env_files (test_search_tools.GrepToolTest.test_explicit_glob_still_excludes_env_files) ... ok
+test_tool_returns_file_and_line_without_shell_approval (test_search_tools.GrepToolTest.test_tool_returns_file_and_line_without_shell_approval) ... ok
+test_total_limit_and_preview_preserve_the_match (test_search_tools.GrepToolTest.test_total_limit_and_preview_preserve_the_match) ... ok
+test_call_cap_mid_record_preserves_history_and_does_not_commit (test_summary_chunking.SummaryChunkingTest.test_call_cap_mid_record_preserves_history_and_does_not_commit) ... ok
+test_dangling_tool_group_is_rejected_before_summarization (test_summary_chunking.SummaryChunkingTest.test_dangling_tool_group_is_rejected_before_summarization) ... ok
+test_fitting_message_includes_tail_and_all_forty_samples (test_summary_chunking.SummaryChunkingTest.test_fitting_message_includes_tail_and_all_forty_samples) ... ok
+test_later_chunk_failure_does_not_publish_partial_summary (test_summary_chunking.SummaryChunkingTest.test_later_chunk_failure_does_not_publish_partial_summary) ... ok
+test_legacy_character_budget_chunks_are_also_complete (test_summary_chunking.SummaryChunkingTest.test_legacy_character_budget_chunks_are_also_complete) ... ok
+test_multibyte_oversized_message_has_contiguous_complete_budgeted_chunks (test_summary_chunking.SummaryChunkingTest.test_multibyte_oversized_message_has_contiguous_complete_budgeted_chunks) ... ok
+test_prepare_finishes_oversized_message_before_persisting_summary (test_summary_chunking.SummaryChunkingTest.test_prepare_finishes_oversized_message_before_persisting_summary) ... ok
+test_successful_prepare_finishes_every_selected_old_record_before_commit (test_summary_chunking.SummaryChunkingTest.test_successful_prepare_finishes_every_selected_old_record_before_commit) ... ok
+test_tool_group_boundary_waits_for_all_results_and_refs_are_visible_only (test_summary_chunking.SummaryChunkingTest.test_tool_group_boundary_waits_for_all_results_and_refs_are_visible_only) ... ok
+test_tool_source_spans_are_not_authorized_by_a_partial_json_record (test_summary_chunking.SummaryChunkingTest.test_tool_source_spans_are_not_authorized_by_a_partial_json_record) ... ok
+test_candidate_cannot_borrow_trigger_reference_from_another_group (test_workflow_reconciliation.WorkflowReconciliationTest.test_candidate_cannot_borrow_trigger_reference_from_another_group) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] workflow_ef318f50ed614a9db951ea58d9152f40 completed
+[PostToolUse] Workflow 完成 (10 ms)
+[PostToolUse] run_command 完成 (475 ms)
+[PostgreSQL] 会话 b360749a-41c2-4ce8-8dce-f35dde409d17
+[PostgreSQL] 会话 14ad76be-9c26-45ac-809f-6f2aee62e944
+[PostgreSQL] 会话 14ad76be-9c26-45ac-809f-6f2aee62e944
+[PostgreSQL] 会话 527b7318-356d-4a12-a3b8-a8b6fbac6583
+  write_file
+[PostgreSQL] 会话 c2ef0b7b-db14-4dc6-944d-480907af99e0
+  write_file
+[PostgreSQL] 会话 c2ef0b7b-db14-4dc6-944d-480907af99e0
+[PostgreSQL] 会话 c2ef0b7b-db14-4dc6-944d-480907af99e0
+[PostgreSQL] 会话 2fae214d-c7ac-4343-baec-413009045610
+[Subagent] 开始委派任务
+[PostgreSQL] 会话 06ae013a-85c3-4901-911e-eaa23e51a79b
+[Subagent] 以下是子 Agent 请求的操作
+  edit_file
+[PostToolUse] edit_file 失败 (2 ms)
+[Subagent] 委派结束
+
+[Teams] writer task_f150fbe255c741e4a5f9a79eada79a2a review value.txt:1 updated; main verification required
+[PostgreSQL] 会话 d0e1cd6d-13d8-47ee-97ab-eb40203e17a8
+[PostgreSQL] 会话 287bccb0-39c7-4d0f-925d-4af8510ead42
+[PostgreSQL] 会话 fe5dc5a9-69c3-4dbe-a13f-8f60d36b45f2
+[PostgreSQL] 会话 67334138-7b62-4a9b-8f39-60cedfd4c559
+[TodoWrite] 清单已清空
+TrailCode | deepseek-flash | D:\实习\TrailCode-main\TrailCode-main\.codeagent\workflow-trigger-test-tmp-20261130\tmpchp6fxmm | 输入 /exit 退出
+[PostgreSQL] 会话 3bfaea04-6331-4554-9267-ac213371171e
+当前会话窗口已设为 32768 tokens
+已固定约束
+[TodoWrite] 清单已清空
+[恢复] 已载入原会话。上轮中断的操作需核验，输入新消息开始下一轮。
+TrailCode | deepseek-flash | D:\实习\TrailCode-main\TrailCode-main\.codeagent\workflow-trigger-test-tmp-20261130\tmpchp6fxmm | 输入 /exit 退出
+[PostgreSQL] 会话 3bfaea04-6331-4554-9267-ac213371171e
+{"budget_chars":null,"last_request":{},"pins":["preserve API"],"context_window":32768,"input_limit":27033,"trigger":21626,"target":16219,"emergency_target":12164,"last_server_usage":null,"output_reserve_tokens":4096,"measurement":"conservative UTF-8 token estimate; not exact tokens"}
+[TodoWrite] 清单已清空
+[恢复] 已载入原会话。上轮中断的操作需核验，输入新消息开始下一轮。
+TrailCode | other-model | D:\实习\TrailCode-main\TrailCode-main\.codeagent\workflow-trigger-test-tmp-20261130\tmpchp6fxmm | 输入 /exit 退出
+[PostgreSQL] 会话 3bfaea04-6331-4554-9267-ac213371171e
+{"budget_chars":null,"last_request":{},"pins":["preserve API"],"context_window":327680,"input_limit":307200,"trigger":245760,"target":184320,"emergency_target":138240,"last_server_usage":null,"output_reserve_tokens":4096,"measurement":"conservative UTF-8 token estimate; not exact tokens"}
+[PostgreSQL] 会话 9b8fd617-8d1e-4fe9-9625-be13a026161b
+[TodoWrite] 清单已清空
+TrailCode | deepseek-flash | D:\实习\TrailCode-main\TrailCode-main\.codeagent\workflow-trigger-test-tmp-20261130\tmpe25a77l_ | 输入 /exit 退出
+[PostgreSQL] 会话 488752a2-97d3-4749-9025-585d0bfdbe06
+[Goal] 已设置验收条件：检查 hello.txt 内容
+[UserPromptSubmit] 收到任务 (15 字符)
+  read_file
+[PostToolUse] read_file 完成 (3 ms)
+[Stop] 本轮结束，共处理 1 次工具请求
+Agent > [Goal] 已达成。实际文件读取成功
+hello.txt contains hello
+[PostgreSQL] 会话 b984470e-ab13-4ba7-b252-9926399beb84
+[PostgreSQL] 会话 4e9811a6-c3fc-4c60-9ce2-6e80358d0038
+[PostgreSQL] 会话 4e9811a6-c3fc-4c60-9ce2-6e80358d0038
+[PostgreSQL] 会话 a23d4b32-71d8-4b64-ab17-cf45964c3fd3
+[PostgreSQL] 会话 a23d4b32-71d8-4b64-ab17-cf45964c3fd3
+[PostgreSQL] 会话 2009bb1a-220c-4684-a9ff-b93c6f258332
+[PostgreSQL] 会话 2009bb1a-220c-4684-a9ff-b93c6f258332
+[PostgreSQL] 会话 2bffed5d-a60a-4166-82b9-6670f6b104ed
+[PostgreSQL] 会话 01536b6f-585e-404e-9cde-9f9e3254fb71
+[PostgreSQL] 会话 8e446ddf-6174-4e1b-b832-f329d1c80e63
+[PostgreSQL] 会话 00ff64b6-0fc1-45da-8501-b24fb68ca147
+[PostgreSQL] 会话 c4bb7296-797d-4cc6-a324-d7a7ae4156d8
+[TodoWrite] 清单已清空
+[恢复] 已载入原会话。上轮中断的操作需核验，输入新消息开始下一轮。
+TrailCode | deepseek-flash | D:\实习\TrailCode-main\TrailCode-main\.codeagent\workflow-trigger-test-tmp-20261130\tmp25zsyqzr | 输入 /exit 退出
+[PostgreSQL] 会话 c4bb7296-797d-4cc6-a324-d7a7ae4156d8
+已固定约束
+["保持接口签名"]
+{"status": "undone", "files": ["a.py"]}
+
+[PostgreSQL] 会话 b58cb1cf-baf6-4839-838b-1d705dc69344
+[PostgreSQL] 会话 e28a47b7-01ce-4eed-af4c-7445e377aa70
+[PostgreSQL] 会话 e28a47b7-01ce-4eed-af4c-7445e377aa70
+  grep
+[PostToolUse] grep 完成 (15 ms)
+[Context] 已压缩至记录 2，原文仍可回查
+[Context] 已压缩至记录 14，原文仍可回查
+[Workflow] review-changes workflow_2ae485181d4149cdb534ed9465338b36 started
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_2ae485181d4149cdb534ed9465338b36 completed
+[Workflow] review-changes workflow_2ae485181d4149cdb534ed9465338b36 started
+test_completed_batch_is_reused_with_stable_candidate_ids (test_workflow_reconciliation.WorkflowReconciliationTest.test_completed_batch_is_reused_with_stable_candidate_ids) ... ok
+test_cross_reference_and_evidence_errors_are_rejected (test_workflow_reconciliation.WorkflowReconciliationTest.test_cross_reference_and_evidence_errors_are_rejected) ... ok
+test_diff_index_respects_hunk_counts_and_header_like_code (test_workflow_reconciliation.WorkflowReconciliationTest.test_diff_index_respects_hunk_counts_and_header_like_code) ... ok
+[Workflow] audit:correctness:triggers:v2 cached
+[Workflow] audit:tests:triggers:v2 cached
+[Workflow] audit:compatibility:triggers:v2 cached
+[Workflow] reconcile:triggers:v2 cached
+[Workflow] workflow_2ae485181d4149cdb534ed9465338b36 completed
+[Workflow] review-changes workflow_fab3a9d659b94721a9c67c07299928d1 started
+test_empty_audits_skip_reconciliation (test_workflow_reconciliation.WorkflowReconciliationTest.test_empty_audits_skip_reconciliation) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] workflow_fab3a9d659b94721a9c67c07299928d1 completed
+[Workflow] review-changes workflow_4326ed1290db46f4b637a69fd30924dc started
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] workflow_4326ed1290db46f4b637a69fd30924dc failed
+[Workflow] review-changes workflow_4326ed1290db46f4b637a69fd30924dc started
+test_failed_audit_reuses_two_finished_audits_then_reconciles (test_workflow_reconciliation.WorkflowReconciliationTest.test_failed_audit_reuses_two_finished_audits_then_reconciles) ... ok
+[Workflow] audit:correctness:triggers:v2 cached
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 cached
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_4326ed1290db46f4b637a69fd30924dc completed
+[Workflow] review-changes workflow_b76290e43f094651a3e38da5c5c03cf2 started
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] workflow_b76290e43f094651a3e38da5c5c03cf2 failed
+[Workflow] review-changes workflow_b76290e43f094651a3e38da5c5c03cf2 started
+test_failed_batch_resumes_without_rerunning_audits_or_legacy_verdict (test_workflow_reconciliation.WorkflowReconciliationTest.test_failed_batch_resumes_without_rerunning_audits_or_legacy_verdict) ... ok
+test_headerless_or_deleted_code_cannot_establish_new_side_location (test_workflow_reconciliation.WorkflowReconciliationTest.test_headerless_or_deleted_code_cannot_establish_new_side_location) ... ok
+[Workflow] audit:correctness:triggers:v2 cached
+[Workflow] audit:compatibility:triggers:v2 cached
+[Workflow] audit:tests:triggers:v2 cached
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_b76290e43f094651a3e38da5c5c03cf2 completed
+[Workflow] review-changes workflow_1b41d5a4b0264c73a16b68962aef5f49 started
+test_invalid_reconciliation_is_corrected_before_persistence (test_workflow_reconciliation.WorkflowReconciliationTest.test_invalid_reconciliation_is_corrected_before_persistence) ... ok
+test_model_step_reserves_bounded_larger_output_for_batch (test_workflow_reconciliation.WorkflowReconciliationTest.test_model_step_reserves_bounded_larger_output_for_batch) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_1b41d5a4b0264c73a16b68962aef5f49 completed
+[Workflow] review-changes workflow_02bd968eee6a4f8ab1682f9383bf541e started
+test_one_batch_merges_different_titles_and_preserves_distinct_triggers (test_workflow_reconciliation.WorkflowReconciliationTest.test_one_batch_merges_different_titles_and_preserves_distinct_triggers) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_02bd968eee6a4f8ab1682f9383bf541e completed
+[Workflow] review-changes workflow_e0d4578fb9e94fcd94a8b4fca43207ec started
+test_repeated_invalid_reconciliation_stops_after_one_correction (test_workflow_reconciliation.WorkflowReconciliationTest.test_repeated_invalid_reconciliation_stops_after_one_correction) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] workflow_e0d4578fb9e94fcd94a8b4fca43207ec failed
+[Workflow] review-changes workflow_a86d83d83b4642dbb9acad28e11f1283 started
+test_same_location_and_title_do_not_force_independent_groups_to_merge (test_workflow_reconciliation.WorkflowReconciliationTest.test_same_location_and_title_do_not_force_independent_groups_to_merge) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_a86d83d83b4642dbb9acad28e11f1283 completed
+[Workflow] review-changes workflow_621412a2fb0b423dad6aa9268a0213f0 started
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_621412a2fb0b423dad6aa9268a0213f0 completed
+[Workflow] review-changes workflow_621412a2fb0b423dad6aa9268a0213f0 started
+test_tampered_cached_cross_reference_is_rejected (test_workflow_reconciliation.WorkflowReconciliationTest.test_tampered_cached_cross_reference_is_rejected) ... ok
+test_unlocatable_candidate_can_be_rejected_but_not_confirmed (test_workflow_reconciliation.WorkflowReconciliationTest.test_unlocatable_candidate_can_be_rejected_but_not_confirmed) ... ok
+[Workflow] audit:correctness:triggers:v2 cached
+[Workflow] audit:compatibility:triggers:v2 cached
+[Workflow] audit:tests:triggers:v2 cached
+[Workflow] workflow_621412a2fb0b423dad6aa9268a0213f0 failed
+[Workflow] review-changes workflow_4d50d1c79b8645c3b30c86358b9f9f86 started
+test_unverified_and_rejected_candidates_remain_traceable (test_workflow_reconciliation.WorkflowReconciliationTest.test_unverified_and_rejected_candidates_remain_traceable) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_4d50d1c79b8645c3b30c86358b9f9f86 completed
+[Workflow] review-changes workflow_6f2a50e763fd444eadbf37d1c46c545e started
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] workflow_6f2a50e763fd444eadbf37d1c46c545e failed
+[Workflow] review-changes workflow_6f2a50e763fd444eadbf37d1c46c545e started
+test_reuses_finished_audits_after_another_branch_fails (test_workflow_runtime.WorkflowResumeTest.test_reuses_finished_audits_after_another_branch_fails) ... ok
+[Workflow] audit:correctness:triggers:v2 cached
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 cached
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_6f2a50e763fd444eadbf37d1c46c545e completed
+[Workflow] review-changes workflow_f86be513a4e04c83b02ddaaea1fe6da0 started
+test_audit_must_explicitly_list_conditions_instead_of_reason_only (test_workflow_triggers.WorkflowTriggerTest.test_audit_must_explicitly_list_conditions_instead_of_reason_only) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] workflow_f86be513a4e04c83b02ddaaea1fe6da0 failed
+[Workflow] review-changes workflow_7c1e6998166f4d4dbc5e59358299d026 started
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_7c1e6998166f4d4dbc5e59358299d026 completed
+[Workflow] review-changes workflow_7c1e6998166f4d4dbc5e59358299d026 started
+test_cached_result_missing_a_condition_is_rejected_without_model_calls (test_workflow_triggers.WorkflowTriggerTest.test_cached_result_missing_a_condition_is_rejected_without_model_calls) ... ok
+test_confirmed_condition_requires_real_diff_evidence (test_workflow_triggers.WorkflowTriggerTest.test_confirmed_condition_requires_real_diff_evidence) ... ok
+[Workflow] audit:correctness:triggers:v2 cached
+[Workflow] audit:compatibility:triggers:v2 cached
+[Workflow] audit:tests:triggers:v2 cached
+[Workflow] workflow_7c1e6998166f4d4dbc5e59358299d026 failed
+[Workflow] review-changes workflow_8645fd122c6d41de88738f7a35235ac0 started
+test_confirmed_root_with_unverified_condition_remains_needs_evidence (test_workflow_triggers.WorkflowTriggerTest.test_confirmed_root_with_unverified_condition_remains_needs_evidence) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_8645fd122c6d41de88738f7a35235ac0 completed
+[Workflow] review-changes workflow_ff1e38f25814436685fc25c323670209 started
+test_explicit_rejection_retains_the_original_condition_and_explanation (test_workflow_triggers.WorkflowTriggerTest.test_explicit_rejection_retains_the_original_condition_and_explanation) ... ok
+test_group_status_cannot_hide_unverified_or_rejected_conditions (test_workflow_triggers.WorkflowTriggerTest.test_group_status_cannot_hide_unverified_or_rejected_conditions) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_ff1e38f25814436685fc25c323670209 completed
+[Workflow] review-changes workflow_4d99687aff9141d28ea82ae5aca659ba started
+test_legacy_audits_without_conditions_are_not_silently_reused (test_workflow_triggers.WorkflowTriggerTest.test_legacy_audits_without_conditions_are_not_silently_reused) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_4d99687aff9141d28ea82ae5aca659ba completed
+[Workflow] review-changes workflow_30c9f28e37044cb7b460260d4f3fc772 started
+test_missing_second_condition_is_rejected_and_not_persisted (test_workflow_triggers.WorkflowTriggerTest.test_missing_second_condition_is_rejected_and_not_persisted) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] workflow_30c9f28e37044cb7b460260d4f3fc772 failed
+[Workflow] review-changes workflow_2778c18f7ac04016a34477ebce32f85d started
+test_one_missing_condition_can_be_corrected_without_rerunning_audits (test_workflow_triggers.WorkflowTriggerTest.test_one_missing_condition_can_be_corrected_without_rerunning_audits) ... ok
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_2778c18f7ac04016a34477ebce32f85d completed
+[Workflow] review-changes workflow_96f15df92a374a74948f67cbd0c6a872 started
+test_two_conditions_in_one_candidate_both_survive_one_root_group (test_workflow_triggers.WorkflowTriggerTest.test_two_conditions_in_one_candidate_both_survive_one_root_group) ... ok
+test_unknown_duplicate_and_cross_group_condition_ids_are_rejected (test_workflow_triggers.WorkflowTriggerTest.test_unknown_duplicate_and_cross_group_condition_ids_are_rejected) ... ok
+test_dirty_and_untracked_files_are_retained (test_worktree_cleanup.WorktreeCleanupTest.test_dirty_and_untracked_files_are_retained) ... ok
+test_integrated_clean_worktree_is_removed_but_branch_is_retained (test_worktree_cleanup.WorktreeCleanupTest.test_integrated_clean_worktree_is_removed_but_branch_is_retained) ... ok
+test_unmanaged_paths_are_never_removed (test_worktree_cleanup.WorktreeCleanupTest.test_unmanaged_paths_are_never_removed) ... ok
+test_unmerged_commits_are_retained (test_worktree_cleanup.WorktreeCleanupTest.test_unmerged_commits_are_retained) ... ok
+
+======================================================================
+FAIL: test_writable_teammate_integration_main_verification_and_cleanup_gate (test_offline_database.OfflineDatabaseTest.test_writable_teammate_integration_main_verification_and_cleanup_gate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\实习\TrailCode-main\TrailCode-main\tests\test_offline_database.py", line 269, in test_writable_teammate_integration_main_verification_and_cleanup_gate
+    self.assertEqual(worktree.joinpath("value.txt").read_bytes(), b"2")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'1' != b'2'
+
+======================================================================
+FAIL: test_context_window_and_pins_restore_from_durable_checkpoint (test_postgres_recovery.PostgresRecoveryTest.test_context_window_and_pins_restore_from_durable_checkpoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\实习\TrailCode-main\TrailCode-main\tests\test_postgres_recovery.py", line 581, in test_context_window_and_pins_restore_from_durable_checkpoint
+    self.assertEqual(state["context"]["context_window"], 16384)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 327680 != 16384
+
+----------------------------------------------------------------------
+Ran 192 tests in 31.474s
+
+FAILED (failures=2)
+[Workflow] audit:correctness:triggers:v2 running
+[Workflow] audit:correctness:triggers:v2 completed
+[Workflow] audit:compatibility:triggers:v2 running
+[Workflow] audit:compatibility:triggers:v2 completed
+[Workflow] audit:tests:triggers:v2 running
+[Workflow] audit:tests:triggers:v2 completed
+[Workflow] reconcile:triggers:v2 running
+[Workflow] reconcile:triggers:v2 completed
+[Workflow] workflow_96f15df92a374a74948f67cbd0c6a872 completed

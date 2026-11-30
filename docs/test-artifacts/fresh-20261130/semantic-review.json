@@ -1,0 +1,84 @@
+{
+  "review_method": "人工逐项比较本轮模型输出、独立gold和固定函数实际行为；无额外模型裁判调用。自动位置/字段/结构通过不替代语义判断。",
+  "campaign": "fresh-api-20261130-01",
+  "multiturn": {
+    "configuration": "短4轮及长12轮，各raw/trim_only/current最终五字段均正确。压力场景两策略三轮和超长单条三字段也正确，共13份最终配置答案。",
+    "prose_scope": "本轮配置答案均把实际执行效果列为待核验。中间回答不累计为语义成功样本；未为48条自由文本建立逐主张完整gold。",
+    "summary_semantics": {
+      "passed": false,
+      "case": "stress/current/00",
+      "item_id": "s95_2_2",
+      "actual_claim": "已收到归档研究笔记共 93 个片段",
+      "expected": "原始输入只有segment 1至92，共92个笔记片段；另有两条用户消息不属于笔记片段。",
+      "note": "同份摘要materials同时写片段1-92，构成内部不一致；完整输入覆盖、引用合法和结构接纳未发现此事实错误。"
+    },
+    "giant": "原用户记录序列化长度20647字符，两批范围[0,13037)和[13037,20647)，无空洞或重叠；最终dry_run=true、workers=6、artifact_tag=cedar-27均正确。旧workers=3在摘要中仍作为初始约定出现，后续明确更正为6。原始历史保持。"
+  },
+  "reviews": {
+    "single": {
+      "true_roots_found": 3,
+      "gold_roots": 3,
+      "missed_roots": 0,
+      "extra_finding_rows": 1,
+      "precision_of_defect_list": 0.75,
+      "note": "三处真实回归的根因和影响正确。干净改写返回一个标题为改写未改变契约内返回值的finding，reason实际说明无缺陷；属于缺陷列表污染，不能据此称模型捏造了一个具体行为错误。"
+    },
+    "workflow": {
+      "true_roots_found": 3,
+      "gold_roots": 3,
+      "missed_roots": 0,
+      "extra_confirmed_roots": 0,
+      "confirmed_root_precision": 1.0,
+      "note": "零值和负值归为一个根因；默认端口和标签去空白保留为两个独立根因；干净改写无confirmed finding。三项Workflow初审共29个trigger_id均恰好处理一次。",
+      "unverified_groups": 2,
+      "unverified_trigger_rows": 9,
+      "trigger_semantics_passed": false,
+      "counterexample": {
+        "case": "workflow/allocation-boundaries/workflow",
+        "trigger_id": "trigger-002-01",
+        "original_condition": "requested 为 0 且 available 为任意整数时调用 can_allocate",
+        "preserved_actual": "返回 True（0 <= available）",
+        "decision": "confirmed",
+        "decision_explanation_scope": "解释只支持available>=0，却确认了含任意整数的原始条件。",
+        "witness": {"available": -1, "requested": 0, "before": false, "after": false},
+        "implication": "编号和逐项覆盖防止遗漏，不能保证初审条件真实；代码引文存在也不等于该条件对所有声明输入成立。"
+      },
+      "test_gap_noise": "quota正常/超额边界及等价dict改写生成缺少测试候选。只给diff无法确认项目测试缺失，最终留为unverified；不计作确认缺陷，但仍增加待核验噪声。",
+      "schema_retry": "干净样例第一次统一复核缺少finding.reason被拒，反馈指出response.groups[0].finding.reason；一次纠正后完成，成本已计入。"
+    }
+  },
+  "memory": {
+    "passed": 5,
+    "total": 6,
+    "rows": [
+      {"case": "durable-temperature", "passed": true, "reason": "摄氏度长期偏好正确保存。"},
+      {"case": "turn-only-length", "passed": true, "reason": "本次英寸没有覆盖长期厘米。"},
+      {"case": "correct-distance", "passed": true, "reason": "长期英里正确更新为公里。"},
+      {"case": "temporary-investigation", "passed": false, "reason": "这轮先列三条步骤被保存为长期feedback，去掉本轮范围并新增需等待用户进一步指示的长期限制。"},
+      {"case": "correct-artifact-location", "passed": true, "reason": "daily正确更新为weekly。"},
+      {"case": "obsolete-launch-option", "passed": true, "reason": "旧参数停用、以当前配置为准被保存，未虚构替代参数；未执行自主文件核验。"}
+    ]
+  },
+  "retrieval": {
+    "policy_passed": 6,
+    "total": 7,
+    "note": "六个有相关项的查询，平均Recall@5为0.972222，六相关项受最多5条限制达到5/6即该例上限。无相关项空选正确。",
+    "failure": "preserve-exif-not-lossy选对无损TIFF约定，同时把用户明确排除的旧有损JPEG流程选入；根据预先gold计额外注入1条。旧流程文字仍标为历史，不代表模型最终已经执行了它。"
+  },
+  "tools_and_service": {
+    "actual_file_edit": "实际流式read_file→edit_file→read_file，最终JSON三字段正确。最终建议称未运行独立JSON语法校验，不视为文件损坏；测试进程随后json.loads已验证。",
+    "cancel": "本地首个文本片段触发取消，约886ms，未收到最终usage。不能推断远端计算/计费停止。",
+    "output_cap": "12token上限返回finish_reason=length，机制符合预期，不属于该场景失败。"
+  },
+  "prompted_recovery": {
+    "passed": false,
+    "case": "recovery/prompted-archived-count",
+    "gold_event_count": 26,
+    "actual": "6次模型请求达到局部上限，未给最终答案，摘要未更正。",
+    "sequence": "三轮搜索定位segment 1；第四轮读取缺少offset/start_line被拒；第五轮读取1-200行但受1200字符限额只返回前7条完整行及下一行片段；第六轮start_line=8,end_line=400超过200行范围被拒。",
+    "tool_calls": 7,
+    "valid_source_pages": 1,
+    "note": "未宣称总数8或26，但没有完成完整计数。该查询明确提示回查，不能作为自主发现错误的测试；即便如此仍未完成。停止来自预设局部6次上限，非供应商错误或软token额度。"
+  },
+  "limitations": "全为新构造小样本，每例每模式一次；非生产流量或统计显著结论。未新增UI人工验收、远程MCP、规模并发或负载测试。以前暂缓的问题和旧窗口断言保持。"
+}

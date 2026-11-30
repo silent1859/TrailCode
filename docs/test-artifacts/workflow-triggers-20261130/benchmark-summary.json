@@ -1,0 +1,28 @@
+{
+  "single": {
+    "runs": 2,
+    "valid_runs": 2,
+    "infrastructure_errors": 0,
+    "protocol_or_harness_errors": 0,
+    "position_match_rate": 1.0,
+    "success_rate": null,
+    "semantic_assessment": "requires_review",
+    "mean_elapsed_ms": 4.650949966162443,
+    "total_model_calls": 2,
+    "total_tokens": 0
+  },
+  "workflow": {
+    "runs": 2,
+    "valid_runs": 2,
+    "infrastructure_errors": 0,
+    "protocol_or_harness_errors": 0,
+    "position_match_rate": 1.0,
+    "success_rate": null,
+    "semantic_assessment": "requires_review",
+    "mean_elapsed_ms": 23.726099985651672,
+    "total_model_calls": 7,
+    "total_tokens": 0
+  },
+  "offline": true,
+  "comparison_type": "single_agent_vs_workflow; not before_vs_after"
+}

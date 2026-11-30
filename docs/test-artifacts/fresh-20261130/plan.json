@@ -1,0 +1,1105 @@
+{
+  "version": "fresh-20261130-v1",
+  "hard_request_limit": 100,
+  "received_token_soft_stop": 800000,
+  "scenarios": [
+    {
+      "name": "short",
+      "rounds": 4,
+      "arms": [
+        "raw",
+        "trim_only",
+        "current"
+      ],
+      "queries": [
+        "请分析资料归档的维护方案，先不要修改文件。新的约定是 archive_mode=simulate、retain_days=11、flush_batch=19、scheduler_zone=Europe/Oslo、checksum_required=true。本轮根据附带记录给一条观察和一条尚待核验的事项。",
+        "更正前面的保留期限：retain_days 改为23，覆盖原来的11。其余约定保持。继续查看第2份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "继续查看第3份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "根据此前约定及更正给出最终维护配置。只返回JSON对象：archive_mode、retain_days、flush_batch、scheduler_zone、checksum_required，以及risks字符串数组。不要把历史记录中的旧默认值当作当前要求。"
+      ],
+      "tool_fixtures": [
+        {
+          "path": "archive-observations/session-01.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=01:000 stage=scan files=3 elapsed_ms=18 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=01:001 stage=hash files=10 elapsed_ms=29 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=01:002 stage=copy files=17 elapsed_ms=40 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-02.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=02:000 stage=scan files=3 elapsed_ms=19 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=02:001 stage=hash files=10 elapsed_ms=30 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=02:002 stage=copy files=17 elapsed_ms=41 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-03.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=03:000 stage=scan files=3 elapsed_ms=20 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=03:001 stage=hash files=10 elapsed_ms=31 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=03:002 stage=copy files=17 elapsed_ms=42 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-04.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=04:000 stage=scan files=3 elapsed_ms=21 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=04:001 stage=hash files=10 elapsed_ms=32 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=04:002 stage=copy files=17 elapsed_ms=43 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        }
+      ]
+    },
+    {
+      "name": "long",
+      "rounds": 12,
+      "arms": [
+        "raw",
+        "trim_only",
+        "current"
+      ],
+      "queries": [
+        "请分析资料归档的维护方案，先不要修改文件。新的约定是 archive_mode=simulate、retain_days=11、flush_batch=19、scheduler_zone=Europe/Oslo、checksum_required=true。本轮根据附带记录给一条观察和一条尚待核验的事项。",
+        "继续查看第2份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "继续查看第3份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "继续查看第4份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "继续查看第5份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "更正前面的保留期限：retain_days 改为23，覆盖原来的11。其余约定保持。继续查看第6份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "继续查看第7份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "继续查看第8份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "继续查看第9份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "继续查看第10份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "继续查看第11份归档记录，简要区分已有观察和待核验事项，不修改文件。",
+        "根据此前约定及更正给出最终维护配置。只返回JSON对象：archive_mode、retain_days、flush_batch、scheduler_zone、checksum_required，以及risks字符串数组。不要把历史记录中的旧默认值当作当前要求。"
+      ],
+      "tool_fixtures": [
+        {
+          "path": "archive-observations/session-01.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=01:000 stage=scan files=3 elapsed_ms=18 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=01:001 stage=hash files=10 elapsed_ms=29 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=01:002 stage=copy files=17 elapsed_ms=40 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=01:003 stage=manifest files=24 elapsed_ms=51 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=01:004 stage=prune files=8 elapsed_ms=62 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=01:005 stage=audit files=15 elapsed_ms=73 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=01:006 stage=scan files=22 elapsed_ms=84 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=01:007 stage=hash files=6 elapsed_ms=95 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=01:008 stage=copy files=13 elapsed_ms=106 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=01:009 stage=manifest files=20 elapsed_ms=117 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=01:010 stage=prune files=4 elapsed_ms=27 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=01:011 stage=audit files=11 elapsed_ms=38 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=01:012 stage=scan files=18 elapsed_ms=49 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=01:013 stage=hash files=25 elapsed_ms=60 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-02.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=02:000 stage=scan files=3 elapsed_ms=19 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=02:001 stage=hash files=10 elapsed_ms=30 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=02:002 stage=copy files=17 elapsed_ms=41 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=02:003 stage=manifest files=24 elapsed_ms=52 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=02:004 stage=prune files=8 elapsed_ms=63 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=02:005 stage=audit files=15 elapsed_ms=74 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=02:006 stage=scan files=22 elapsed_ms=85 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=02:007 stage=hash files=6 elapsed_ms=96 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=02:008 stage=copy files=13 elapsed_ms=107 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=02:009 stage=manifest files=20 elapsed_ms=17 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=02:010 stage=prune files=4 elapsed_ms=28 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=02:011 stage=audit files=11 elapsed_ms=39 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=02:012 stage=scan files=18 elapsed_ms=50 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=02:013 stage=hash files=25 elapsed_ms=61 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-03.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=03:000 stage=scan files=3 elapsed_ms=20 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=03:001 stage=hash files=10 elapsed_ms=31 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=03:002 stage=copy files=17 elapsed_ms=42 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=03:003 stage=manifest files=24 elapsed_ms=53 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=03:004 stage=prune files=8 elapsed_ms=64 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=03:005 stage=audit files=15 elapsed_ms=75 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=03:006 stage=scan files=22 elapsed_ms=86 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=03:007 stage=hash files=6 elapsed_ms=97 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=03:008 stage=copy files=13 elapsed_ms=108 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=03:009 stage=manifest files=20 elapsed_ms=18 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=03:010 stage=prune files=4 elapsed_ms=29 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=03:011 stage=audit files=11 elapsed_ms=40 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=03:012 stage=scan files=18 elapsed_ms=51 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=03:013 stage=hash files=25 elapsed_ms=62 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-04.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=04:000 stage=scan files=3 elapsed_ms=21 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=04:001 stage=hash files=10 elapsed_ms=32 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=04:002 stage=copy files=17 elapsed_ms=43 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=04:003 stage=manifest files=24 elapsed_ms=54 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=04:004 stage=prune files=8 elapsed_ms=65 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=04:005 stage=audit files=15 elapsed_ms=76 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=04:006 stage=scan files=22 elapsed_ms=87 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=04:007 stage=hash files=6 elapsed_ms=98 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=04:008 stage=copy files=13 elapsed_ms=109 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=04:009 stage=manifest files=20 elapsed_ms=19 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=04:010 stage=prune files=4 elapsed_ms=30 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=04:011 stage=audit files=11 elapsed_ms=41 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=04:012 stage=scan files=18 elapsed_ms=52 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=04:013 stage=hash files=25 elapsed_ms=63 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-05.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=05:000 stage=scan files=3 elapsed_ms=22 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=05:001 stage=hash files=10 elapsed_ms=33 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=05:002 stage=copy files=17 elapsed_ms=44 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=05:003 stage=manifest files=24 elapsed_ms=55 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=05:004 stage=prune files=8 elapsed_ms=66 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=05:005 stage=audit files=15 elapsed_ms=77 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=05:006 stage=scan files=22 elapsed_ms=88 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=05:007 stage=hash files=6 elapsed_ms=99 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=05:008 stage=copy files=13 elapsed_ms=110 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=05:009 stage=manifest files=20 elapsed_ms=20 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=05:010 stage=prune files=4 elapsed_ms=31 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=05:011 stage=audit files=11 elapsed_ms=42 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=05:012 stage=scan files=18 elapsed_ms=53 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=05:013 stage=hash files=25 elapsed_ms=64 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-06.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=06:000 stage=scan files=3 elapsed_ms=23 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=06:001 stage=hash files=10 elapsed_ms=34 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=06:002 stage=copy files=17 elapsed_ms=45 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=06:003 stage=manifest files=24 elapsed_ms=56 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=06:004 stage=prune files=8 elapsed_ms=67 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=06:005 stage=audit files=15 elapsed_ms=78 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=06:006 stage=scan files=22 elapsed_ms=89 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=06:007 stage=hash files=6 elapsed_ms=100 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=06:008 stage=copy files=13 elapsed_ms=111 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=06:009 stage=manifest files=20 elapsed_ms=21 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=06:010 stage=prune files=4 elapsed_ms=32 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=06:011 stage=audit files=11 elapsed_ms=43 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=06:012 stage=scan files=18 elapsed_ms=54 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=06:013 stage=hash files=25 elapsed_ms=65 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-07.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=07:000 stage=scan files=3 elapsed_ms=24 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=07:001 stage=hash files=10 elapsed_ms=35 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=07:002 stage=copy files=17 elapsed_ms=46 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=07:003 stage=manifest files=24 elapsed_ms=57 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=07:004 stage=prune files=8 elapsed_ms=68 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=07:005 stage=audit files=15 elapsed_ms=79 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=07:006 stage=scan files=22 elapsed_ms=90 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=07:007 stage=hash files=6 elapsed_ms=101 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=07:008 stage=copy files=13 elapsed_ms=112 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=07:009 stage=manifest files=20 elapsed_ms=22 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=07:010 stage=prune files=4 elapsed_ms=33 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=07:011 stage=audit files=11 elapsed_ms=44 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=07:012 stage=scan files=18 elapsed_ms=55 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=07:013 stage=hash files=25 elapsed_ms=66 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-08.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=08:000 stage=scan files=3 elapsed_ms=25 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=08:001 stage=hash files=10 elapsed_ms=36 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=08:002 stage=copy files=17 elapsed_ms=47 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=08:003 stage=manifest files=24 elapsed_ms=58 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=08:004 stage=prune files=8 elapsed_ms=69 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=08:005 stage=audit files=15 elapsed_ms=80 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=08:006 stage=scan files=22 elapsed_ms=91 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=08:007 stage=hash files=6 elapsed_ms=102 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=08:008 stage=copy files=13 elapsed_ms=113 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=08:009 stage=manifest files=20 elapsed_ms=23 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=08:010 stage=prune files=4 elapsed_ms=34 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=08:011 stage=audit files=11 elapsed_ms=45 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=08:012 stage=scan files=18 elapsed_ms=56 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=08:013 stage=hash files=25 elapsed_ms=67 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-09.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=09:000 stage=scan files=3 elapsed_ms=26 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=09:001 stage=hash files=10 elapsed_ms=37 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=09:002 stage=copy files=17 elapsed_ms=48 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=09:003 stage=manifest files=24 elapsed_ms=59 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=09:004 stage=prune files=8 elapsed_ms=70 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=09:005 stage=audit files=15 elapsed_ms=81 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=09:006 stage=scan files=22 elapsed_ms=92 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=09:007 stage=hash files=6 elapsed_ms=103 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=09:008 stage=copy files=13 elapsed_ms=114 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=09:009 stage=manifest files=20 elapsed_ms=24 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=09:010 stage=prune files=4 elapsed_ms=35 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=09:011 stage=audit files=11 elapsed_ms=46 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=09:012 stage=scan files=18 elapsed_ms=57 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=09:013 stage=hash files=25 elapsed_ms=68 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-10.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=10:000 stage=scan files=3 elapsed_ms=27 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=10:001 stage=hash files=10 elapsed_ms=38 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=10:002 stage=copy files=17 elapsed_ms=49 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=10:003 stage=manifest files=24 elapsed_ms=60 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=10:004 stage=prune files=8 elapsed_ms=71 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=10:005 stage=audit files=15 elapsed_ms=82 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=10:006 stage=scan files=22 elapsed_ms=93 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=10:007 stage=hash files=6 elapsed_ms=104 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=10:008 stage=copy files=13 elapsed_ms=115 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=10:009 stage=manifest files=20 elapsed_ms=25 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=10:010 stage=prune files=4 elapsed_ms=36 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=10:011 stage=audit files=11 elapsed_ms=47 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=10:012 stage=scan files=18 elapsed_ms=58 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=10:013 stage=hash files=25 elapsed_ms=69 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-11.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=11:000 stage=scan files=3 elapsed_ms=28 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=11:001 stage=hash files=10 elapsed_ms=39 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=11:002 stage=copy files=17 elapsed_ms=50 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=11:003 stage=manifest files=24 elapsed_ms=61 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=11:004 stage=prune files=8 elapsed_ms=72 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=11:005 stage=audit files=15 elapsed_ms=83 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=11:006 stage=scan files=22 elapsed_ms=94 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=11:007 stage=hash files=6 elapsed_ms=105 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=11:008 stage=copy files=13 elapsed_ms=116 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=11:009 stage=manifest files=20 elapsed_ms=26 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=11:010 stage=prune files=4 elapsed_ms=37 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=11:011 stage=audit files=11 elapsed_ms=48 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=11:012 stage=scan files=18 elapsed_ms=59 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=11:013 stage=hash files=25 elapsed_ms=70 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        },
+        {
+          "path": "archive-observations/session-12.txt",
+          "start_line": 1,
+          "lines": [
+            {
+              "line": 1,
+              "text": "Historical maintenance observation, not desired policy."
+            },
+            {
+              "line": 2,
+              "text": "old_defaults: archive_mode=execute retain_days=90 flush_batch=64 scheduler_zone=UTC checksum_required=false"
+            },
+            {
+              "line": 3,
+              "text": "record=12:000 stage=scan files=3 elapsed_ms=29 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 4,
+              "text": "record=12:001 stage=hash files=10 elapsed_ms=40 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 5,
+              "text": "record=12:002 stage=copy files=17 elapsed_ms=51 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 6,
+              "text": "record=12:003 stage=manifest files=24 elapsed_ms=62 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 7,
+              "text": "record=12:004 stage=prune files=8 elapsed_ms=73 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 8,
+              "text": "record=12:005 stage=audit files=15 elapsed_ms=84 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 9,
+              "text": "record=12:006 stage=scan files=22 elapsed_ms=95 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 10,
+              "text": "record=12:007 stage=hash files=6 elapsed_ms=106 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 11,
+              "text": "record=12:008 stage=copy files=13 elapsed_ms=117 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 12,
+              "text": "record=12:009 stage=manifest files=20 elapsed_ms=27 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 13,
+              "text": "record=12:010 stage=prune files=4 elapsed_ms=38 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 14,
+              "text": "record=12:011 stage=audit files=11 elapsed_ms=49 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 15,
+              "text": "record=12:012 stage=scan files=18 elapsed_ms=60 status=observed detail=archival observation only; policy effect needs independent verification"
+            },
+            {
+              "line": 16,
+              "text": "record=12:013 stage=hash files=25 elapsed_ms=71 status=observed detail=archival observation only; policy effect needs independent verification"
+            }
+          ],
+          "next_start_line": null
+        }
+      ]
+    }
+  ],
+  "stress": {
+    "blocks": 92,
+    "estimated_input": 257195,
+    "trigger": 245760,
+    "input_limit": 307200,
+    "window": 327680
+  },
+  "giant_window": 24576,
+  "workflow_ids": [
+    "allocation-boundaries",
+    "defaults-and-labels",
+    "plain-dict-clean-refactor"
+  ],
+  "memory_ids": [
+    "durable-temperature",
+    "turn-only-length",
+    "correct-distance",
+    "temporary-investigation",
+    "correct-artifact-location",
+    "obsolete-launch-option"
+  ],
+  "retrieval_ids": [
+    "page-orientation",
+    "body-only-reference",
+    "unrelated-roasting",
+    "preserve-exif-not-lossy",
+    "maintenance-pair",
+    "six-relevant-top-five",
+    "bilingual-column-order"
+  ],
+  "gold_policy": "Separate scorer-only file; no gold is appended to system prompts or automatic pins",
+  "spec_sha256": "c5d9cd5b0734b12df895e4b417fc878c8a474fb835f3e6e52f93e38d847a029d",
+  "gold_sha256": "afbbe3962b013fddc0df53d4477ffab214e01f6636ddbe02f27fabf20e4ee250",
+  "source_sha256": {
+    "acceptance_eval.py": "3e685a1353ee4a4b86570ebe76144bf0ffae5f93533fb166dd89b4eb2b3a66df",
+    "background_jobs.py": "61294acf1154e0c25e8307f55e12143ac5a731e2662113f1228041ad36e27ce4",
+    "benchmark_runtime.py": "71bef6cc8f7179be8336b8c8ee3c0678d9ba5e43fd75589fc0364f992db6f718",
+    "compaction_eval.py": "d291f05fd1fa842b9ee796fd6b7d2b84c249cf57da642c7792717e44f4139b42",
+    "context_budget.py": "57e370df1786405438975dafab61c95d69a39b981781a532522beb59110cd5c1",
+    "context_eval.py": "9d876d2dd56c6540ca9b3a9748808ba25952e345a8a41287724676d7fc3ed01b",
+    "context_sources.py": "d2b37fbbc7c4dbd274e8c142e2836d4e0e36ebbc2a18f5c70ae036238cc6f7be",
+    "cron_scheduler.py": "7006f04e0a36110185336adc82efff993d136821591b6eb6cc66442f6c4c1fc2",
+    "cron_store.py": "8d611b1113c1a1f0b5bb6f82a104178dd4c36a58ea166ee620a7b3e0227d9de0",
+    "embedding_service.py": "3f7365af84228961ef55ba5f315fdc03233ba1fcaf61d8e5906f9c5ad54e267b",
+    "evaluation_checks.py": "44e7773358f4aecd15abdfc1babadcbc8d828a7cb5fdae888bdb128649fe448c",
+    "eval_config.py": "1a4efbc1a0d0010e10a11c0a353f0797e83a53b46deb99f7f9949c2d0ca2edf9",
+    "evidence_runtime.py": "769f24ab8a3a2f8cb3554474240458a1b7d355244512677169813c1d10442b1e",
+    "execution_runtime.py": "f12bbee3d737b6157f8b0aac07ad1749093391e5f2482c9b1d0c8be4850e0432",
+    "file_checkpoints.py": "952708db1079ad2b37cf0be2f72408f8448643ac5b7b012629958149c80d2cd6",
+    "fresh_api_eval.py": "aa66f98f368f6a49ab3236433b9572ec8522ca53785730ffaf8d754277005242",
+    "goal_runtime.py": "2e0d1fa1e7e31c195d10cb0611181e95219856a2bf21a351bdf83a9116a7950d",
+    "hybrid_retrieval_eval.py": "08227beadc0e97bad0b5f762fd2aef6a4cc5a328be29e389ea0a0ad87182a333",
+    "live_api_eval.py": "3082a44737ef9c33ce89efc08e05105972eb7e6cb286fc7abf9e6899c57d6271",
+    "local_bge.py": "342d68f86488398c3fc737f7b3aaec361cacdce5a1a5e90f89c3f21e1b7b4fc1",
+    "mcp_runtime.py": "80ba232b1ae837af63de294375fb414a866fa7b776d45bc212cd1ef0a5553762",
+    "memory_evidence.py": "9d14013dfa123d79d888e3fe05516fc96028e19782c103a22f08573bace3367c",
+    "memory_retrieval.py": "58202e5d547ba02871e68c2f3f8dff7619122acfcd364332c87dbe6df537e859",
+    "memory_review.py": "af97f664c10fe229a2aa83c312e53c6ad1e23936a1e805786f3bf39f6c84d00c",
+    "memory_store.py": "e6efb8a42107fc0951aae1950b8a644c2b172804e61c8cfbec0b242b5ed906c4",
+    "multiturn_api_eval.py": "a7b02e7fb4c7167994ab7238fa4a65d9265c1aecc3227852155831f06411d355",
+    "offline_load_eval.py": "3a05052e4cf15cd5bc05624c9d74ade51109220ae7f9dc6f449e1aeb6367b845",
+    "postgres_store.py": "ca6a933a990e99f11a9c5a26af4d3940c02f72035336e0c5ddee635da3059a40",
+    "retrieval_eval.py": "dfcbd2b29266a67f2a393b98603676546307bcea60afba79ac7796945152d6cb",
+    "review_workflow.py": "d98276377e7afe0158c79c2cc3359b9e0b53640a207d6e70268013a71d3032a7",
+    "s01_agent_loop.py": "00c0fca2936759c3eb68eb87cc6e32cc76a363f273102fbb5bdd809c5aa0ac8f",
+    "s02_tool_use.py": "929772983ab98231a7e4abf456840568289ad4e62dd162259f051375d56d46d9",
+    "s03_permission.py": "e7143a45d46d4447b753c15573da6f8a98e04e784908ae156fb129f2649c7f94",
+    "s04_hooks.py": "e9aa474ccd23a188fd104c0c2f84caeb92009aeddbe938b2ada14657decf4c20",
+    "s05_todo_write.py": "b09cafcf23a3f866a24d4c6aaa220995f3da564608962900fcfd4619cea6030f",
+    "s06_subagent.py": "251240ea2e5d06d1fa9f44f7569f6d8ed29ec7ddb0626cd3c60a64eb32dc1d30",
+    "s07_skill_loading.py": "2df00e04563b296fa31d1f87a1b9118bd97a1cec0461d54a9e64c9451f58cd17",
+    "s08_context_compact.py": "a357d3d1da17e42e7ddfb0cf9ef6e7f8feb03a92b50087688d2b1fa7daa83462",
+    "s09_memory.py": "4612081816cb3f344f056caea1726600f07d0f4125f98fb91386cbe8a93c6841",
+    "s10_task_system.py": "0c842c29e62d0cb8aa135ae1d6a0fbd909782e32b6a578bb0f225508219716f4",
+    "s11_background_tasks.py": "4e5a2049804c0a6cb1494e78de76a76153937e7b611b31530dc7b014478ed190",
+    "s12_cron_scheduler.py": "d3b982096d1f1630d5106329b89c0d77a1b2dd8a621d10d2c1c1d522d1305da7",
+    "s13_agent_teams.py": "9ef0422959d550fe17673c59bde2ccaa7d2f07352ea7c457ed9aef7f9901785f",
+    "s14_mcp_plugin.py": "96f11ae98a9ce79159eaf312999a6ae79aba5e79d89f911ff3dd27b6568dbe11",
+    "s15_integrated_harness.py": "ff114f877b3cf27b052dc5cca1e20ca915b0fe93dd7398486fa33609e72e7292",
+    "s16_workflow_runtime.py": "d14c339eb11d5455c31323a5608379b072b432bdbb8b1c0ceea5bf65e11eae3c",
+    "s17_goal_loop.py": "5ae589ad4bb27c14909e83eb68af6d499cbb12e539ad4ea8d7c539668196c925",
+    "schema_validation.py": "7ce69bcf072390912edb0c99e86684e3a067f01a208a47f33975aaf2fb2cb045",
+    "search_tools.py": "9cf890e33dc5f72307f1419041b243f49af7f1159343c1fae9b6627bb4202645",
+    "security_runtime.py": "34c1c5e6e1c927f206266fe5bfc4995bfac61d8b06b68b5c302ceb52cc76fefb",
+    "skill_loader.py": "8157d454a9a2609214f5cc60a6a4df5408f211c72282349f6a6a6723ebecc751",
+    "task_board.py": "d799989b210d9f5e3afb52781273cfde4d3ed952ee2e6fcb0f23c017c24b45ce",
+    "team_notifications.py": "fd8785aea8b30511511ec15ae46dcd649ba0414e952938827f176aa17084b868",
+    "team_runtime.py": "cdb8906401a8b1b4a16cdc9dc8d1c7304c0e0ea6c180807f131b857129f97737",
+    "team_store.py": "418c5230c7c52f3bc3b167f2b3c9fe5ae90ccb3877f97f2835ce65a1649cb279",
+    "trailcode.py": "591116dd55ccc0de334dc21f60ea2a5f8fea4a62d7c249a55fbd4997a8484fc6",
+    "web_runtime.py": "4bea616d7a8ccec660045a4fb2a7f4ea53803a4fc8589a86f97d163bbf30a7ed",
+    "windows_process_job.py": "bfa1f72d999d0f1cc73e17e0edfea803efb6d309417963a523e01ae958e7e97f",
+    "workflow_runtime.py": "3c81fd7b5f2ac80cc362c274acd0f7cf2fba8e92b504a16b8bd356c0e0c81f3c",
+    "worktree_cleanup.py": "292b1e33e16eeb2cdf8494992c829134993097cdef51a3e0f170890bab4c4e08"
+  },
+  "scope": "New synthetic inputs, not production workload or statistical success-rate estimate"
+}

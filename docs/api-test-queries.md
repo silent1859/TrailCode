@@ -1,5 +1,7 @@
 # API 测试输入与验收清单
 
+**2026-11-30已重跑完整现有API套件并补测，总95次。主输入保存在`.codeagent/api-retest-20261130-01/queries-and-plan.json`及`stress-input.json`，补测问题为`followup/plan.json`，未将正确样本数40提示给模型。最新结果见[本轮报告](api-retest-20261130.md)。以下保留此前输入及历史状态。**
+
 更新日期：2026-11-29。
 
 **最新窗口20倍/摘要十分之一复测：96次请求。** 相同4/12轮输入位于 `.codeagent/live-window20x-20261129-2be74a/queries-and-plan.json`；自动摘要长历史位于 `stress-input.json`；改进前旧模块、等输出预算新旧组件的共同输入和后续问句位于 `mechanism-comparison/plan.json`；一次纠正提示和真实响应位于其 `correction-followup/campaign.json`。组件生成无效摘要后未调用后续问句，不把计划输入冒充已执行。详见 [完整结果与限制](window20x-compaction-test-report.md)。下方96+3=99是此前独立轮次，不与本轮混算。

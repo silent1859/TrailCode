@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock
 
-from review_workflow import (BATCH_OUTPUT_TOKENS, DIMENSIONS, FINDINGS_SCHEMA, RECONCILIATION_SCHEMA,
+from review_workflow import (AUDIT_OUTPUT_TOKENS, AUDIT_SCHEMA, BATCH_OUTPUT_TOKENS, DIMENSIONS, FINDINGS_SCHEMA, RECONCILIATION_SCHEMA,
                              diff_lines, validate_reconciliation)
 from schema_validation import validate
 from workflow_runtime import model_step, run_workflow
@@ -19,20 +19,28 @@ FINDING = {"path": "items.py", "line": 2, "severity": "high", "title": "Empty in
            "reason": "Removing the guard changes empty input from None to IndexError."}
 
 
-def trigger(ids, condition="empty sequence", actual="IndexError", expected="None"):
-    return {"candidate_ids": ids, "condition": condition, "actual": actual, "expected": expected,
-            "evidence": {"path": "items.py", "line": 2, "quote": "return items[0]"}}
+def audited(finding, triggers=None):
+    return deepcopy(finding) if "triggers" in finding else {
+        **deepcopy(finding), "triggers": deepcopy(triggers if triggers is not None else [
+            {"condition": "empty sequence", "actual": "IndexError", "expected": "None"}])}
+
+
+def trigger(ids, condition="empty sequence", actual="IndexError", expected="None", *, status="confirmed"):
+    return {"trigger_ids": [f"trigger-{ident.rsplit('-', 1)[-1]}-01" for ident in ids],
+            "status": status, "explanation": "Compare the condition with the visible code.",
+            "evidence": [{"path": "items.py", "line": 2, "quote": "return items[0]"}] if status == "confirmed" else []}
 
 
 def group(ids, *, status="confirmed", finding=None, triggers=None, root_cause="Removed the input guard"):
     return {"candidate_ids": ids, "status": status, "finding": deepcopy(finding or FINDING),
             "root_cause": root_cause, "explanation": "Compare the visible old and new behavior.",
-            "triggers": triggers if triggers is not None else [trigger(ids)] if status == "confirmed" else []}
+            "triggers": triggers if triggers is not None else [trigger(ids, status=status)]}
 
 
 def candidate(index, finding=None):
     return {"candidate_id": f"candidate-{index:03}", "dimension": DIMENSIONS[min(index - 1, 2)][0],
-            "finding": deepcopy(finding or FINDING)}
+            "finding": deepcopy(finding or FINDING), "triggers": [
+                {"trigger_id": f"trigger-{index:03}-01", "condition": "empty sequence", "actual": "IndexError", "expected": "None"}]}
 
 
 class WorkflowReconciliationTest(unittest.TestCase):
@@ -43,7 +51,7 @@ class WorkflowReconciliationTest(unittest.TestCase):
             if schema == RECONCILIATION_SCHEMA:
                 return deepcopy(resolution)
             index = next(index for index, (_, focus) in enumerate(DIMENSIONS) if focus in prompt)
-            return {"findings": deepcopy(audits[index])}
+            return {"findings": [audited(finding) for finding in audits[index]]}
         return execute
 
     def test_one_batch_merges_different_titles_and_preserves_distinct_triggers(self):
@@ -52,7 +60,8 @@ class WorkflowReconciliationTest(unittest.TestCase):
         resolution = {"groups": [group(ids, triggers=[trigger(ids[:3]), trigger(ids[3:], "None", "TypeError")])]}
         calls = []
         with TemporaryDirectory() as workspace:
-            result = run_workflow(workspace, self.runner([findings[:2], findings[2:3], findings[3:]], resolution, calls),
+            none_finding = audited(findings[3], [{"condition": "None", "actual": "TypeError", "expected": "None"}])
+            result = run_workflow(workspace, self.runner([findings[:2], findings[2:3], [none_finding]], resolution, calls),
                                   "offline", name="review-changes", args={"changes": DIFF})
         report = result["result"]
         self.assertEqual(result["status"], "completed")
@@ -62,12 +71,13 @@ class WorkflowReconciliationTest(unittest.TestCase):
         self.assertEqual([item["finding"] for item in report["candidates"]], findings)
         self.assertEqual(len(report["findings"]), 1)
         self.assertEqual(report["counts"]["merged_candidates"], 3)
-        self.assertEqual(len(report["groups"][0]["triggers"]), 2)
+        self.assertEqual(len(report["groups"][0]["triggers"]), 4)
+        self.assertEqual(report["groups"][0]["triggers"][-1]["condition"], "None")
         self.assertEqual(sum(schema == RECONCILIATION_SCHEMA for _, schema in calls), 1)
 
     def test_empty_audits_skip_reconciliation(self):
         def empty(prompt, schema):
-            self.assertEqual(schema, FINDINGS_SCHEMA)
+            self.assertEqual(schema, AUDIT_SCHEMA)
             return {"findings": []}
         with TemporaryDirectory() as workspace:
             result = run_workflow(workspace, empty, "offline", name="review-changes", args={"changes": DIFF})
@@ -83,11 +93,13 @@ class WorkflowReconciliationTest(unittest.TestCase):
         triggers = [trigger(["candidate-001"], "values=[7], divisor=1", "IndexError", "7"),
                     trigger(["candidate-002"], "values=[7,8], divisor=0", "ZeroDivisionError", "7")]
         for item in triggers:
-            item["evidence"]["quote"] = "return values[1] / divisor"
+            item["evidence"][0]["quote"] = "return values[1] / divisor"
         resolution = {"groups": [group(["candidate-001"], finding=first, triggers=triggers[:1], root_cause="Wrong element index"),
                                   group(["candidate-002"], finding=second, triggers=triggers[1:], root_cause="Unchecked division introduced")]}
         with TemporaryDirectory() as workspace:
-            result = run_workflow(workspace, self.runner([[first], [second], []], resolution),
+            result = run_workflow(workspace, self.runner([
+                [audited(first, [{"condition": "values=[7], divisor=1", "actual": "IndexError", "expected": "7"}])],
+                [audited(second, [{"condition": "values=[7,8], divisor=0", "actual": "ZeroDivisionError", "expected": "7"}])], []], resolution),
                                   "offline", name="review-changes", args={"changes": changes})
         self.assertEqual(len(result["result"]["findings"]), 2)
         self.assertEqual(result["result"]["counts"]["merged_candidates"], 0)
@@ -118,12 +130,12 @@ class WorkflowReconciliationTest(unittest.TestCase):
         change(lambda value: value["groups"].append(deepcopy(value["groups"][0])))
         change(lambda value: value["groups"][0]["candidate_ids"].append("candidate-001"))
         change(lambda value: value["groups"][0]["finding"].update(line=99))
-        change(lambda value: value["groups"][0]["triggers"][0]["evidence"].update(quote="invented code"))
-        change(lambda value: value["groups"][0]["triggers"][0]["evidence"].update(path="elsewhere.py"))
-        change(lambda value: value["groups"][0]["triggers"][0]["evidence"].update(quote="   "))
+        change(lambda value: value["groups"][0]["triggers"][0]["evidence"][0].update(quote="invented code"))
+        change(lambda value: value["groups"][0]["triggers"][0]["evidence"][0].update(path="elsewhere.py"))
+        change(lambda value: value["groups"][0]["triggers"][0]["evidence"][0].update(quote="   "))
         change(lambda value: value["groups"][0]["triggers"].clear())
-        change(lambda value: value["groups"][0]["triggers"][0]["candidate_ids"].pop())
-        change(lambda value: value["groups"][0]["triggers"][0]["candidate_ids"].append("invented"))
+        change(lambda value: value["groups"][0]["triggers"][0]["trigger_ids"].pop())
+        change(lambda value: value["groups"][0]["triggers"][0]["trigger_ids"].append("invented"))
         change(lambda value: value["groups"][0].update(status="unverified"))
         change(lambda value: value["groups"][0].update(status="rejected"))
         for index, value in enumerate(malformed):
@@ -134,7 +146,7 @@ class WorkflowReconciliationTest(unittest.TestCase):
 
     def test_candidate_cannot_borrow_trigger_reference_from_another_group(self):
         value = {"groups": [group(["candidate-001"]), group(["candidate-002"])]}
-        value["groups"][0]["triggers"][0]["candidate_ids"] = ["candidate-002"]
+        value["groups"][0]["triggers"][0]["trigger_ids"] = ["trigger-002-01"]
         with self.assertRaises(ValueError):
             validate_reconciliation(value, [candidate(1), candidate(2)], DIFF)
 
@@ -146,7 +158,7 @@ class WorkflowReconciliationTest(unittest.TestCase):
             if schema == RECONCILIATION_SCHEMA:
                 attempts.append(prompt)
                 return deepcopy(invalid if len(attempts) == 1 else valid)
-            return {"findings": [FINDING] if "功能错误" in prompt else []}
+            return {"findings": [audited(FINDING)] if "功能错误" in prompt else []}
         with TemporaryDirectory() as workspace:
             result = run_workflow(workspace, runner, "offline", name="review-changes", args={"changes": DIFF})
             journal = json.loads((Path(workspace) / ".codeagent/workflows" / (result["run_id"] + ".json")).read_text(encoding="utf-8"))
@@ -167,11 +179,11 @@ class WorkflowReconciliationTest(unittest.TestCase):
     def test_failed_audit_reuses_two_finished_audits_then_reconciles(self):
         started = Barrier(3, timeout=5)
         def fail_compatibility(prompt, schema):
-            self.assertEqual(schema, FINDINGS_SCHEMA)
+            self.assertEqual(schema, AUDIT_SCHEMA)
             started.wait()
             if "兼容性" in prompt:
                 raise ConnectionError("Simulated model failure")
-            return {"findings": [FINDING] if "功能错误" in prompt else []}
+            return {"findings": [audited(FINDING)] if "功能错误" in prompt else []}
         calls = []
         resolution = {"groups": [group(["candidate-001"])]}
         with TemporaryDirectory() as workspace:
@@ -189,7 +201,7 @@ class WorkflowReconciliationTest(unittest.TestCase):
         def fail_batch(prompt, schema):
             if schema == RECONCILIATION_SCHEMA:
                 raise ConnectionError("Simulated batch failure")
-            return {"findings": [FINDING] if "功能错误" in prompt else []}
+            return {"findings": [audited(FINDING)] if "功能错误" in prompt else []}
         def resume_batch(prompt, schema):
             self.assertEqual(schema, RECONCILIATION_SCHEMA)
             return deepcopy(resolution)
@@ -260,3 +272,5 @@ class WorkflowReconciliationTest(unittest.TestCase):
         self.assertEqual(client.chat.completions.create.call_args.kwargs["max_tokens"], BATCH_OUTPUT_TOKENS)
         model_step(client, "offline", "fixture", FINDINGS_SCHEMA)
         self.assertEqual(client.chat.completions.create.call_args.kwargs["max_tokens"], 1400)
+        model_step(client, "offline", "fixture", AUDIT_SCHEMA)
+        self.assertEqual(client.chat.completions.create.call_args.kwargs["max_tokens"], AUDIT_OUTPUT_TOKENS)

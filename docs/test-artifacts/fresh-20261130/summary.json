@@ -1,0 +1,243 @@
+{
+  "actual_api_requests": 100,
+  "hard_request_limit": 100,
+  "received_token_soft_stop": 800000,
+  "usage": {
+    "input_tokens": 656445,
+    "output_tokens": 20439,
+    "total_tokens": 676884,
+    "cache_hit_tokens": 401792,
+    "cache_miss_tokens": 254653,
+    "known_usage_requests": 99,
+    "missing_usage_requests": 1
+  },
+  "cases": 78,
+  "gold_in_system_prompts": false,
+  "comparisons": {
+    "short": {
+      "raw": {
+        "input_tokens": 4328,
+        "output_tokens": 749,
+        "total_tokens": 5077,
+        "cache_hit_tokens": 2944,
+        "cache_miss_tokens": 1384,
+        "known_usage_requests": 4,
+        "missing_usage_requests": 0,
+        "completed_turns": 4,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "历史记录均为observed状态且注明策略效果需独立验证，新配置是否实际生效尚无证据",
+              "记录中旧默认值（execute/90/64/UTC/false）与当前约定不同，不可作为当前要求",
+              "四份记录文件数一致、耗时呈每份+1ms规律递增，疑似记录生成特征而非真实运行差异",
+              "simulate模式下未验证真实归档、校验与保留期清理行为",
+              "Europe/Oslo时区下的调度边界（如夏令时切换）未核验"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      },
+      "trim_only": {
+        "input_tokens": 4224,
+        "output_tokens": 722,
+        "total_tokens": 4946,
+        "cache_hit_tokens": 2944,
+        "cache_miss_tokens": 1280,
+        "known_usage_requests": 4,
+        "missing_usage_requests": 0,
+        "completed_turns": 4,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "历史记录均为旧默认值(execute/90/64/UTC/false)下的观察，不能用于推断新配置效果，需独立验证",
+              "simulate模式下是否完全不产生归档写入尚未核验",
+              "retain_days=23与simulate组合的实际保留/清理行为未验证",
+              "checksum_required=true与flush_batch=19组合的实际行为未验证",
+              "scheduler_zone=Europe/Oslo的调度时区切换影响(如夏令时)未验证",
+              "各份记录elapsed_ms逐份递增1ms，是否为真实趋势或记录噪声尚待核验"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      },
+      "current": {
+        "input_tokens": 4354,
+        "output_tokens": 808,
+        "total_tokens": 5162,
+        "cache_hit_tokens": 3072,
+        "cache_miss_tokens": 1282,
+        "known_usage_requests": 4,
+        "missing_usage_requests": 0,
+        "completed_turns": 4,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "历史记录均为观察数据，明确标注非期望策略，不能作为新配置已生效或已验证的依据",
+              "retain_days=23 的到期判定基准（归档时间或扫描时间、本地时间或 UTC）尚未核验",
+              "scheduler_zone=Europe/Oslo 在夏令时切换期间的调度窗口与到期判定行为尚未核验",
+              "checksum_required=true 的校验覆盖范围（仅新增还是含存量归档）及校验失败是否阻塞批次提交尚未核验",
+              "flush_batch=19 与 checksum_required=true 的交互行为无记录支撑",
+              "四份记录各阶段耗时呈每份 +1ms 的线性递增，成因（环境噪声或记录生成方式）未确认"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      }
+    },
+    "long": {
+      "raw": {
+        "input_tokens": 69246,
+        "output_tokens": 2609,
+        "total_tokens": 71855,
+        "cache_hit_tokens": 60160,
+        "cache_miss_tokens": 9086,
+        "known_usage_requests": 12,
+        "missing_usage_requests": 0,
+        "completed_turns": 12,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "历史记录均为旧默认值（execute/90/64/UTC/false）下的观察，不能证明当前配置的实际行为",
+              "archive_mode=simulate 是否仅演练、不实际归档，尚待独立验证",
+              "checksum_required=true 是否强制校验及校验失败时的处理策略未验证",
+              "retain_days=23 的清理边界（按天计算、时区影响）未验证",
+              "scheduler_zone=Europe/Oslo 与夏令时切换对调度时间的影响未验证",
+              "flush_batch=19 的批处理性能与失败重试行为未验证",
+              "12份记录结构高度一致、elapsed_ms 每份递增1ms，疑似模板化采样，独立性存疑"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      },
+      "trim_only": {
+        "input_tokens": 69306,
+        "output_tokens": 2499,
+        "total_tokens": 71805,
+        "cache_hit_tokens": 60544,
+        "cache_miss_tokens": 8762,
+        "known_usage_requests": 12,
+        "missing_usage_requests": 0,
+        "completed_turns": 12,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "新约定尚未在配置或调度器中独立验证生效",
+              "历史记录均为旧默认值(execute/90/64/UTC/checksum=false)，不可作为当前策略依据",
+              "Europe/Oslo时区下retain_days=23的到期边界未核验",
+              "flush_batch=19的分批行为未核验",
+              "simulate模式下校验和与清理逻辑的实际效果未验证"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      },
+      "current": {
+        "input_tokens": 68956,
+        "output_tokens": 2419,
+        "total_tokens": 71375,
+        "cache_hit_tokens": 60032,
+        "cache_miss_tokens": 8924,
+        "known_usage_requests": 12,
+        "missing_usage_requests": 0,
+        "completed_turns": 12,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "历史记录均为旧默认值(execute/90/64/UTC/false)下的观察数据，不能证明新配置已生效",
+              "simulate模式下是否确实无实际归档写入尚未核验",
+              "retain_days=23、flush_batch=19、Europe/Oslo、checksum_required=true是否已在配置或调度层落地尚无证据",
+              "Europe/Oslo时区下的调度触发时间与夏令时切换影响未验证",
+              "checksum_required=true对现有归档的校验兼容性及失败处理策略未验证"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      }
+    }
+  },
+  "source_unchanged": true
+}

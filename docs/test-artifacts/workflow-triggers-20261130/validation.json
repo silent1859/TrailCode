@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-30",
+  "new_api_requests": 0,
+  "new_trigger_tests": 11,
+  "workflow_targeted": {
+    "total": 28,
+    "passed": 28
+  },
+  "related": {
+    "total": 58,
+    "passed": 58
+  },
+  "full_offline": {
+    "total": 192,
+    "passed": 191,
+    "failed": 1,
+    "skipped": 0,
+    "seconds": 33.582,
+    "failure": "Existing old default context-window assertion: expected 16384, actual 327680"
+  },
+  "first_full_run": {
+    "total": 192,
+    "passed": 190,
+    "failed": 2,
+    "seconds": 31.474,
+    "extra_failure": "Temporary test path triggered Windows WinError 206 at checkpoint originals directory"
+  },
+  "path_diagnostic": {
+    "long_test_tmp": "reproduced WinError 206",
+    "short_test_tmp": "same targeted test passed",
+    "production_file_tools_changed": false,
+    "windows_long_path_limitation_fixed": false
+  },
+  "web": {
+    "passed": 3,
+    "failed": 0
+  },
+  "normal_logical_calls": {
+    "nonempty": 4,
+    "empty": 3
+  },
+  "output_allowances": {
+    "workflow_audit_before": 1400,
+    "workflow_audit_after": 4096,
+    "reconciliation_before": 4096,
+    "reconciliation_after": 8192,
+    "single_agent_unchanged": 1400,
+    "actual_token_change_measured": false
+  },
+  "cache_migration": "Old audit/reconciliation schema cache is retained but cannot be reused; new contract re-runs audits; same-version resume remains cached",
+  "source_hashes": {
+    "review_workflow.py": "d98276377e7afe0158c79c2cc3359b9e0b53640a207d6e70268013a71d3032a7",
+    "workflow_runtime.py": "3c81fd7b5f2ac80cc362c274acd0f7cf2fba8e92b504a16b8bd356c0e0c81f3c"
+  },
+  "scope": "Runtime and provenance only; not model quality or cost measurement"
+}

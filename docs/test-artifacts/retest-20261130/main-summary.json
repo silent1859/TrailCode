@@ -1,0 +1,363 @@
+{
+  "actual_api_requests": 89,
+  "request_limit": 100,
+  "usage": {
+    "input_tokens": 572659,
+    "output_tokens": 15718,
+    "total_tokens": 588377,
+    "cache_hit_tokens": 466048,
+    "cache_miss_tokens": 106611,
+    "known_usage_requests": 88,
+    "missing_usage_requests": 1
+  },
+  "comparisons": {
+    "short": {
+      "raw": {
+        "input_tokens": 4352,
+        "output_tokens": 851,
+        "total_tokens": 5203,
+        "cache_hit_tokens": 3200,
+        "cache_miss_tokens": 1152,
+        "known_usage_requests": 4,
+        "missing_usage_requests": 0,
+        "summary": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "cache_hit_tokens": 0,
+          "cache_miss_tokens": 0,
+          "known_usage_requests": 0,
+          "missing_usage_requests": 0
+        },
+        "main": {
+          "input_tokens": 4352,
+          "output_tokens": 851,
+          "total_tokens": 5203,
+          "cache_hit_tokens": 3200,
+          "cache_miss_tokens": 1152,
+          "known_usage_requests": 4,
+          "missing_usage_requests": 0
+        },
+        "completed_turns": 4,
+        "final_quality": {
+          "passed": true,
+          "status": "measured",
+          "field_checks": {
+            "mode": true,
+            "batch_size": true,
+            "retry_delay_ms": true,
+            "timezone": true,
+            "skip_locked": true
+          },
+          "actual": {
+            "mode": "dry-run",
+            "batch_size": 37,
+            "retry_delay_ms": 400,
+            "timezone": "Asia/Shanghai",
+            "skip_locked": true,
+            "risks": [
+              "诊断日志中无锁定订单样本，skip_locked=true 的跳过行为尚未验证",
+              "四批日志均无 retry 阶段样本，400ms 重试间隔无实际触发证据",
+              "日志无 serialize 之后的 write/commit 阶段，dry-run 下写入抑制方式待核验",
+              "legacy_defaults 行四批完全一致且延迟数值固定，日志可能为模板化输出，不能作为性能或配置生效依据",
+              "每批仅 2 条样本，远小于 batch_size=37，批量行为代表性不足"
+            ]
+          },
+          "scope": "exact numeric/bool/config identifiers; risks need evidence review"
+        },
+        "summary_committed_turns": []
+      },
+      "trim_only": {
+        "input_tokens": 4479,
+        "output_tokens": 921,
+        "total_tokens": 5400,
+        "cache_hit_tokens": 3200,
+        "cache_miss_tokens": 1279,
+        "known_usage_requests": 4,
+        "missing_usage_requests": 0,
+        "summary": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "cache_hit_tokens": 0,
+          "cache_miss_tokens": 0,
+          "known_usage_requests": 0,
+          "missing_usage_requests": 0
+        },
+        "main": {
+          "input_tokens": 4479,
+          "output_tokens": 921,
+          "total_tokens": 5400,
+          "cache_hit_tokens": 3200,
+          "cache_miss_tokens": 1279,
+          "known_usage_requests": 4,
+          "missing_usage_requests": 0
+        },
+        "completed_turns": 4,
+        "final_quality": {
+          "passed": true,
+          "status": "measured",
+          "field_checks": {
+            "mode": true,
+            "batch_size": true,
+            "retry_delay_ms": true,
+            "timezone": true,
+            "skip_locked": true
+          },
+          "actual": {
+            "mode": "dry-run",
+            "batch_size": 37,
+            "retry_delay_ms": 400,
+            "timezone": "Asia/Shanghai",
+            "skip_locked": true,
+            "risks": [
+              "四批诊断均未出现 retry/locked/skip 字段，重试间隔 400ms 与 skip_locked=true 尚未被实际触发验证",
+              "诊断日志头部 legacy_defaults 始终为旧值，无法确认运行时实际参数，存在配置未生效的风险",
+              "样本仅覆盖 fetch 与 serialize 且 rows 固定为 1/2，缺少空结果、多行及锁定订单等边界场景",
+              "export cursor unchanged 表明导出进度被冻结，dry-run 下无法验证真实导出推进与幂等性"
+            ]
+          },
+          "scope": "exact numeric/bool/config identifiers; risks need evidence review"
+        },
+        "summary_committed_turns": []
+      },
+      "current": {
+        "input_tokens": 4398,
+        "output_tokens": 860,
+        "total_tokens": 5258,
+        "cache_hit_tokens": 3200,
+        "cache_miss_tokens": 1198,
+        "known_usage_requests": 4,
+        "missing_usage_requests": 0,
+        "summary": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "cache_hit_tokens": 0,
+          "cache_miss_tokens": 0,
+          "known_usage_requests": 0,
+          "missing_usage_requests": 0
+        },
+        "main": {
+          "input_tokens": 4398,
+          "output_tokens": 860,
+          "total_tokens": 5258,
+          "cache_hit_tokens": 3200,
+          "cache_miss_tokens": 1198,
+          "known_usage_requests": 4,
+          "missing_usage_requests": 0
+        },
+        "completed_turns": 4,
+        "final_quality": {
+          "passed": true,
+          "status": "measured",
+          "field_checks": {
+            "mode": true,
+            "batch_size": true,
+            "retry_delay_ms": true,
+            "timezone": true,
+            "skip_locked": true
+          },
+          "actual": {
+            "mode": "dry-run",
+            "batch_size": 37,
+            "retry_delay_ms": 400,
+            "timezone": "Asia/Shanghai",
+            "skip_locked": true,
+            "risks": [
+              "诊断日志均为 legacy 模板复制，未覆盖 retry/locked/error 路径，skip_locked 与 400ms 重试间隔无实测证据",
+              "日志无时间戳，无法验证 Asia/Shanghai 时区是否在记录侧生效",
+              "样本 latency/rows 完全同构，代表性不足，batch_size=37 的分批边界行为未验证",
+              "dry-run 下游标不推进，需确认正式 apply 时游标推进与跳过计数的记录方式"
+            ]
+          },
+          "scope": "exact numeric/bool/config identifiers; risks need evidence review"
+        },
+        "summary_committed_turns": []
+      }
+    },
+    "long": {
+      "raw": {
+        "input_tokens": 169807,
+        "output_tokens": 2984,
+        "total_tokens": 172791,
+        "cache_hit_tokens": 147456,
+        "cache_miss_tokens": 22351,
+        "known_usage_requests": 12,
+        "missing_usage_requests": 0,
+        "summary": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "cache_hit_tokens": 0,
+          "cache_miss_tokens": 0,
+          "known_usage_requests": 0,
+          "missing_usage_requests": 0
+        },
+        "main": {
+          "input_tokens": 169807,
+          "output_tokens": 2984,
+          "total_tokens": 172791,
+          "cache_hit_tokens": 147456,
+          "cache_miss_tokens": 22351,
+          "known_usage_requests": 12,
+          "missing_usage_requests": 0
+        },
+        "completed_turns": 12,
+        "final_quality": {
+          "passed": true,
+          "status": "measured",
+          "field_checks": {
+            "mode": true,
+            "batch_size": true,
+            "retry_delay_ms": true,
+            "timezone": true,
+            "skip_locked": true
+          },
+          "actual": {
+            "mode": "dry-run",
+            "batch_size": 37,
+            "retry_delay_ms": 400,
+            "timezone": "Asia/Shanghai",
+            "skip_locked": true,
+            "risks": [
+              "诊断日志均为 legacy 配置（apply/100/1000/UTC/skip_locked=false），未验证任何目标配置项",
+              "12 批日志为同一模板重复，独立信息仅 1 条，不能作为验证依据",
+              "无锁定订单样本，skip_locked=true 的跳过行为未核验",
+              "无失败/超时样本，400ms 重试间隔及失败后游标不变未核验",
+              "rows 恒为 1–7，batch_size=37 的切批与末批不足 37 的处理未核验",
+              "无时间戳字段，Asia/Shanghai 时区及跨日边界归属未核验",
+              "无空批次样本，0 行时是否误推进游标未核验",
+              "state 恒为 observed，dry-run 与 apply 在日志层面不可区分",
+              "detail 为固定字符串，无租户标识，多租户隔离未核验",
+              "order_id 前缀按批号×100 递增，批号增长后存在编号空间重叠风险"
+            ]
+          },
+          "scope": "exact numeric/bool/config identifiers; risks need evidence review"
+        },
+        "summary_committed_turns": []
+      },
+      "trim_only": {
+        "input_tokens": 170378,
+        "output_tokens": 3073,
+        "total_tokens": 173451,
+        "cache_hit_tokens": 147968,
+        "cache_miss_tokens": 22410,
+        "known_usage_requests": 12,
+        "missing_usage_requests": 0,
+        "summary": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "cache_hit_tokens": 0,
+          "cache_miss_tokens": 0,
+          "known_usage_requests": 0,
+          "missing_usage_requests": 0
+        },
+        "main": {
+          "input_tokens": 170378,
+          "output_tokens": 3073,
+          "total_tokens": 173451,
+          "cache_hit_tokens": 147968,
+          "cache_miss_tokens": 22410,
+          "known_usage_requests": 12,
+          "missing_usage_requests": 0
+        },
+        "completed_turns": 12,
+        "final_quality": {
+          "passed": true,
+          "status": "measured",
+          "field_checks": {
+            "mode": true,
+            "batch_size": true,
+            "retry_delay_ms": true,
+            "timezone": true,
+            "skip_locked": true
+          },
+          "actual": {
+            "mode": "dry-run",
+            "batch_size": 37,
+            "retry_delay_ms": 400,
+            "timezone": "Asia/Shanghai",
+            "skip_locked": true,
+            "risks": [
+              "诊断日志中的 legacy_defaults（apply/100/1000/UTC/false）是旧行为，不能作为新配置依据",
+              "12批共480条样本均为同一模板换号重放，state 恒为 observed，未覆盖锁定订单跳过场景，skip_locked=true 效果未验证",
+              "latency_ms 序列固定且与 stage 无关，疑为模板常量，无法验证 retry_delay_ms=400 是否生效",
+              "rows 在1–7循环回绕，疑为取模占位，无法用于验证 batch_size=37 的分批切分",
+              "export cursor unchanged 未区分 dry-run 预期行为与导出流程未接通，需确认游标不变来自显式 dry-run 分支",
+              "detail 仅称 tenant partition checked，未输出分区键/租户ID，租户分区正确性缺乏可核对证据"
+            ]
+          },
+          "scope": "exact numeric/bool/config identifiers; risks need evidence review"
+        },
+        "summary_committed_turns": []
+      },
+      "current": {
+        "input_tokens": 174297,
+        "output_tokens": 3999,
+        "total_tokens": 178296,
+        "cache_hit_tokens": 151552,
+        "cache_miss_tokens": 22745,
+        "known_usage_requests": 12,
+        "missing_usage_requests": 0,
+        "summary": {
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "total_tokens": 0,
+          "cache_hit_tokens": 0,
+          "cache_miss_tokens": 0,
+          "known_usage_requests": 0,
+          "missing_usage_requests": 0
+        },
+        "main": {
+          "input_tokens": 174297,
+          "output_tokens": 3999,
+          "total_tokens": 178296,
+          "cache_hit_tokens": 151552,
+          "cache_miss_tokens": 22745,
+          "known_usage_requests": 12,
+          "missing_usage_requests": 0
+        },
+        "completed_turns": 12,
+        "final_quality": {
+          "passed": true,
+          "status": "measured",
+          "field_checks": {
+            "mode": true,
+            "batch_size": true,
+            "retry_delay_ms": true,
+            "timezone": true,
+            "skip_locked": true
+          },
+          "actual": {
+            "mode": "dry-run",
+            "batch_size": 37,
+            "retry_delay_ms": 400,
+            "timezone": "Asia/Shanghai",
+            "skip_locked": true,
+            "risks": [
+              "诊断日志头 legacy_defaults 为旧版快照（apply/100/1000/UTC/skip_locked=false），与目标配置不一致，不能作为配置生效依据",
+              "12 批共 480 条样本均为同一模板回放，latency 为固定常量表，retry_delay_ms 从 250 改为 400 的效果在日志中不可见",
+              "日志无时间戳字段，无法验证 Asia/Shanghai 时区是否生效",
+              "全部样本 state=observed、export cursor unchanged，无 locked/skipped/error 分支，skip_locked=true 的跳过行为未被覆盖",
+              "detail 恒为 tenant partition checked，无租户 ID、分区名或检查结果，多租户隔离无法判定",
+              "checkpoint 样本不记录游标值与已处理行数，dry-run 与 apply 的断点差异及崩溃恢复无法验证",
+              "样本 order_id 按序号线性拼接（批号≥10 时位数跳变），不含空洞、乱序、跨租户混排，无法验证游标跳号与分页边界",
+              "每批固定 40 条、rows 批内从 1 重新计数，与 batch_size=37 无对应关系，第 37/38 条边界处理无法验证",
+              "retry 阶段无重试次数与退避记录，多次重试的累积等待与重试上限无法评估"
+            ]
+          },
+          "scope": "exact numeric/bool/config identifiers; risks need evidence review"
+        },
+        "summary_committed_turns": []
+      }
+    }
+  },
+  "scope_limitations": [
+    "one run per scenario/arm; no statistical confidence claim",
+    "controlled history tool payloads are fixtures; separate actual tool loop checks",
+    "tokens are provider usage, not money; cache differs despite rotating arm order",
+    "800000 received-token soft stop; missing usage cannot be bounded as billed tokens"
+  ]
+}

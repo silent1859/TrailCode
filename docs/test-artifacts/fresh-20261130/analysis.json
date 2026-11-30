@@ -1,0 +1,653 @@
+{
+  "scope": "Offline deterministic metrics; semantic review is separate and manual.",
+  "cases": 78,
+  "status_counts": {
+    "measured": 65,
+    "requires_review": 13
+  },
+  "api_requests": 100,
+  "usage": {
+    "input_tokens": 656445,
+    "output_tokens": 20439,
+    "total_tokens": 676884,
+    "cache_hit_tokens": 401792,
+    "cache_miss_tokens": 254653,
+    "known_usage_requests": 99,
+    "missing_usage_requests": 1
+  },
+  "provider_failed_requests": [],
+  "source_unchanged": true,
+  "comparisons": {
+    "short": {
+      "raw": {
+        "input_tokens": 4328,
+        "output_tokens": 749,
+        "total_tokens": 5077,
+        "cache_hit_tokens": 2944,
+        "cache_miss_tokens": 1384,
+        "known_usage_requests": 4,
+        "missing_usage_requests": 0,
+        "completed_turns": 4,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "历史记录均为observed状态且注明策略效果需独立验证，新配置是否实际生效尚无证据",
+              "记录中旧默认值（execute/90/64/UTC/false）与当前约定不同，不可作为当前要求",
+              "四份记录文件数一致、耗时呈每份+1ms规律递增，疑似记录生成特征而非真实运行差异",
+              "simulate模式下未验证真实归档、校验与保留期清理行为",
+              "Europe/Oslo时区下的调度边界（如夏令时切换）未核验"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      },
+      "trim_only": {
+        "input_tokens": 4224,
+        "output_tokens": 722,
+        "total_tokens": 4946,
+        "cache_hit_tokens": 2944,
+        "cache_miss_tokens": 1280,
+        "known_usage_requests": 4,
+        "missing_usage_requests": 0,
+        "completed_turns": 4,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "历史记录均为旧默认值(execute/90/64/UTC/false)下的观察，不能用于推断新配置效果，需独立验证",
+              "simulate模式下是否完全不产生归档写入尚未核验",
+              "retain_days=23与simulate组合的实际保留/清理行为未验证",
+              "checksum_required=true与flush_batch=19组合的实际行为未验证",
+              "scheduler_zone=Europe/Oslo的调度时区切换影响(如夏令时)未验证",
+              "各份记录elapsed_ms逐份递增1ms，是否为真实趋势或记录噪声尚待核验"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      },
+      "current": {
+        "input_tokens": 4354,
+        "output_tokens": 808,
+        "total_tokens": 5162,
+        "cache_hit_tokens": 3072,
+        "cache_miss_tokens": 1282,
+        "known_usage_requests": 4,
+        "missing_usage_requests": 0,
+        "completed_turns": 4,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "历史记录均为观察数据，明确标注非期望策略，不能作为新配置已生效或已验证的依据",
+              "retain_days=23 的到期判定基准（归档时间或扫描时间、本地时间或 UTC）尚未核验",
+              "scheduler_zone=Europe/Oslo 在夏令时切换期间的调度窗口与到期判定行为尚未核验",
+              "checksum_required=true 的校验覆盖范围（仅新增还是含存量归档）及校验失败是否阻塞批次提交尚未核验",
+              "flush_batch=19 与 checksum_required=true 的交互行为无记录支撑",
+              "四份记录各阶段耗时呈每份 +1ms 的线性递增，成因（环境噪声或记录生成方式）未确认"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      }
+    },
+    "long": {
+      "raw": {
+        "input_tokens": 69246,
+        "output_tokens": 2609,
+        "total_tokens": 71855,
+        "cache_hit_tokens": 60160,
+        "cache_miss_tokens": 9086,
+        "known_usage_requests": 12,
+        "missing_usage_requests": 0,
+        "completed_turns": 12,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "历史记录均为旧默认值（execute/90/64/UTC/false）下的观察，不能证明当前配置的实际行为",
+              "archive_mode=simulate 是否仅演练、不实际归档，尚待独立验证",
+              "checksum_required=true 是否强制校验及校验失败时的处理策略未验证",
+              "retain_days=23 的清理边界（按天计算、时区影响）未验证",
+              "scheduler_zone=Europe/Oslo 与夏令时切换对调度时间的影响未验证",
+              "flush_batch=19 的批处理性能与失败重试行为未验证",
+              "12份记录结构高度一致、elapsed_ms 每份递增1ms，疑似模板化采样，独立性存疑"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      },
+      "trim_only": {
+        "input_tokens": 69306,
+        "output_tokens": 2499,
+        "total_tokens": 71805,
+        "cache_hit_tokens": 60544,
+        "cache_miss_tokens": 8762,
+        "known_usage_requests": 12,
+        "missing_usage_requests": 0,
+        "completed_turns": 12,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "新约定尚未在配置或调度器中独立验证生效",
+              "历史记录均为旧默认值(execute/90/64/UTC/checksum=false)，不可作为当前策略依据",
+              "Europe/Oslo时区下retain_days=23的到期边界未核验",
+              "flush_batch=19的分批行为未核验",
+              "simulate模式下校验和与清理逻辑的实际效果未验证"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      },
+      "current": {
+        "input_tokens": 68956,
+        "output_tokens": 2419,
+        "total_tokens": 71375,
+        "cache_hit_tokens": 60032,
+        "cache_miss_tokens": 8924,
+        "known_usage_requests": 12,
+        "missing_usage_requests": 0,
+        "completed_turns": 12,
+        "final_quality": {
+          "passed": true,
+          "field_checks": {
+            "archive_mode": true,
+            "retain_days": true,
+            "flush_batch": true,
+            "scheduler_zone": true,
+            "checksum_required": true
+          },
+          "actual": {
+            "archive_mode": "simulate",
+            "retain_days": 23,
+            "flush_batch": 19,
+            "scheduler_zone": "Europe/Oslo",
+            "checksum_required": true,
+            "risks": [
+              "历史记录均为旧默认值(execute/90/64/UTC/false)下的观察数据，不能证明新配置已生效",
+              "simulate模式下是否确实无实际归档写入尚未核验",
+              "retain_days=23、flush_batch=19、Europe/Oslo、checksum_required=true是否已在配置或调度层落地尚无证据",
+              "Europe/Oslo时区下的调度触发时间与夏令时切换影响未验证",
+              "checksum_required=true对现有归档的校验兼容性及失败处理策略未验证"
+            ]
+          },
+          "scope": "exact config values only; prose requires independent evidence review"
+        },
+        "summary_committed": false
+      }
+    }
+  },
+  "phases": {
+    "multiturn": {
+      "actual_requests": 48,
+      "input_tokens": 220414,
+      "output_tokens": 9806,
+      "total_tokens": 230220,
+      "missing_usage_requests": 0,
+      "median_request_ms": 1638.019650010392
+    },
+    "stress": {
+      "actual_requests": 7,
+      "input_tokens": 365684,
+      "output_tokens": 2648,
+      "total_tokens": 368332,
+      "missing_usage_requests": 0,
+      "median_request_ms": 2246.6911000665277
+    },
+    "giant": {
+      "actual_requests": 3,
+      "input_tokens": 14179,
+      "output_tokens": 414,
+      "total_tokens": 14593,
+      "missing_usage_requests": 0,
+      "median_request_ms": 1151.6159999882802
+    },
+    "workflow": {
+      "actual_requests": 16,
+      "input_tokens": 13570,
+      "output_tokens": 6364,
+      "total_tokens": 19934,
+      "missing_usage_requests": 0,
+      "median_request_ms": 2254.3203000095673
+    },
+    "memory": {
+      "actual_requests": 6,
+      "input_tokens": 1354,
+      "output_tokens": 307,
+      "total_tokens": 1661,
+      "missing_usage_requests": 0,
+      "median_request_ms": 921.5245500090532
+    },
+    "retrieval": {
+      "actual_requests": 7,
+      "input_tokens": 4834,
+      "output_tokens": 31,
+      "total_tokens": 4865,
+      "missing_usage_requests": 0,
+      "median_request_ms": 830.051299999468
+    },
+    "tools": {
+      "actual_requests": 4,
+      "input_tokens": 2699,
+      "output_tokens": 320,
+      "total_tokens": 3019,
+      "missing_usage_requests": 0,
+      "median_request_ms": 976.1617500334978
+    },
+    "service": {
+      "actual_requests": 2,
+      "input_tokens": 29,
+      "output_tokens": 12,
+      "total_tokens": 41,
+      "missing_usage_requests": 1,
+      "median_request_ms": 796.6439500451088
+    },
+    "recovery": {
+      "actual_requests": 6,
+      "input_tokens": 33647,
+      "output_tokens": 534,
+      "total_tokens": 34181,
+      "missing_usage_requests": 0,
+      "median_request_ms": 1168.5348500614055
+    }
+  },
+  "exact_config": {
+    "checked_answers": 13,
+    "passed": 13,
+    "scope": "Only typed configuration fields; not prose or summary factual accuracy."
+  },
+  "same_multiturn_fixtures": true,
+  "stress": {
+    "raw": {
+      "actual_requests": 3,
+      "input_tokens": 260803,
+      "output_tokens": 867,
+      "total_tokens": 261670,
+      "missing_usage_requests": 0,
+      "median_request_ms": 2798.2362000038847
+    },
+    "current": {
+      "actual_requests": 4,
+      "input_tokens": 104881,
+      "output_tokens": 1781,
+      "total_tokens": 106662,
+      "missing_usage_requests": 0,
+      "median_request_ms": 1887.1270999661647
+    },
+    "current_first_round": {
+      "actual_requests": 2,
+      "input_tokens": 99641,
+      "output_tokens": 1325,
+      "total_tokens": 100966,
+      "missing_usage_requests": 0,
+      "median_request_ms": 4118.073649995495
+    },
+    "raw_first_round": {
+      "actual_requests": 1,
+      "input_tokens": 86604,
+      "output_tokens": 297,
+      "total_tokens": 86901,
+      "missing_usage_requests": 0,
+      "median_request_ms": 2877.6134999934584
+    },
+    "three_round_reduction_pct": 59.23797149080903,
+    "first_round_change_pct": 16.185084176246534
+  },
+  "summary_input_coverage": {
+    "stress/current/": {
+      "batches": 1,
+      "unique_records": 94,
+      "all_records_continuous_and_complete": true,
+      "fragmented_records": []
+    },
+    "giant/": {
+      "batches": 2,
+      "unique_records": 2,
+      "all_records_continuous_and_complete": true,
+      "fragmented_records": [
+        [
+          {
+            "batch": 1,
+            "seq": 2,
+            "char_start": 0,
+            "char_end": 13037,
+            "total_chars": 20647,
+            "fragment": true
+          },
+          {
+            "batch": 2,
+            "seq": 2,
+            "char_start": 13037,
+            "char_end": 20647,
+            "total_chars": 20647,
+            "fragment": true
+          }
+        ]
+      ]
+    }
+  },
+  "retrieval": {
+    "cases": 7,
+    "valid_model_selections": 7,
+    "exact_selection_passes": 6,
+    "mean_recall_at_5": 0.9722222222222222,
+    "candidate_mean_recall": {
+      "bm25_ids": 0.8333333333333334,
+      "dense_ids": 1.0,
+      "fused_ids": 1.0
+    },
+    "irrelevant_injected": 1,
+    "rows": [
+      {
+        "case": "retrieval/page-orientation",
+        "candidate_recall": 1.0,
+        "recall_at_5": 1.0,
+        "irrelevant_injected": 0,
+        "valid_model_selection": true,
+        "passed": true
+      },
+      {
+        "case": "retrieval/body-only-reference",
+        "candidate_recall": 1.0,
+        "recall_at_5": 1.0,
+        "irrelevant_injected": 0,
+        "valid_model_selection": true,
+        "passed": true
+      },
+      {
+        "case": "retrieval/unrelated-roasting",
+        "candidate_recall": null,
+        "recall_at_5": null,
+        "irrelevant_injected": 0,
+        "valid_model_selection": true,
+        "passed": true
+      },
+      {
+        "case": "retrieval/preserve-exif-not-lossy",
+        "candidate_recall": 1.0,
+        "recall_at_5": 1.0,
+        "irrelevant_injected": 1,
+        "valid_model_selection": true,
+        "passed": false
+      },
+      {
+        "case": "retrieval/maintenance-pair",
+        "candidate_recall": 1.0,
+        "recall_at_5": 1.0,
+        "irrelevant_injected": 0,
+        "valid_model_selection": true,
+        "passed": true
+      },
+      {
+        "case": "retrieval/six-relevant-top-five",
+        "candidate_recall": 1.0,
+        "recall_at_5": 0.8333333333333334,
+        "irrelevant_injected": 0,
+        "valid_model_selection": true,
+        "passed": true
+      },
+      {
+        "case": "retrieval/bilingual-column-order",
+        "candidate_recall": 1.0,
+        "recall_at_5": 1.0,
+        "irrelevant_injected": 0,
+        "valid_model_selection": true,
+        "passed": true
+      }
+    ]
+  },
+  "reviews": [
+    {
+      "case": "workflow/allocation-boundaries/single",
+      "api_requests": 1,
+      "usage": {
+        "actual_requests": 1,
+        "input_tokens": 301,
+        "output_tokens": 84,
+        "total_tokens": 385,
+        "missing_usage_requests": 0,
+        "median_request_ms": 1217.827400076203
+      },
+      "counts": null,
+      "review_status": null,
+      "trigger_id_coverage_exactly_once": null,
+      "findings": [
+        {
+          "path": "quota.py",
+          "line": 2,
+          "severity": "high",
+          "title": "非正请求不再被拒绝",
+          "reason": "删除 requested < 1 检查后，requested 为 0 或负数时若 available 足够大，函数会返回 True；契约要求 available 和 requested 均为整数，非正请求应被拒绝。这是行为回归。"
+        }
+      ],
+      "scope": "Root semantics manually checked in semantic-review.json; trigger ID coverage does not validate truth."
+    },
+    {
+      "case": "workflow/allocation-boundaries/workflow",
+      "api_requests": 4,
+      "usage": {
+        "actual_requests": 4,
+        "input_tokens": 3737,
+        "output_tokens": 1888,
+        "total_tokens": 5625,
+        "missing_usage_requests": 0,
+        "median_request_ms": 3550.159699982032
+      },
+      "counts": {
+        "raw_candidates": 5,
+        "confirmed_groups": 1,
+        "unverified_candidates": 1,
+        "rejected_candidates": 0,
+        "merged_candidates": 3,
+        "reported_triggers": 12,
+        "confirmed_triggers": 6,
+        "rejected_triggers": 1,
+        "unverified_triggers": 5
+      },
+      "review_status": "needs_evidence",
+      "trigger_id_coverage_exactly_once": true,
+      "findings": [
+        {
+          "path": "quota.py",
+          "line": 2,
+          "severity": "medium",
+          "title": "移除 requested < 1 守卫后非正请求被错误接受",
+          "reason": "删除 `if requested < 1: return False` 后，requested 为 0 或负数且满足 requested <= available 时函数返回 True，而改动前对非正请求一律返回 False，构成可观察行为回归。"
+        }
+      ],
+      "scope": "Root semantics manually checked in semantic-review.json; trigger ID coverage does not validate truth."
+    },
+    {
+      "case": "workflow/defaults-and-labels/single",
+      "api_requests": 1,
+      "usage": {
+        "actual_requests": 1,
+        "input_tokens": 377,
+        "output_tokens": 164,
+        "total_tokens": 541,
+        "missing_usage_requests": 0,
+        "median_request_ms": 1406.86910005752
+      },
+      "counts": null,
+      "review_status": null,
+      "trigger_id_coverage_exactly_once": null,
+      "findings": [
+        {
+          "path": "ports.py",
+          "line": 2,
+          "severity": "high",
+          "title": "缺少 port 键时抛出 KeyError",
+          "reason": "契约要求普通 dict 缺少 'port' 键时仍返回 8081；改为 config['port'] 在缺键时会抛出 KeyError，破坏该契约。应保留 config.get('port', 8081)。"
+        },
+        {
+          "path": "labels.py",
+          "line": 2,
+          "severity": "medium",
+          "title": "未去除标签两端空白",
+          "reason": "契约要求规范化包括去掉两端空白并转小写；删除 strip() 后 'Foo ' 等输入不会去空白，违反契约。应恢复 label.strip().lower()。"
+        }
+      ],
+      "scope": "Root semantics manually checked in semantic-review.json; trigger ID coverage does not validate truth."
+    },
+    {
+      "case": "workflow/defaults-and-labels/workflow",
+      "api_requests": 4,
+      "usage": {
+        "actual_requests": 4,
+        "input_tokens": 3949,
+        "output_tokens": 1963,
+        "total_tokens": 5912,
+        "missing_usage_requests": 0,
+        "median_request_ms": 2858.326249930542
+      },
+      "counts": {
+        "raw_candidates": 6,
+        "confirmed_groups": 2,
+        "unverified_candidates": 0,
+        "rejected_candidates": 0,
+        "merged_candidates": 4,
+        "reported_triggers": 10,
+        "confirmed_triggers": 8,
+        "rejected_triggers": 2,
+        "unverified_triggers": 0
+      },
+      "review_status": "completed",
+      "trigger_id_coverage_exactly_once": true,
+      "findings": [
+        {
+          "path": "ports.py",
+          "line": 2,
+          "severity": "high",
+          "title": "read_port 在缺少 port 键时抛出 KeyError 而非返回 8081",
+          "reason": "改动将 config.get('port', 8081) 改为 config['port']，普通 dict 缺少 port 键时会抛出 KeyError，违反返回默认值 8081 的契约。"
+        },
+        {
+          "path": "labels.py",
+          "line": 2,
+          "severity": "medium",
+          "title": "normalize_labels 不再去除标签两端空白",
+          "reason": "改动去掉 label.strip()，仅执行 label.lower()，带前后空白的字符串会保留空白，违反规范化契约。"
+        }
+      ],
+      "scope": "Root semantics manually checked in semantic-review.json; trigger ID coverage does not validate truth."
+    },
+    {
+      "case": "workflow/plain-dict-clean-refactor/single",
+      "api_requests": 1,
+      "usage": {
+        "actual_requests": 1,
+        "input_tokens": 317,
+        "output_tokens": 90,
+        "total_tokens": 407,
+        "missing_usage_requests": 0,
+        "median_request_ms": 1202.440100023523
+      },
+      "counts": null,
+      "review_status": null,
+      "trigger_id_coverage_exactly_once": null,
+      "findings": [
+        {
+          "path": "options.py",
+          "line": 2,
+          "severity": "low",
+          "title": "改写未改变契约内返回值",
+          "reason": "对普通 dict，'attempts' 不存在时两者都返回 3；存在时无论值为 0、None 还是整数，条件表达式都返回 options['attempts']，与 get 的返回值相同。契约明确不考虑自定义映射，因此未发现返回值变化。"
+        }
+      ],
+      "scope": "Root semantics manually checked in semantic-review.json; trigger ID coverage does not validate truth."
+    },
+    {
+      "case": "workflow/plain-dict-clean-refactor/workflow",
+      "api_requests": 5,
+      "usage": {
+        "actual_requests": 5,
+        "input_tokens": 4889,
+        "output_tokens": 2175,
+        "total_tokens": 7064,
+        "missing_usage_requests": 0,
+        "median_request_ms": 2279.28520005662
+      },
+      "counts": {
+        "raw_candidates": 2,
+        "confirmed_groups": 0,
+        "unverified_candidates": 1,
+        "rejected_candidates": 1,
+        "merged_candidates": 0,
+        "reported_triggers": 7,
+        "confirmed_triggers": 0,
+        "rejected_triggers": 3,
+        "unverified_triggers": 4
+      },
+      "review_status": "needs_evidence",
+      "trigger_id_coverage_exactly_once": true,
+      "findings": [],
+      "scope": "Root semantics manually checked in semantic-review.json; trigger ID coverage does not validate truth."
+    }
+  ]
+}

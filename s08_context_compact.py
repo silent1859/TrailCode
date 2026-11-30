@@ -3,6 +3,7 @@
 import json
 import math
 import os
+from dataclasses import dataclass
 from memory_store import contains_secret
 from contextlib import nullcontext
 from execution_runtime import CURRENT_RUN, model_request_budget, traced
@@ -19,7 +20,6 @@ DEFAULT_CONTEXT_CHARS = 50_000
 KEEP_RECENT_TOOL_BATCHES = 2
 INLINE_RESULT_CHARS = 8_000
 SHORT_RESULT_CHARS = 700
-SUMMARY_RECORD_CHARS = 1_600
 MAX_SOURCE_PAGE_CHARS = 2_000
 MAX_VERIFICATION_CHARS = 800
 COMMAND_INLINE_CHARS = 1_600
@@ -30,6 +30,22 @@ LEGACY_SUMMARY_FIELDS = (
 )
 SUMMARY_FIELDS = ("goal", "constraints", *LEGACY_SUMMARY_FIELDS)
 MAX_SUMMARY_CALLS = 8
+MAX_SUMMARY_RETRIES = 3
+
+
+@dataclass
+class SummaryBatch:
+    prompt: str
+    covered: int
+    refs: set
+    spans: dict
+    cursor: tuple
+
+    def __iter__(self):
+        # Existing component evaluators unpack these four values.
+        return iter((self.prompt, self.covered, self.refs, self.spans))
+
+
 SOURCE_TOOL = {
     "type": "function",
     "function": {
@@ -126,26 +142,54 @@ def validate_summary(text, allowed_refs, allowed_spans=None):
     try:
         summary = json.loads(text)
     except json.JSONDecodeError as exc:
-        raise ContextCapacityError("摘要不是有效 JSON。原始记录仍可回查。") from exc
+        raise ContextCapacityError(f"摘要 JSON 第 {exc.lineno} 行第 {exc.colno} 列：{exc.msg}。原始记录仍可回查。") from exc
     if isinstance(summary, dict) and set(summary) == set(LEGACY_SUMMARY_FIELDS):
         summary = {"goal": [], "constraints": [], **summary}
-    if not isinstance(summary, dict) or set(summary) != set(SUMMARY_FIELDS):
-        raise ContextCapacityError("摘要字段与约定不符。")
+    if not isinstance(summary, dict):
+        raise ContextCapacityError("摘要根节点：必须是 JSON 对象。")
+    if set(summary) != set(SUMMARY_FIELDS):
+        missing = sorted(set(SUMMARY_FIELDS) - summary.keys())
+        unexpected = sorted(summary.keys() - set(SUMMARY_FIELDS))
+        raise ContextCapacityError(f"摘要根节点：缺少字段 {dump(missing)}；不支持的字段 {dump(unexpected)}。")
     for field in SUMMARY_FIELDS:
         items = summary[field]
-        if not isinstance(items, list) or len(items) > 8:
-            raise ContextCapacityError(f"摘要字段 {field} 必须是最多 8 项的数组。")
-        for item in items:
+        if not isinstance(items, list):
+            raise ContextCapacityError(f"{field}：必须是数组。")
+        if len(items) > 8:
+            raise ContextCapacityError(f"{field}：实际 {len(items)} 项，最多允许 8 项。")
+        for index, item in enumerate(items):
+            path = f"{field}[{index}]"
+            if not isinstance(item, dict):
+                raise ContextCapacityError(f"{path}：必须是对象，包含 text 和 source_refs。")
+            if field == "next_steps":
+                item.setdefault("source_refs", [])
             required = {"text", "source_refs"}
-            if not isinstance(item, dict) or not required <= item.keys() or item.keys() - (required | {"source_spans"}):
-                raise ContextCapacityError("摘要项必须包含 text 和 source_refs。")
+            missing = sorted(required - item.keys())
+            if missing:
+                raise ContextCapacityError(f"{path}：缺少必要字段 {dump(missing)}。")
+            unexpected = sorted(item.keys() - (required | {"source_spans"}))
+            if unexpected:
+                raise ContextCapacityError(f"{path}：不支持的字段 {dump(unexpected)}。")
             content, refs = item["text"], item["source_refs"]
-            if not isinstance(content, str) or not content.strip() or len(content) > 400:
-                raise ContextCapacityError("摘要项正文必须为 1 至 400 字符。")
-            if (not isinstance(refs, list) or len(refs) > 8
-                    or any(not isinstance(ref, str) or ref not in allowed_refs for ref in refs)
-                    or (field != "next_steps" and not refs)):
-                raise ContextCapacityError("摘要缺少必要引用或引用不在本次允许范围内。")
+            if not isinstance(content, str):
+                raise ContextCapacityError(f"{path}.text：必须是字符串。")
+            if not content.strip():
+                raise ContextCapacityError(f"{path}.text：必须含有非空白正文（1 至 400 字符）。")
+            if len(content) > 400:
+                raise ContextCapacityError(f"{path}.text：实际 {len(content)} 字符，最多允许 400 字符。")
+            if not isinstance(refs, list):
+                raise ContextCapacityError(f"{path}.source_refs：必须是数组。")
+            if field != "next_steps" and not refs:
+                raise ContextCapacityError(f"{path}.source_refs：至少需要一个允许范围内的来源引用。")
+            for ref_index, ref in enumerate(refs):
+                if not isinstance(ref, str):
+                    raise ContextCapacityError(f"{path}.source_refs[{ref_index}]：来源标识必须是字符串。")
+                if ref not in allowed_refs:
+                    raise ContextCapacityError(
+                        f"{path}.source_refs[{ref_index}]：未知来源 {dump(ref)}；"
+                        "请从 records 的 ref_id 或已有摘要的引用中选择。"
+                    )
+            item["source_refs"] = list(dict.fromkeys(refs))
             hints = item.pop("source_spans", None)
             spans = []
             for hint in hints[:8] if isinstance(hints, list) else ():
@@ -479,7 +523,7 @@ class ContextManager:
             if ref_id is None:
                 return {"error": "The quote must match a visible original from this turn or the item's verification excerpt"}
             updated = {"item_id": item["item_id"], "text": new_text.strip(),
-                       "source_refs": list(dict.fromkeys([ref_id, *item["source_refs"]]))[:8]}
+                       "source_refs": list(dict.fromkeys([ref_id, *item["source_refs"]]))}
             spans = [span for span in item.get("source_spans", ()) if span["ref_id"] in updated["source_refs"]]
             if spans:
                 updated["source_spans"] = spans
@@ -562,16 +606,23 @@ class ContextManager:
             projected.append({key: value for key, value in message.items() if key not in {"_background_operation", "_team_event"}})
         return projected
 
-    def summary_batch(self, messages, through, cutoff, previous):
+    def summary_batch(self, messages, through, cutoff, previous, *, cursor=None):
         template = {field: [] for field in SUMMARY_FIELDS}
         prompt = (
             "把 previous_summary 与 records 中已记录的事实增量整理成 JSON。"
             f"返回且仅返回这个结构的 {len(SUMMARY_FIELDS)} 个字段，各是最多 8 项的数组："
             f"{dump(template)}\n"
             "每项形如 {\"text\":\"简洁事实或建议\",\"source_refs\":[\"src_原文标识\"]}。"
+            "text 必须包含非空白正文，长度为 1 至 400 字符。"
             "除 next_steps 外每项必须引用原文；引用只能使用 records 的 ref_id 或已有摘要的引用。"
+            "next_steps 中的新建议可以没有来源，此时 source_refs 可省略或写 []；"
+            "转述已有约定时应引用原文，提供的引用仍须来自允许范围。"
+            "每项引用不设数量上限，只保留支持该项内容的必要来源，避免重复引用。"
             "可加 source_spans，最多两项，每项包含 ref_id、section、start_line、end_line。"
             "只引用 records 的 excerpts 或 previous_summary 的已知区段，可缩小范围。没有已知位置就省略。"
+            "record 按 char_start:char_end/total_chars 标注连续字符范围（左闭右开）；"
+            "fragment=true 表示单条记录的一个片段，后续批次会继续整理剩余部分。"
+            "片段中的可见数量不代表原文总数，未完整覆盖前保留未知；工具归档预览也不代表完整结果。"
             "区分执行成功、执行失败、拒绝执行、待验证和建议。保留文件版本、用户约束及未解决事项。"
             "goal 专门记录当前目标，constraints 专门记录用户限制。固定约束由程序单独保留，勿伪造新的要求。"
             "previous_summary 含已核对的更正。标有 unverified 的旧条目由程序保留，"
@@ -588,8 +639,9 @@ class ContextManager:
                 for span in item.get("source_spans", ()):
                     key = span["ref_id"], span["section"]
                     allowed_spans.setdefault(key, []).append((span["start_line"], span["end_line"]))
+        # Validate complete tool groups before exposing any of their records.
+        group_ends = {}
         index = max(1, through)
-        start = index
         while index < cutoff:
             current = messages[index]
             calls = current.get("tool_calls") or []
@@ -599,30 +651,57 @@ class ContextManager:
                     or [item.get("tool_call_id") for item in results] != [call["id"] for call in calls]
                     or any(item["role"] != "tool" for item in results)):
                 raise ContextCapacityError("旧工具调用与结果没有形成完整批次。")
-
-            records = []
-            displayed_spans = []
-            for position in range(index, end):
-                projected = self.project_result(messages[position], position, SHORT_RESULT_CHARS, for_summary=True)
-                record = dump(projected)
-                entry = {"ref_id": self.ref_ids[position], "seq": position + 1, "record": record[:SUMMARY_RECORD_CHARS]}
-                if len(record) > SUMMARY_RECORD_CHARS:
-                    entry["truncated"] = True
-                elif (projected["role"] == "tool" or "_background_operation" in projected) and projected is not messages[position]:
-                    for span in json.loads(projected["content"]).get("excerpts", ()):
-                        displayed_spans.append((entry["ref_id"], span))
-                records.append(dump(entry))
-            addition = "\n".join(records) + "\n"
-            if not self.summary_prompt_fits(prompt + addition):
-                break
-            allowed_refs.update(self.ref_ids[index:end])
-            for ref, span in displayed_spans:
-                allowed_spans.setdefault((ref, span["section"]), []).append((span["start_line"], span["end_line"]))
-            prompt += addition
+            group_ends.update((position, end) for position in range(index, end))
             index = end
-        if index == start:
-            raise ContextCapacityError("待压缩的工具批次无法放进摘要预算。")
-        return prompt, index, allowed_refs, allowed_spans
+
+        position, offset = cursor if cursor is not None else (max(1, through), 0)
+        if position not in group_ends or type(offset) is not int or offset < 0:
+            raise ContextCapacityError("摘要连续分段位置无效，原历史保留。")
+        covered = through
+        added = False
+        while position < cutoff:
+            original = messages[position]
+            projected = self.project_result(original, position, SHORT_RESULT_CHARS, for_summary=True)
+            record = dump(projected)
+            if offset >= len(record):
+                raise ContextCapacityError("摘要字符偏移超出记录范围，原历史保留。")
+
+            def addition(end):
+                return dump({"ref_id": self.ref_ids[position], "seq": position + 1,
+                             "char_start": offset, "char_end": end, "total_chars": len(record),
+                             "fragment": offset != 0 or end != len(record), "record": record[offset:end]}) + "\n"
+
+            end = len(record)
+            if not self.summary_prompt_fits(prompt + addition(end)):
+                if added:
+                    break
+                # Only an individually oversized record is divided. Include the
+                # previous incremental summary and metadata in every fit check.
+                low, high = offset, len(record)
+                while low < high:
+                    middle = (low + high + 1) // 2
+                    if self.summary_prompt_fits(prompt + addition(middle)):
+                        low = middle
+                    else:
+                        high = middle - 1
+                if low <= offset:
+                    raise ContextCapacityError("摘要规则、已有摘要或单条记录元数据超出预算，原历史保留。")
+                end = low
+            prompt += addition(end)
+            added = True
+            ref = self.ref_ids[position]
+            allowed_refs.add(ref)
+            # A partially exposed JSON record cannot authorize unseen spans.
+            if offset == 0 and end == len(record) and projected is not original:
+                if projected["role"] == "tool" or "_background_operation" in projected:
+                    for span in json.loads(projected["content"]).get("excerpts", ()):
+                        allowed_spans.setdefault((ref, span["section"]), []).append((span["start_line"], span["end_line"]))
+            if end < len(record):
+                return SummaryBatch(prompt, covered, allowed_refs, allowed_spans, (position, end))
+            if position + 1 == group_ends[position]:
+                covered = position + 1
+            position, offset = position + 1, 0
+        return SummaryBatch(prompt, covered, allowed_refs, allowed_spans, (position, offset))
 
     @traced("context.prepare")
     def prepare(self, messages, tools, summarize, *, todo, memories=()):
@@ -728,18 +807,22 @@ class ContextManager:
         request = fit_projection(through, summary, recent_limit)
         fallback = request
         try:
-            while self.cost(request, tools) > target or (emergency and through == self.summary_through_seq):
-                if max(1, through) >= recent:
-                    unit = "字符" if self.max_chars is not None else "估算 token"
-                    raise ContextCapacityError(
-                        f"当前请求、工具定义和近期记录无法继续压缩（{self.cost(request, tools)} {unit}，"
-                        f"输入上限 {limit}，压缩目标 {target}）。"
-                        "请核对模型真实窗口并用 --context-window 配置，或减少工具定义、本次输入和近期结果。"
-                    )
-                prompt, covered, refs, spans = self.summary_batch(messages, through, recent, summary)
+            if max(1, through) >= recent:
+                unit = "字符" if self.max_chars is not None else "估算 token"
+                raise ContextCapacityError(
+                    f"当前请求、工具定义和近期记录无法继续压缩（{self.cost(request, tools)} {unit}，"
+                    f"输入上限 {limit}，压缩目标 {target}）。"
+                    "请核对模型真实窗口并用 --context-window 配置，或减少工具定义、本次输入和近期结果。"
+                )
+            cursor = (max(1, through), 0)
+            # Finish all selected old records, including the remainder of an
+            # oversized record or tool group, before publishing any summary.
+            while cursor[0] < recent:
+                batch = self.summary_batch(messages, through, recent, summary, cursor=cursor)
+                prompt, covered, refs, spans = batch
                 control = CURRENT_RUN.get()
                 with (control.span("context.compact", through=covered) if control else nullcontext()):
-                    for attempt in range(2):
+                    for attempt in range(MAX_SUMMARY_RETRIES + 1):
                         if self.summary_calls >= MAX_SUMMARY_CALLS:
                             raise ContextCapacityError("单次压缩达到 8 次摘要请求上限，原历史保留。")
                         self.summary_calls += 1
@@ -747,7 +830,7 @@ class ContextManager:
                             generated = validate_summary(summarize(prompt), refs, spans)
                             break
                         except ContextCapacityError as error:
-                            if attempt:
+                            if attempt == MAX_SUMMARY_RETRIES:
                                 raise
                             prompt += f"\n上次摘要无效：{error}。请纠正后仅返回完整 JSON。"
                             if not self.summary_prompt_fits(prompt):
@@ -761,10 +844,13 @@ class ContextManager:
                         {**item, "item_id": f"s{covered}_{field_index}_{index}"}
                         for index, item in enumerate(new_items[:8 - len(pending)])
                     ] + pending
-                packed = fit_projection(covered, candidate, recent_limit)
-                if self.cost(packed, tools) >= self.cost(request, tools):
-                    raise ContextCapacityError("摘要未能缩短上下文。")
-                summary, through, request = candidate, covered, packed
+                summary, through, cursor = candidate, covered, batch.cursor
+            if through != recent or cursor[1] != 0:
+                raise ContextCapacityError("历史记录或工具批次尚未完整整理，原历史保留。")
+            packed = fit_projection(through, summary, recent_limit)
+            if self.cost(packed, tools) >= self.cost(fallback, tools) or self.cost(packed, tools) > target:
+                raise ContextCapacityError("摘要未能缩短上下文至目标预算，原历史保留。")
+            request = packed
         except ContextCapacityError as error:
             if self.max_chars is None and not emergency and self.cost(fallback, tools) <= limit:
                 if control := CURRENT_RUN.get():

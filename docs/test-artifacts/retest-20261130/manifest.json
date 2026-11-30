@@ -1,0 +1,40 @@
+{
+  "files": [
+    {
+      "file": "complete-summary.json",
+      "source": ".codeagent\\api-retest-20261130-01\\complete-summary.json",
+      "sha256": "a3a299ce546e2f64d4e7e4c8df058d187747b70cbef8820792fb7ac73f9dead6"
+    },
+    {
+      "file": "main-summary.json",
+      "source": ".codeagent\\api-retest-20261130-01\\summary.json",
+      "sha256": "6dc4b9b67b145b2a8d5ac50aa53abc15d47232dfaead164b2b5d4e01c33c294d"
+    },
+    {
+      "file": "analysis.json",
+      "source": ".codeagent\\api-retest-20261130-01\\analysis.json",
+      "sha256": "f3aff6c519adf4bbcb398680468f76e1f8510805ece5b59aa93f9d26beaddb69"
+    },
+    {
+      "file": "semantic-review.json",
+      "source": ".codeagent\\api-retest-20261130-01\\semantic-review.json",
+      "sha256": "495b69a0ec4d7b0dddf09a123952e35b99571beb573c670ec41d273e4208d8f5"
+    },
+    {
+      "file": "environment.json",
+      "source": ".codeagent\\api-retest-20261130-01\\environment-and-offline.json",
+      "sha256": "ea471f700dc9a3e3da2c7752fca2f3d068ad860c893e4859aece8bd1e5e87115"
+    },
+    {
+      "file": "offline.log",
+      "source": ".codeagent\\offline-retest-20261130.log",
+      "sha256": "f614ea7bb8411452933fe231ac1475d90b9cdc3b5281a4d01cc8ee802740d41b"
+    },
+    {
+      "file": "web.log",
+      "source": ".codeagent\\web-retest-20261130.log",
+      "sha256": "d0906829b53b298053fc3226546b5bd8e0d90c661037ac1431476a99c1cedcd3"
+    }
+  ],
+  "credentials_included": false
+}

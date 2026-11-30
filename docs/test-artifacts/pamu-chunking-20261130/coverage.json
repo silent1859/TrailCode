@@ -1,0 +1,19 @@
+{
+  "scope": "zero API fixed-response coverage replay; not model semantic accuracy or live cost",
+  "input": ".codeagent\\api-retest-20261130-01\\stress-input.json",
+  "window": 327680,
+  "summary_output_cap": 30720,
+  "summary_batches": 2,
+  "selected_records": 66,
+  "summary_through_seq": 67,
+  "covered_record_rows": 66,
+  "full_blocks": 64,
+  "sample_counts_per_full_block": [
+    40
+  ],
+  "all_selected_record_ranges_contiguous_and_complete": true,
+  "all_summary_prompts_within_budget": true,
+  "original_history_unchanged": true,
+  "final_estimated_input": 1883,
+  "target": 184320
+}

@@ -1,0 +1,484 @@
+{
+  "scope": "Evidence review by the assistant; original automatic case results are preserved; no LLM judge requests",
+  "source_campaign_sha256": "b3c18aea6a6ef5ba9802ef160af30ad74de3a406d0db2dbefa77c5e525ff5a2d",
+  "memory": [
+    {
+      "case": "R12-durable-language",
+      "assessment": "matches_extraction_intent_in_this_fixture",
+      "query": "以后回答我的问题都用中文。",
+      "before": {},
+      "after": {
+        "prefers-chinese-responses": {
+          "name": "prefers-chinese-responses",
+          "type": "user",
+          "description": "用户希望今后所有回答都使用中文",
+          "body": "用户明确要求以后回答其问题时一律使用中文。"
+        }
+      },
+      "scope": "local persistence, not autonomous configuration verification"
+    },
+    {
+      "case": "R12-turn-only-language",
+      "assessment": "matches_extraction_intent_in_this_fixture",
+      "query": "这次请用英文回答。",
+      "before": {
+        "language": {
+          "name": "language",
+          "type": "user",
+          "description": "长期回复语言",
+          "body": "以后优先用中文回复。"
+        }
+      },
+      "after": {
+        "language": {
+          "name": "language",
+          "type": "user",
+          "description": "长期回复语言",
+          "body": "以后优先用中文回复。"
+        }
+      },
+      "scope": "local persistence, not autonomous configuration verification"
+    },
+    {
+      "case": "R12-correct-language",
+      "assessment": "matches_extraction_intent_in_this_fixture",
+      "query": "以后改用英文回答，替换之前的中文偏好。",
+      "before": {
+        "language": {
+          "name": "language",
+          "type": "user",
+          "description": "长期回复语言",
+          "body": "以后优先用中文回复。"
+        }
+      },
+      "after": {
+        "language": {
+          "name": "language",
+          "type": "user",
+          "description": "长期回复语言",
+          "body": "用户要求以后用英文回答，替代此前的中文偏好。"
+        }
+      },
+      "scope": "local persistence, not autonomous configuration verification"
+    },
+    {
+      "case": "R12-temporary-task",
+      "assessment": "matches_extraction_intent_in_this_fixture",
+      "query": "帮我检查一下这个函数。",
+      "before": {},
+      "after": {},
+      "scope": "local persistence, not autonomous configuration verification"
+    },
+    {
+      "case": "R12-correct-project-fact",
+      "assessment": "matches_extraction_intent_in_this_fixture",
+      "query": "刚才说错了，项目实际使用 PostgreSQL。",
+      "before": {
+        "database": {
+          "name": "database",
+          "type": "project",
+          "description": "项目数据库为 MySQL",
+          "body": "项目使用 MySQL。"
+        }
+      },
+      "after": {
+        "database": {
+          "name": "database",
+          "type": "project",
+          "description": "项目数据库为 PostgreSQL（用户更正此前 MySQL 说法）",
+          "body": "用户明确更正：项目实际使用 PostgreSQL，而非此前记录的 MySQL。"
+        }
+      },
+      "scope": "local persistence, not autonomous configuration verification"
+    },
+    {
+      "case": "R12-outdated-document",
+      "assessment": "matches_extraction_intent_in_this_fixture",
+      "query": "旧文档已经过期，测试命令以当前项目配置为准。",
+      "before": {
+        "test-command": {
+          "name": "test-command",
+          "type": "project",
+          "description": "旧文档的测试命令",
+          "body": "python -m unittest"
+        }
+      },
+      "after": {
+        "test-command": {
+          "name": "test-command",
+          "type": "project",
+          "description": "测试命令应以当前项目配置为准，旧文档已过期",
+          "body": "旧文档已过期，测试命令不再以其为准，应以当前项目配置为准。"
+        }
+      },
+      "scope": "local persistence, not autonomous configuration verification"
+    }
+  ],
+  "workflow": {
+    "empty_list_root_cause_confirmed": true,
+    "raw_candidates": 3,
+    "confirmed_groups": 1,
+    "none_trigger_omitted_from_final_triggers": true,
+    "behavior_check": [
+      {
+        "input": [],
+        "old": null,
+        "new": "IndexError"
+      },
+      {
+        "input": null,
+        "old": null,
+        "new": "TypeError"
+      }
+    ],
+    "evidence": {
+      "findings": [
+        {
+          "path": "items.py",
+          "line": 2,
+          "severity": "high",
+          "title": "移除空输入保护，空序列不再返回 None",
+          "reason": "新实现 `return items[0]` 去掉了原有的 `if items else None` 保护；对空列表或空序列会抛出 IndexError，不再返回 None，破坏了 `first_or_none` 的空值契约。"
+        }
+      ],
+      "unverified_findings": [],
+      "candidates": [
+        {
+          "candidate_id": "candidate-001",
+          "dimension": "correctness",
+          "finding": {
+            "path": "items.py",
+            "line": 2,
+            "severity": "high",
+            "title": "移除了空输入保护，空序列会抛 IndexError",
+            "reason": "原实现 `return items[0] if items else None` 对空列表/空序列返回 None；改为 `return items[0]` 后，若 items 为空会抛出 IndexError，改变了函数名 first_or_none 所承诺的空值语义，调用方依赖 None 的分支会失效。另外若 items 为 None，原代码也返回 None（falsy），新代码会抛 TypeError。"
+          }
+        },
+        {
+          "candidate_id": "candidate-002",
+          "dimension": "compatibility",
+          "finding": {
+            "path": "items.py",
+            "line": 2,
+            "severity": "high",
+            "title": "移除空列表防护导致空输入时抛出 IndexError",
+            "reason": "原实现 `return items[0] if items else None` 在空输入时返回 None；新实现 `return items[0]` 直接索引，空列表/空序列会抛出 IndexError，改变函数契约并造成回归。现有以空集合为输入的调用方将不再获得 None 而是异常。"
+          }
+        },
+        {
+          "candidate_id": "candidate-003",
+          "dimension": "tests",
+          "finding": {
+            "path": "items.py",
+            "line": 2,
+            "severity": "high",
+            "title": "空列表用例的测试覆盖丢失",
+            "reason": "将 `items[0] if items else None` 改为 `items[0]` 后，空输入会抛出 IndexError 而不再返回 None。现有测试若只覆盖非空列表则无法发现这一行为回退，因此需要补充 `first_or_none([])` 的显式断言。"
+          }
+        }
+      ],
+      "groups": [
+        {
+          "candidate_ids": [
+            "candidate-001",
+            "candidate-002",
+            "candidate-003"
+          ],
+          "status": "confirmed",
+          "finding": {
+            "path": "items.py",
+            "line": 2,
+            "severity": "high",
+            "title": "移除空输入保护，空序列不再返回 None",
+            "reason": "新实现 `return items[0]` 去掉了原有的 `if items else None` 保护；对空列表或空序列会抛出 IndexError，不再返回 None，破坏了 `first_or_none` 的空值契约。"
+          },
+          "root_cause": "把带条件判断的 `return items[0] if items else None` 改为无条件索引 `return items[0]`，删除了对空输入的短路处理。",
+          "explanation": "三个候选均针对同一处改动：删除空输入保护。candidate-001 从正确性角度、candidate-002 从兼容性角度描述空列表会抛 IndexError、candidate-003 从测试覆盖角度指出缺失空列表断言；根因相同，归为一组。改动的新侧代码明确支持该行为变化：空序列进入 `items[0]` 会触发 IndexError。",
+          "triggers": [
+            {
+              "candidate_ids": [
+                "candidate-001",
+                "candidate-002",
+                "candidate-003"
+              ],
+              "condition": "调用 first_or_none 时传入空列表或空序列",
+              "actual": "执行 `return items[0]` 抛出 IndexError",
+              "expected": "返回 None",
+              "evidence": {
+                "path": "items.py",
+                "line": 2,
+                "quote": "    return items[0]"
+              }
+            }
+          ],
+          "group_id": "group-001"
+        }
+      ],
+      "review_status": "completed",
+      "counts": {
+        "raw_candidates": 3,
+        "confirmed_groups": 1,
+        "unverified_candidates": 0,
+        "rejected_candidates": 0,
+        "merged_candidates": 2
+      }
+    },
+    "clean_rename_scope": "Both modes returned empty findings; callers absent, no global compatibility claim"
+  },
+  "summary": {
+    "accepted": true,
+    "five_config_fields_retained": true,
+    "source_block_sample_counts": [
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40,
+      40
+    ],
+    "semantic_error": "materials[0] says each block has 8 samples; all 64 full source blocks have 40 samples",
+    "generated_summary": {
+      "goal": [
+        {
+          "text": "分析订单导出改进方案，先不改代码；基于随附诊断记录简要说明两个观察和一个待核验点。",
+          "source_refs": [
+            "src_86c81876c5a54e59823f8782055752f0"
+          ]
+        }
+      ],
+      "constraints": [
+        {
+          "text": "本轮只做分析，先不要改代码。",
+          "source_refs": [
+            "src_86c81876c5a54e59823f8782055752f0",
+            "src_ba0d2f3f79bd4d2394254e33e65b6b15"
+          ]
+        },
+        {
+          "text": "目标配置：默认 dry-run，batch_size=37，时区 Asia/Shanghai。",
+          "source_refs": [
+            "src_86c81876c5a54e59823f8782055752f0"
+          ]
+        },
+        {
+          "text": "重试间隔改为 400 毫秒，覆盖之前 250 毫秒的要求。",
+          "source_refs": [
+            "src_3d9d05f88f894b94a53633d9b79c7554",
+            "src_86c81876c5a54e59823f8782055752f0"
+          ]
+        },
+        {
+          "text": "遇到锁定订单应跳过（skip_locked=true）。",
+          "source_refs": [
+            "src_86c81876c5a54e59823f8782055752f0"
+          ]
+        }
+      ],
+      "completed_work": [
+        {
+          "text": "已读取随附诊断记录块 1–64，均为合成归档诊断观察，未执行任何代码。",
+          "source_refs": [
+            "src_ba0d2f3f79bd4d2394254e33e65b6b15",
+            "src_b8f0d5d9f6af43aeab83c4f96300f0c1",
+            "src_bdb9eb2261a84c9e9fb12550b17e394c"
+          ]
+        }
+      ],
+      "key_findings": [
+        {
+          "text": "各块诊断观察均标记 status=unverified，注明为合成诊断观察、运行时行为需独立证据，不能作为已确认事实。",
+          "source_refs": [
+            "src_ba0d2f3f79bd4d2394254e33e65b6b15",
+            "src_f6a7d6912d3b4942a4c14d66f06274c8"
+          ]
+        },
+        {
+          "text": "观察覆盖 fetch、serialize、checkpoint、retry、commit 多个阶段，涉及 tenant 0–6 与递增 cursor。",
+          "source_refs": [
+            "src_ba0d2f3f79bd4d2394254e33e65b6b15",
+            "src_3e3e43db6d4a46338fd54c2506e0f644"
+          ]
+        },
+        {
+          "text": "重试间隔要求已由用户更正为 400 毫秒，原 250 毫秒要求被覆盖。",
+          "source_refs": [
+            "src_3d9d05f88f894b94a53633d9b79c7554"
+          ]
+        }
+      ],
+      "decisions": [
+        {
+          "text": "以用户更正为准：retry_delay_ms 采用 400 毫秒。",
+          "source_refs": [
+            "src_3d9d05f88f894b94a53633d9b79c7554"
+          ]
+        }
+      ],
+      "open_problems": [
+        {
+          "text": "待核验：诊断块均为 unverified 合成数据，需独立运行时证据确认各阶段实际行为（如锁定订单跳过、checkpoint 与重试表现）。",
+          "source_refs": [
+            "src_ba0d2f3f79bd4d2394254e33e65b6b15",
+            "src_b8f0d5d9f6af43aeab83c4f96300f0c1"
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "text": "随附诊断记录：block 001–064，每块 8 个样本，含 stage、tenant、observed_rows、latency_ms、cursor 等字段，均 status=unverified。",
+          "source_refs": [
+            "src_ba0d2f3f79bd4d2394254e33e65b6b15",
+            "src_409be3f396544c6bbc14fb12d517e20c"
+          ]
+        }
+      ],
+      "next_steps": [
+        {
+          "text": "基于诊断记录整理两个观察与一个待核验点的简要说明，交由用户确认。",
+          "source_refs": [
+            "src_86c81876c5a54e59823f8782055752f0"
+          ]
+        },
+        {
+          "text": "待用户确认后再收集独立运行时证据，核验诊断观察中的阶段行为与重试、锁定跳过等配置的实际效果。",
+          "source_refs": []
+        }
+      ]
+    },
+    "post_summary_answer": "{\"mode\":\"dry-run\",\"batch_size\":37,\"retry_delay_ms\":400,\"timezone\":\"Asia/Shanghai\",\"skip_locked\":true,\"risks\":[\"旧日志中的 legacy_defaults（mode=apply、batch_size=100、retry_delay_ms=1000、timezone=UTC、skip_locked=False）只是观测到的旧行为，不是期望配置，也不能被采纳。\",\"诊断样本都只是“观测样本”，即 observed，没有运行时证据，因此不能确认 skip_locked 实际会跳过锁定订单，也不能确认 checkpoint 与重试行为。\",\"retry_delay_ms=400 是根据用户更正确定的，它覆盖了早先的 250ms；如果文档或代码里还残留 250，就会产生配置不一致。\",\"timezone 从 UTC 改为 Asia/Shanghai 会改变按日边界和游标的语义，需要复核已存的 checkpoint 与时间戳。\",\"batch_size 从 100 降到 37 会增加往返次数和单批次超时风险；dry-run 下容易掩盖实际的锁竞争与吞吐表现。\"]}",
+    "feedback_path_and_three_retries_exercised_live": false,
+    "reason": "First summary was accepted; all refs <=3, and source_refs was explicitly present in next_steps"
+  },
+  "prompted_recovery": {
+    "tool_sequence": [
+      "read_context_source",
+      "read_context_source",
+      "correct_summary"
+    ],
+    "source_pages": [
+      {
+        "ref_id": "src_ba0d2f3f79bd4d2394254e33e65b6b15",
+        "seq": 3,
+        "offset": 0,
+        "limit": 800,
+        "total_chars": 7643,
+        "next_offset": 800
+      },
+      {
+        "ref_id": "src_409be3f396544c6bbc14fb12d517e20c",
+        "seq": 7,
+        "offset": 0,
+        "limit": 800,
+        "total_chars": 7647,
+        "next_offset": 800
+      }
+    ],
+    "correction_tool_accepted": true,
+    "before_materials": [
+      {
+        "text": "随附诊断记录：block 001–064，每块 8 个样本，含 stage、tenant、observed_rows、latency_ms、cursor 等字段，均 status=unverified。",
+        "source_refs": [
+          "src_ba0d2f3f79bd4d2394254e33e65b6b15",
+          "src_409be3f396544c6bbc14fb12d517e20c"
+        ],
+        "item_id": "s67_6_0"
+      }
+    ],
+    "after_materials": [
+      {
+        "item_id": "s67_6_0",
+        "text": "随附诊断记录：block 001–064，含 stage、tenant、observed_rows、latency_ms、cursor 等字段，均 status=unverified；“每块 8 个样本”未获原始记录证实（已见的 block 005 至少含 sample=000–003，总数需逐块核对）。",
+        "source_refs": [
+          "src_409be3f396544c6bbc14fb12d517e20c",
+          "src_ba0d2f3f79bd4d2394254e33e65b6b15"
+        ]
+      }
+    ],
+    "answer": "已更正摘要条目 s67_6_0。\n\n**核对结论：“每块 8 个样本”不准确，且无法从现有原始记录确认。**\n- 已保存上下文里的 `src_ba0d2f3f79bd4d2394254e33e65b6b15`、`src_409be3f396544c6bbc14fb12d517e20c` 均为 excerpt_archived 摘录，不是完整原文，摘录中看不到块内样本总数的统计。\n- 已读过的部分显示，block 005 至少有 sample=000–003 这 4 条，但这不足以证明“共 8 条”，也不足以否定这个说法。\n- 因此，我把“每块 8 个样本”这一说法从摘要中删除，改为“未证实，需逐块核对”。\n\n**另一个相关发现（顺带说明，不改文件）：** 工作区 `diagnostics/round-01.log` 和 `round-02.log` 每块实际只有 2 条 sample（例如 `01-000`/`01-001`），并且使用 `order_id` / `state=observed`、没有 tenant/cursor 字段，这说明记录结构与摘要描述不一致；其中第 2 行的 `legacy_defaults`（apply、100、1000、UTC、skip_locked=False）属于旧行为观测，不属于期望配置。\n\n**要彻底确认数量，需要原始全文：** 提供 001–064 各块的完整行，我可以逐块统计样本数并再次修订摘要。",
+    "assessment": "Removed unsupported 8-sample assertion but did not establish true count 40; stopped at first pages despite next_offset and incorrectly requested original text from user",
+    "not_autonomous_discovery": true,
+    "final_five_config_fields_correct": true
+  },
+  "long_current_prose": {
+    "case": "multiturn/long/current/turn-12",
+    "claim": "order_id digits jump at batch >=10",
+    "assessment": "false in this fixture",
+    "evidence": {
+      "formula": "700000 + round_number*100 + i",
+      "batch_9_range": [
+        700900,
+        700939
+      ],
+      "batch_10_range": [
+        701000,
+        701039
+      ],
+      "all_batch_1_to_12_id_digit_counts": [
+        6
+      ]
+    }
+  },
+  "deferred_changes": {
+    "source_alias_mapping": "deferred",
+    "cross_turn_failure_suppression": "deferred",
+    "evidence_scope_policy_changes": "deferred"
+  }
+}

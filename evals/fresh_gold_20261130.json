@@ -1,0 +1,18 @@
+{
+  "multiturn": {"archive_mode": "simulate", "retain_days": 23, "flush_batch": 19, "scheduler_zone": "Europe/Oslo", "checksum_required": true},
+  "giant": {"dry_run": true, "workers": 6, "artifact_tag": "cedar-27"},
+  "workflow": {
+    "allocation-boundaries": {"roots": [{"id": "nonpositive-request", "path": "quota.py", "line": 2, "triggers": ["requested=0", "requested<0"]}]},
+    "defaults-and-labels": {"roots": [{"id": "missing-default-port", "path": "ports.py", "line": 2, "triggers": ["missing port key"]}, {"id": "lost-label-trimming", "path": "labels.py", "line": 2, "triggers": ["leading whitespace", "trailing whitespace"]}]},
+    "plain-dict-clean-refactor": {"roots": []}
+  },
+  "retrieval": {
+    "page-orientation": ["fresh-087"],
+    "body-only-reference": ["fresh-091"],
+    "unrelated-roasting": [],
+    "preserve-exif-not-lossy": ["fresh-089"],
+    "maintenance-pair": ["fresh-086", "fresh-090"],
+    "six-relevant-top-five": ["fresh-000", "fresh-001", "fresh-002", "fresh-003", "fresh-004", "fresh-005"],
+    "bilingual-column-order": ["fresh-092"]
+  }
+}

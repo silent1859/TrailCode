@@ -1,0 +1,36 @@
+{
+  "files": [
+    {
+      "file": "benchmark-summary.json",
+      "sha256": "a157f3f4c781c62c899656eea9691278ecbf9f15006fa6969c37371a065bf990"
+    },
+    {
+      "file": "long-path-diagnostic.log",
+      "sha256": "a2b9bad791e57cdc36501ff1cc05121de249cb7463528de88c56fade0ef6d064"
+    },
+    {
+      "file": "offline-final.log",
+      "sha256": "3ecdd414729b154743a344e3787df08a22387da5853681b12527fd635e9eed21"
+    },
+    {
+      "file": "offline-initial.log",
+      "sha256": "b862b8bb08f0e9bb73cf988928d236a14996bc9c4f0071d71f8e38232955af35"
+    },
+    {
+      "file": "replay.json",
+      "sha256": "d4ec542940987e6c77e889dcb84a78dbe1ac37bbeb00765b3592d61fe9757300"
+    },
+    {
+      "file": "short-path-diagnostic.log",
+      "sha256": "61eeb14a144c2254d5c2d6be4a581f7d67171ad20df767c54147160c94926280"
+    },
+    {
+      "file": "validation.json",
+      "sha256": "febe12cddb497abe0630ba50a7903a7d3ef3d07b1607c2cc86415e4c668ae4ec"
+    },
+    {
+      "file": "web.log",
+      "sha256": "ceb61eddb1aa716f8a9d69907152ca840ac2d33ea2ed5c3b1baa82e04515bcbf"
+    }
+  ]
+}

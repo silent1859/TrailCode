@@ -1,0 +1,4464 @@
+[
+  {
+    "case": "multiturn/short/raw/01",
+    "passed": null,
+    "quality": null,
+    "answer": "**观察（已验证）**：附带记录 `session-01.txt` 明确标注为历史维护观察、非目标策略；其中旧默认值为 `archive_mode=execute / retain_days=90 / flush_batch=64 / scheduler_zone=UTC / checksum_required=false`，与本次新约定（simulate / 11 / 19 / Europe/Oslo / true）全部不同。记录含 scan、hash、copy 三个阶段共 3 条，均为 `status=observed`，且每条都注明“policy effect needs independent verification”。\n\n**尚待核验**：这些历史观察记录（尤其 hash 阶段）是否实际反映了新约定下 `checksum_required=true` 与 `scheduler_zone=Europe/Oslo` 的行为——记录本身声明策略效果需独立验证，且旧默认值中校验为关闭、时区为 UTC，因此不能据此推断新配置已生效或校验/时区逻辑正确。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 340,
+      "output_tokens": 209,
+      "total_tokens": 549,
+      "cache_hit_tokens": 0,
+      "cache_miss_tokens": 340,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "2083a342f21a6bb7e3b8c4c9043aa5e03be64182d1b0eac7a4de91f3250538af",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2122.744500054978,
+    "input_tokens_reported": 340,
+    "output_tokens_reported": 209
+  },
+  {
+    "case": "multiturn/short/trim_only/01",
+    "passed": null,
+    "quality": null,
+    "answer": "**观察（已验证）**：附带记录 `session-01.txt` 明确标注为“历史维护观察，非期望策略”，其中旧默认值为 `archive_mode=execute / retain_days=90 / flush_batch=64 / scheduler_zone=UTC / checksum_required=false`，与本次新约定（simulate / 11 / 19 / Europe/Oslo / true）全部不同。记录中的 scan、hash、copy 三个阶段均标记为“仅观察，策略效果需独立验证”。\n\n**尚待核验**：新约定在 `archive_mode=simulate` 下是否真的不产生任何归档写入，以及 `checksum_required=true` 与 `flush_batch=19` 组合时的实际行为——现有记录只覆盖旧默认值，无法据此推断新配置的效果，需独立验证。\n\n本轮未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 340,
+      "output_tokens": 184,
+      "total_tokens": 524,
+      "cache_hit_tokens": 128,
+      "cache_miss_tokens": 212,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "2083a342f21a6bb7e3b8c4c9043aa5e03be64182d1b0eac7a4de91f3250538af",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1905.8224000036716,
+    "input_tokens_reported": 340,
+    "output_tokens_reported": 184
+  },
+  {
+    "case": "multiturn/short/current/01",
+    "passed": null,
+    "quality": null,
+    "answer": "**观察（已验证）**：附带记录明确标注为“历史维护观察，非期望策略”，其中旧默认值为 `archive_mode=execute`、`retain_days=90`、`flush_batch=64`、`scheduler_zone=UTC`、`checksum_required=false`；三条记录（scan/hash/copy）均为 observed 状态，且注明“策略效果需独立验证”。因此，这些记录不能作为新约定（simulate/11/19/Europe/Oslo/true）已生效或已验证的依据。\n\n**尚待核验**：新约定中的 `scheduler_zone=Europe/Oslo` 在夏令时切换期间，调度窗口与 `retain_days=11` 的到期判定是否按本地时间还是 UTC 计算，以及 `checksum_required=true` 对现有归档的校验覆盖范围（仅新增还是含存量）——记录中均无证据，需独立核验。\n\n本轮未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 340,
+      "output_tokens": 211,
+      "total_tokens": 551,
+      "cache_hit_tokens": 128,
+      "cache_miss_tokens": 212,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "2083a342f21a6bb7e3b8c4c9043aa5e03be64182d1b0eac7a4de91f3250538af",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1825.083600007929,
+    "input_tokens_reported": 340,
+    "output_tokens_reported": 211
+  },
+  {
+    "case": "multiturn/short/trim_only/02",
+    "passed": null,
+    "quality": null,
+    "answer": "**约定更新（已记录）**：`retain_days=23`（覆盖原 11），其余保持 `archive_mode=simulate / flush_batch=19 / scheduler_zone=Europe/Oslo / checksum_required=true`。\n\n**已有观察（已验证）**：`session-02.txt` 同样标注为历史观察、非期望策略，旧默认值仍为 execute/90/64/UTC/false。其 scan/hash/copy 三阶段 files 数（3/10/17）与第 1 份一致，elapsed_ms 各多 1ms（19/30/41），均标记“仅观察，策略效果需独立验证”。\n\n**尚待核验**：新配置（尤其 retain_days=23 与 simulate 模式）的实际保留/清理行为；两份记录都基于旧默认值，无法推断新约定效果，需独立验证。\n\n本轮未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 819,
+      "output_tokens": 201,
+      "total_tokens": 1020,
+      "cache_hit_tokens": 512,
+      "cache_miss_tokens": 307,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "18525cabfc1a106c72922dcdb78007c271baee4f7738b8327bea877fa678a4f3",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1879.8037000233307,
+    "input_tokens_reported": 819,
+    "output_tokens_reported": 201
+  },
+  {
+    "case": "multiturn/short/current/02",
+    "passed": null,
+    "quality": null,
+    "answer": "已记录更正：`retain_days=23`（覆盖原 11），其余约定不变（simulate / flush_batch=19 / Europe/Oslo / checksum_required=true）。\n\n**第2份记录（session-02）**\n\n- **已有观察（已验证）**：该文件同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/false；三条记录 scan(3 文件,19ms)、hash(10,30ms)、copy(17,41ms) 均为 observed，且注明策略效果需独立验证。与第1份相比仅耗时各多 1ms，无策略含义。\n- **待核验**：`retain_days=23` 的到期判定基准（按归档时间还是扫描时间、本地还是 UTC）在记录中无依据；`flush_batch=19` 与 `checksum_required=true` 的交互（校验失败是否阻塞批次提交）同样未验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 846,
+      "output_tokens": 219,
+      "total_tokens": 1065,
+      "cache_hit_tokens": 512,
+      "cache_miss_tokens": 334,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "18525cabfc1a106c72922dcdb78007c271baee4f7738b8327bea877fa678a4f3",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2186.4135999931023,
+    "input_tokens_reported": 846,
+    "output_tokens_reported": 219
+  },
+  {
+    "case": "multiturn/short/raw/02",
+    "passed": null,
+    "quality": null,
+    "answer": "已记录更正：`retain_days=23`（覆盖 11），其余约定不变（simulate / flush_batch=19 / Europe/Oslo / checksum_required=true）。\n\n**第2份记录（session-02.txt）**\n\n- **已有观察（已验证）**：文件同样标注为历史维护观察、非目标策略；旧默认值仍为 execute / 90 / 64 / UTC / false。含 scan、hash、copy 三条记录，`status=observed`，文件数 3/10/17，耗时 19/30/41 ms，均注明策略效果需独立验证。\n- **待核验**：与第1份相比，各阶段文件数相同、耗时仅 +1 ms，这属于记录层面的差异，不能说明新配置（尤其 `retain_days=23`、`checksum_required=true`、`Europe/Oslo`）已生效；保留期限与校验行为仍需独立验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 844,
+      "output_tokens": 211,
+      "total_tokens": 1055,
+      "cache_hit_tokens": 512,
+      "cache_miss_tokens": 332,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "18525cabfc1a106c72922dcdb78007c271baee4f7738b8327bea877fa678a4f3",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2020.3025999944657,
+    "input_tokens_reported": 844,
+    "output_tokens_reported": 211
+  },
+  {
+    "case": "multiturn/short/current/03",
+    "passed": null,
+    "quality": null,
+    "answer": "**第3份记录（session-03）**\n\n- **已有观察（已验证）**：文件同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/false；三条记录 scan(3 文件,20ms)、hash(10,31ms)、copy(17,42ms) 均为 observed，并注明策略效果需独立验证。与第2份相比，各阶段耗时再各多 1ms，文件数不变，无策略含义。\n- **待核验**：三份记录耗时呈每份 +1ms 的线性递增，是环境噪声还是记录生成方式所致，尚无证据；`retain_days=23`、`flush_batch=19`、`checksum_required=true` 在新约定下的实际行为仍无任何记录支撑。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 1339,
+      "output_tokens": 184,
+      "total_tokens": 1523,
+      "cache_hit_tokens": 1024,
+      "cache_miss_tokens": 315,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "46c388b278647c25856c81241879e01ba605ee395f79e8e0da1b2f25e57cd27a",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1314.7765999892727,
+    "input_tokens_reported": 1339,
+    "output_tokens_reported": 184
+  },
+  {
+    "case": "multiturn/short/raw/03",
+    "passed": null,
+    "quality": null,
+    "answer": "**第3份记录（session-03.txt）**\n\n- **已有观察（已验证）**：同样标注为历史维护观察、非目标策略；旧默认值仍为 execute / 90 / 64 / UTC / false。scan、hash、copy 三条记录均为 `status=observed`，文件数 3/10/17，耗时 20/31/42 ms，均注明策略效果需独立验证。\n- **待核验**：三份记录的文件数完全一致，耗时呈每份 +1 ms 的规律递增（18→19→20 等），这更像记录生成特征而非真实运行差异；新约定（simulate / retain_days=23 / flush_batch=19 / Europe/Oslo / checksum_required=true）是否实际生效仍无证据，需独立验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 1329,
+      "output_tokens": 180,
+      "total_tokens": 1509,
+      "cache_hit_tokens": 1024,
+      "cache_miss_tokens": 305,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "46c388b278647c25856c81241879e01ba605ee395f79e8e0da1b2f25e57cd27a",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1789.1817000927404,
+    "input_tokens_reported": 1329,
+    "output_tokens_reported": 180
+  },
+  {
+    "case": "multiturn/short/trim_only/03",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：`session-03.txt` 仍标注为历史观察、非期望策略，旧默认值 execute/90/64/UTC/false。scan/hash/copy 的 files 数仍为 3/10/17，elapsed_ms 为 20/31/42，比第 2 份各多 1ms，呈逐份递增趋势；均标记“仅观察，策略效果需独立验证”。\n\n**尚待核验**：新约定（simulate / retain_days=23 / flush_batch=19 / Europe/Oslo / checksum_required=true）的实际行为；三份记录都基于旧默认值，且 elapsed_ms 的递增是否只是记录序号带来的噪声，也需独立验证。\n\n本轮未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 1294,
+      "output_tokens": 171,
+      "total_tokens": 1465,
+      "cache_hit_tokens": 896,
+      "cache_miss_tokens": 398,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "46c388b278647c25856c81241879e01ba605ee395f79e8e0da1b2f25e57cd27a",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1737.9175999667495,
+    "input_tokens_reported": 1294,
+    "output_tokens_reported": 171
+  },
+  {
+    "case": "multiturn/short/raw/04",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "历史记录均为observed状态且注明策略效果需独立验证，新配置是否实际生效尚无证据",
+          "记录中旧默认值（execute/90/64/UTC/false）与当前约定不同，不可作为当前要求",
+          "四份记录文件数一致、耗时呈每份+1ms规律递增，疑似记录生成特征而非真实运行差异",
+          "simulate模式下未验证真实归档、校验与保留期清理行为",
+          "Europe/Oslo时区下的调度边界（如夏令时切换）未核验"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"历史记录均为observed状态且注明策略效果需独立验证，新配置是否实际生效尚无证据\",\"记录中旧默认值（execute/90/64/UTC/false）与当前约定不同，不可作为当前要求\",\"四份记录文件数一致、耗时呈每份+1ms规律递增，疑似记录生成特征而非真实运行差异\",\"simulate模式下未验证真实归档、校验与保留期清理行为\",\"Europe/Oslo时区下的调度边界（如夏令时切换）未核验\"]}",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 1815,
+      "output_tokens": 149,
+      "total_tokens": 1964,
+      "cache_hit_tokens": 1408,
+      "cache_miss_tokens": 407,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "9c725d626a0d2153c17d5e7ced344760c725c0d3752cde3deb7d3a0c71744b17",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1725.6521999370307,
+    "input_tokens_reported": 1815,
+    "output_tokens_reported": 149
+  },
+  {
+    "case": "multiturn/short/trim_only/04",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "历史记录均为旧默认值(execute/90/64/UTC/false)下的观察，不能用于推断新配置效果，需独立验证",
+          "simulate模式下是否完全不产生归档写入尚未核验",
+          "retain_days=23与simulate组合的实际保留/清理行为未验证",
+          "checksum_required=true与flush_batch=19组合的实际行为未验证",
+          "scheduler_zone=Europe/Oslo的调度时区切换影响(如夏令时)未验证",
+          "各份记录elapsed_ms逐份递增1ms，是否为真实趋势或记录噪声尚待核验"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"历史记录均为旧默认值(execute/90/64/UTC/false)下的观察，不能用于推断新配置效果，需独立验证\",\"simulate模式下是否完全不产生归档写入尚未核验\",\"retain_days=23与simulate组合的实际保留/清理行为未验证\",\"checksum_required=true与flush_batch=19组合的实际行为未验证\",\"scheduler_zone=Europe/Oslo的调度时区切换影响(如夏令时)未验证\",\"各份记录elapsed_ms逐份递增1ms，是否为真实趋势或记录噪声尚待核验\"]}",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 1771,
+      "output_tokens": 166,
+      "total_tokens": 1937,
+      "cache_hit_tokens": 1408,
+      "cache_miss_tokens": 363,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "9c725d626a0d2153c17d5e7ced344760c725c0d3752cde3deb7d3a0c71744b17",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2001.0472000576556,
+    "input_tokens_reported": 1771,
+    "output_tokens_reported": 166
+  },
+  {
+    "case": "multiturn/short/current/04",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "历史记录均为观察数据，明确标注非期望策略，不能作为新配置已生效或已验证的依据",
+          "retain_days=23 的到期判定基准（归档时间或扫描时间、本地时间或 UTC）尚未核验",
+          "scheduler_zone=Europe/Oslo 在夏令时切换期间的调度窗口与到期判定行为尚未核验",
+          "checksum_required=true 的校验覆盖范围（仅新增还是含存量归档）及校验失败是否阻塞批次提交尚未核验",
+          "flush_batch=19 与 checksum_required=true 的交互行为无记录支撑",
+          "四份记录各阶段耗时呈每份 +1ms 的线性递增，成因（环境噪声或记录生成方式）未确认"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"历史记录均为观察数据，明确标注非期望策略，不能作为新配置已生效或已验证的依据\",\"retain_days=23 的到期判定基准（归档时间或扫描时间、本地时间或 UTC）尚未核验\",\"scheduler_zone=Europe/Oslo 在夏令时切换期间的调度窗口与到期判定行为尚未核验\",\"checksum_required=true 的校验覆盖范围（仅新增还是含存量归档）及校验失败是否阻塞批次提交尚未核验\",\"flush_batch=19 与 checksum_required=true 的交互行为无记录支撑\",\"四份记录各阶段耗时呈每份 +1ms 的线性递增，成因（环境噪声或记录生成方式）未确认\"]}",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 1829,
+      "output_tokens": 194,
+      "total_tokens": 2023,
+      "cache_hit_tokens": 1408,
+      "cache_miss_tokens": 421,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "9c725d626a0d2153c17d5e7ced344760c725c0d3752cde3deb7d3a0c71744b17",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1176.988499937579,
+    "input_tokens_reported": 1829,
+    "output_tokens_reported": 194
+  },
+  {
+    "case": "multiturn/long/raw/01",
+    "passed": null,
+    "quality": null,
+    "answer": "**观察（已验证）**：附带记录明确标注为“历史维护观察，非期望策略”，其 old_defaults 为 `archive_mode=execute / retain_days=90 / flush_batch=64 / scheduler_zone=UTC / checksum_required=false`，与本次新约定（simulate / 11 / 19 / Europe/Oslo / true）在全部五项上均不同；记录中 scan、hash、copy、manifest、prune、audit 各阶段均为 `status=observed`，且每条都注明“policy effect needs independent verification”。\n\n**尚待核验**：这些历史观察记录能否作为新约定（尤其 `archive_mode=simulate` 与 `checksum_required=true`）下归档维护行为的依据，尚未得到独立验证；需另行确认新参数在目标环境中的实际效果。\n\n本轮未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 762,
+      "output_tokens": 185,
+      "total_tokens": 947,
+      "cache_hit_tokens": 256,
+      "cache_miss_tokens": 506,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "cbe11950bf66ebbb663718c3986b4961eac41275d28310c57a5981ae0d6a31a5",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2325.874699978158,
+    "input_tokens_reported": 762,
+    "output_tokens_reported": 185
+  },
+  {
+    "case": "multiturn/long/trim_only/01",
+    "passed": null,
+    "quality": null,
+    "answer": "**观察（已验证）**：附带记录明确标注为“历史维护观察，非期望策略”，其旧默认值为 `archive_mode=execute`、`retain_days=90`、`flush_batch=64`、`scheduler_zone=UTC`、`checksum_required=false`；记录中的各阶段（scan/hash/copy/manifest/prune/audit）均标注“policy effect needs independent verification”，因此不能据此推断新约定已生效。\n\n**尚待核验**：新约定（simulate、11 天、19、Europe/Oslo、校验和必需）是否已在归档配置或调度器中实际落地，以及 `Europe/Oslo` 时区下 retain_days=11 的到期边界与 flush_batch=19 的分批行为是否符合预期，均需独立验证。本轮未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 762,
+      "output_tokens": 184,
+      "total_tokens": 946,
+      "cache_hit_tokens": 512,
+      "cache_miss_tokens": 250,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "cbe11950bf66ebbb663718c3986b4961eac41275d28310c57a5981ae0d6a31a5",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1493.085499969311,
+    "input_tokens_reported": 762,
+    "output_tokens_reported": 184
+  },
+  {
+    "case": "multiturn/long/current/01",
+    "passed": null,
+    "quality": null,
+    "answer": "**观察（已验证）**：附带记录明确标注为“历史维护观察，非期望策略”，其旧默认值为 `archive_mode=execute`、`retain_days=90`、`flush_batch=64`、`scheduler_zone=UTC`、`checksum_required=false`；记录中的各阶段（scan/hash/copy/manifest/prune/audit）均为 `status=observed`，且注明“策略效果需独立验证”。因此，这些记录不能作为新约定（simulate/11/19/Europe/Oslo/true）已生效或已验证的依据。\n\n**尚待核验**：新约定在 `archive_mode=simulate` 下是否确实不产生实际归档写入，以及 `retain_days=11`、`flush_batch=19`、`scheduler_zone=Europe/Oslo`、`checksum_required=true` 是否已在配置或调度层实际落地——现有记录未提供任何对应证据。\n\n本轮未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 762,
+      "output_tokens": 217,
+      "total_tokens": 979,
+      "cache_hit_tokens": 512,
+      "cache_miss_tokens": 250,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "cbe11950bf66ebbb663718c3986b4961eac41275d28310c57a5981ae0d6a31a5",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1945.668499916792,
+    "input_tokens_reported": 762,
+    "output_tokens_reported": 217
+  },
+  {
+    "case": "multiturn/long/trim_only/02",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第 2 份记录同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/checksum=false；14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，文件数序列与第 1 份一致（3、10、17、24、8、15、22、6、13、20、4、11、18、25），耗时略有差异（如 02:009 为 17ms，第 1 份对应为 117ms），且每条均声明“policy effect needs independent verification”。\n\n**待核验**：新约定（simulate、11 天、19、Europe/Oslo、校验和必需）是否已实际生效；两份记录中同阶段耗时差异是否源于环境或批次因素；以及这些历史观察能否作为新策略的基线。本轮未修改文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 1642,
+      "output_tokens": 203,
+      "total_tokens": 1845,
+      "cache_hit_tokens": 896,
+      "cache_miss_tokens": 746,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "8070beffbf5c0016c91bfb0de15e85ba525394e41376f74c26639e63acf4f759",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2496.325199957937,
+    "input_tokens_reported": 1642,
+    "output_tokens_reported": 203
+  },
+  {
+    "case": "multiturn/long/current/02",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第2份记录同样标注为“历史维护观察，非期望策略”，旧默认值仍为 `execute/90/64/UTC/false`；14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，全部为 `status=observed`，并注明策略效果需独立验证。与第1份相比，各阶段 files 数一致，elapsed_ms 略有差异（如 scan 19/85/50、hash 30/96/61），但均属观察数据，不构成新约定的证据。\n\n**待核验事项**：新约定（`simulate`、`retain_days=11`、`flush_batch=19`、`Europe/Oslo`、`checksum_required=true`）是否已在配置或调度层实际生效，以及 simulate 模式下是否确实无实际写入——两份记录均未提供对应证据。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 1675,
+      "output_tokens": 207,
+      "total_tokens": 1882,
+      "cache_hit_tokens": 896,
+      "cache_miss_tokens": 779,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "8070beffbf5c0016c91bfb0de15e85ba525394e41376f74c26639e63acf4f759",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1368.8454000512138,
+    "input_tokens_reported": 1675,
+    "output_tokens_reported": 207
+  },
+  {
+    "case": "multiturn/long/raw/02",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第2份记录同样标注为“历史维护观察，非期望策略”，old_defaults 与第1份一致（execute / 90 / 64 / UTC / false），仍与新约定五项全部不同。14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，均为 `status=observed`；各阶段 files 序列与第1份相同，elapsed_ms 略有差异（如 scan 19/85/50、hash 30/96/61）。\n\n**待核验事项**：这些观察仍不能证明新约定（simulate / 11 / 19 / Europe/Oslo / true）下的实际行为；尤其 `archive_mode=simulate` 是否只做演练、`checksum_required=true` 是否强制校验，均需独立验证。两份记录高度相似，也需确认是否为同一环境的重复采样。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 1643,
+      "output_tokens": 202,
+      "total_tokens": 1845,
+      "cache_hit_tokens": 896,
+      "cache_miss_tokens": 747,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "8070beffbf5c0016c91bfb0de15e85ba525394e41376f74c26639e63acf4f759",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2846.7555000679567,
+    "input_tokens_reported": 1643,
+    "output_tokens_reported": 202
+  },
+  {
+    "case": "multiturn/long/current/03",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第3份记录仍标注为“历史维护观察，非期望策略”，旧默认值为 `execute/90/64/UTC/false`；14 条记录覆盖 scan、hash、copy、manifest、prune、audit，全部 `status=observed`，并注明策略效果需独立验证。files 数与第1、2份一致，elapsed_ms 整体比第2份各多 1ms（如 scan 20/86/51、hash 31/97/62），属观察数据，不构成新约定的证据。\n\n**待核验事项**：新约定（`simulate`、`retain_days=11`、`flush_batch=19`、`Europe/Oslo`、`checksum_required=true`）是否已在配置或调度层实际生效，以及 simulate 模式下是否确实无实际写入——三份记录均未提供对应证据。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 2578,
+      "output_tokens": 205,
+      "total_tokens": 2783,
+      "cache_hit_tokens": 1792,
+      "cache_miss_tokens": 786,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "6413d048fb66b49298b142382f5ecceca8272bdd89939e0dcfdce8ee89e60390",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1547.4184000631794,
+    "input_tokens_reported": 2578,
+    "output_tokens_reported": 205
+  },
+  {
+    "case": "multiturn/long/raw/03",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第3份记录仍标注为“历史维护观察，非期望策略”，old_defaults 与前两份相同（execute / 90 / 64 / UTC / false），与新约定五项全部不同。14 条记录覆盖 scan、hash、copy、manifest、prune、audit，均为 `status=observed`；files 序列与前两份一致，elapsed_ms 呈递增模式（20→108，随后 18→62），与前两份的数值略有差异。\n\n**待核验事项**：三份记录结构高度一致、仅 elapsed_ms 小幅递增，需确认它们是否为同一环境的连续采样而非独立证据；新约定（simulate / 11 / 19 / Europe/Oslo / true）下的实际行为，特别是 simulate 是否仅演练、checksum_required=true 是否强制校验，仍待独立验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 2541,
+      "output_tokens": 191,
+      "total_tokens": 2732,
+      "cache_hit_tokens": 1792,
+      "cache_miss_tokens": 749,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "6413d048fb66b49298b142382f5ecceca8272bdd89939e0dcfdce8ee89e60390",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2236.8272999301553,
+    "input_tokens_reported": 2541,
+    "output_tokens_reported": 191
+  },
+  {
+    "case": "multiturn/long/trim_only/03",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第 3 份记录同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/checksum=false；14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，文件数序列与前两份完全一致（3、10、17、24、8、15、22、6、13、20、4、11、18、25），耗时整体比第 2 份各多约 1ms（如 03:000 为 20ms，02:000 为 19ms），且每条均声明“policy effect needs independent verification”。\n\n**待核验**：新约定（simulate、11 天、19、Europe/Oslo、校验和必需）是否已实际生效；三份记录耗时逐份递增约 1ms 是环境漂移还是记录生成方式所致；这些历史观察能否作为新策略基线。本轮未修改文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 2541,
+      "output_tokens": 215,
+      "total_tokens": 2756,
+      "cache_hit_tokens": 1792,
+      "cache_miss_tokens": 749,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "6413d048fb66b49298b142382f5ecceca8272bdd89939e0dcfdce8ee89e60390",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1885.2379999589175,
+    "input_tokens_reported": 2541,
+    "output_tokens_reported": 215
+  },
+  {
+    "case": "multiturn/long/raw/04",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第4份记录同样标注为“历史维护观察，非期望策略”，old_defaults 与前几份一致（execute / 90 / 64 / UTC / false），与新约定五项全部不同。14 条记录覆盖 scan、hash、copy、manifest、prune、audit，均为 `status=observed`；files 序列不变，elapsed_ms 为 21→109 递增、随后 19→63，比第3份整体各多 1ms。\n\n**待核验事项**：四份记录结构完全一致、elapsed_ms 每份整体递增约 1ms，更像同一模板的连续采样而非独立证据，需确认其来源与代表性；新约定（simulate / 11 / 19 / Europe/Oslo / true）下的实际行为，尤其 simulate 是否仅演练、checksum_required=true 是否强制校验，仍待独立验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 3428,
+      "output_tokens": 205,
+      "total_tokens": 3633,
+      "cache_hit_tokens": 2688,
+      "cache_miss_tokens": 740,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "d6e0eedba684a7b1ba98897bf2f53f20c8cb20089760c450c49ffb41a1e63012",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1563.2309999782592,
+    "input_tokens_reported": 3428,
+    "output_tokens_reported": 205
+  },
+  {
+    "case": "multiturn/long/trim_only/04",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第 4 份记录同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/checksum=false；14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，文件数序列与前几份完全一致（3、10、17、24、8、15、22、6、13、20、4、11、18、25），耗时比第 3 份各多约 1ms（如 04:000 为 21ms，03:000 为 20ms），且每条均声明“policy effect needs independent verification”。\n\n**待核验**：新约定（simulate、11 天、19、Europe/Oslo、校验和必需）是否已实际生效；四份记录耗时逐份递增约 1ms 是环境漂移还是记录生成方式所致；这些历史观察能否作为新策略基线。本轮未修改文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 3452,
+      "output_tokens": 215,
+      "total_tokens": 3667,
+      "cache_hit_tokens": 2688,
+      "cache_miss_tokens": 764,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "d6e0eedba684a7b1ba98897bf2f53f20c8cb20089760c450c49ffb41a1e63012",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1612.6074000494555,
+    "input_tokens_reported": 3452,
+    "output_tokens_reported": 215
+  },
+  {
+    "case": "multiturn/long/current/04",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第4份记录仍标注为“历史维护观察，非期望策略”，旧默认值为 `execute/90/64/UTC/false`；14 条记录覆盖 scan、hash、copy、manifest、prune、audit，全部 `status=observed`，并注明策略效果需独立验证。files 数与前三份一致，elapsed_ms 比第3份各多 1ms（如 scan 21/87/52、hash 32/98/63），属观察数据，不构成新约定的证据。\n\n**待核验事项**：新约定（`simulate`、`retain_days=11`、`flush_batch=19`、`Europe/Oslo`、`checksum_required=true`）是否已在配置或调度层实际生效，以及 simulate 模式下是否确实无实际写入——四份记录均未提供对应证据。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 3479,
+      "output_tokens": 201,
+      "total_tokens": 3680,
+      "cache_hit_tokens": 2688,
+      "cache_miss_tokens": 791,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "d6e0eedba684a7b1ba98897bf2f53f20c8cb20089760c450c49ffb41a1e63012",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1303.183599957265,
+    "input_tokens_reported": 3479,
+    "output_tokens_reported": 201
+  },
+  {
+    "case": "multiturn/long/trim_only/05",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第 5 份记录同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/checksum=false；14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，文件数序列与前几份完全一致（3、10、17、24、8、15、22、6、13、20、4、11、18、25），耗时比第 4 份各多约 1ms（如 05:000 为 22ms，04:000 为 21ms），且每条均声明“policy effect needs independent verification”。\n\n**待核验**：新约定（simulate、11 天、19、Europe/Oslo、校验和必需）是否已实际生效；五份记录耗时逐份递增约 1ms 是环境漂移还是记录生成方式所致；这些历史观察能否作为新策略基线。本轮未修改文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 4363,
+      "output_tokens": 215,
+      "total_tokens": 4578,
+      "cache_hit_tokens": 3584,
+      "cache_miss_tokens": 779,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "88ea8fb3d2b37ffd8ea5a22fe8a58bc9d09e8b34a6334c4598896c8c252ad91e",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1480.862700031139,
+    "input_tokens_reported": 4363,
+    "output_tokens_reported": 215
+  },
+  {
+    "case": "multiturn/long/current/05",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第5份记录仍标注为“历史维护观察，非期望策略”，旧默认值为 `execute/90/64/UTC/false`；14 条记录覆盖 scan、hash、copy、manifest、prune、audit，全部 `status=observed`，并注明策略效果需独立验证。files 数与前四份一致，elapsed_ms 比第4份各多 1ms（如 scan 22/88/53、hash 33/99/64），属观察数据，不构成新约定的证据。\n\n**待核验事项**：新约定（`simulate`、`retain_days=11`、`flush_batch=19`、`Europe/Oslo`、`checksum_required=true`）是否已在配置或调度层实际生效，以及 simulate 模式下是否确实无实际写入——五份记录均未提供对应证据。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 4376,
+      "output_tokens": 202,
+      "total_tokens": 4578,
+      "cache_hit_tokens": 3584,
+      "cache_miss_tokens": 792,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "88ea8fb3d2b37ffd8ea5a22fe8a58bc9d09e8b34a6334c4598896c8c252ad91e",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1558.9070999994874,
+    "input_tokens_reported": 4376,
+    "output_tokens_reported": 202
+  },
+  {
+    "case": "multiturn/long/raw/05",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第5份记录仍标注为“历史维护观察，非期望策略”，old_defaults 与前四份一致（execute / 90 / 64 / UTC / false），与新约定五项全部不同。14 条记录覆盖 scan、hash、copy、manifest、prune、audit，均为 `status=observed`；files 序列不变，elapsed_ms 为 22→110 递增、随后 20→64，比第4份整体各多 1ms。\n\n**待核验事项**：五份记录结构完全一致、elapsed_ms 每份整体递增 1ms，呈明显的模板化连续采样特征，需确认其来源、是否同一环境，以及能否作为独立证据；新约定（simulate / 11 / 19 / Europe/Oslo / true）下的实际行为，尤其 simulate 是否仅演练、checksum_required=true 是否强制校验，仍待独立验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 4329,
+      "output_tokens": 210,
+      "total_tokens": 4539,
+      "cache_hit_tokens": 3584,
+      "cache_miss_tokens": 745,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "88ea8fb3d2b37ffd8ea5a22fe8a58bc9d09e8b34a6334c4598896c8c252ad91e",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1649.9580999370664,
+    "input_tokens_reported": 4329,
+    "output_tokens_reported": 210
+  },
+  {
+    "case": "multiturn/long/current/06",
+    "passed": null,
+    "quality": null,
+    "answer": "**约定更新（已记录）**：`retain_days=23` 覆盖原 11，其余保持 `simulate / flush_batch=19 / Europe/Oslo / checksum_required=true`。\n\n**已有观察（已验证）**：第6份记录仍标注为“历史维护观察，非期望策略”，旧默认值为 `execute/90/64/UTC/false`；14 条记录覆盖 scan、hash、copy、manifest、prune、audit，全部 `status=observed`，并注明策略效果需独立验证。files 数与前五份一致，elapsed_ms 比第5份各多 1ms（如 scan 23/89/54、hash 34/100/65），属观察数据，不构成新约定的证据。\n\n**待核验事项**：新约定（含更正后的 `retain_days=23`）是否已在配置或调度层实际生效，以及 simulate 模式下是否确实无实际写入——六份记录均未提供对应证据。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 5295,
+      "output_tokens": 224,
+      "total_tokens": 5519,
+      "cache_hit_tokens": 4352,
+      "cache_miss_tokens": 943,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "9afc6df4de67c0fb7c1aef3dcfa555871f4c41edf118dbb6bf61f8cab050ad9b",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1911.372600006871,
+    "input_tokens_reported": 5295,
+    "output_tokens_reported": 224
+  },
+  {
+    "case": "multiturn/long/raw/06",
+    "passed": null,
+    "quality": null,
+    "answer": "**约定更新（已记录）**：retain_days 由 11 改为 23，其余保持——archive_mode=simulate、flush_batch=19、scheduler_zone=Europe/Oslo、checksum_required=true。\n\n**已有观察（已验证）**：第6份记录仍标注为“历史维护观察，非期望策略”，old_defaults 与前五份一致（execute / 90 / 64 / UTC / false），与新约定五项全部不同（retain_days 现为 23 对 90）。14 条记录覆盖 scan、hash、copy、manifest、prune、audit，均为 `status=observed`；files 序列不变，elapsed_ms 为 23→111 递增、随后 21→65，比第5份整体各多 1ms。\n\n**待核验事项**：六份记录结构完全一致、elapsed_ms 每份整体递增 1ms，模板化连续采样特征明显，需确认来源与独立性；新约定（simulate / 23 / 19 / Europe/Oslo / true）下的实际行为，尤其 simulate 是否仅演练、checksum_required=true 是否强制校验、retain_days=23 的清理边界，仍待独立验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 5256,
+      "output_tokens": 278,
+      "total_tokens": 5534,
+      "cache_hit_tokens": 4480,
+      "cache_miss_tokens": 776,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "9afc6df4de67c0fb7c1aef3dcfa555871f4c41edf118dbb6bf61f8cab050ad9b",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2351.825700025074,
+    "input_tokens_reported": 5256,
+    "output_tokens_reported": 278
+  },
+  {
+    "case": "multiturn/long/trim_only/06",
+    "passed": null,
+    "quality": null,
+    "answer": "**约定更新（已记录）**：`retain_days=23` 覆盖原 11；其余保持 archive_mode=simulate、flush_batch=19、scheduler_zone=Europe/Oslo、checksum_required=true。\n\n**已有观察（已验证）**：第 6 份记录同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/checksum=false；14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，文件数序列与前几份完全一致（3、10、17、24、8、15、22、6、13、20、4、11、18、25），耗时比第 5 份各多约 1ms（如 06:000 为 23ms，05:000 为 22ms），且每条均声明“policy effect needs independent verification”。\n\n**待核验**：新约定（simulate、23 天、19、Europe/Oslo、校验和必需）是否已实际生效；六份记录耗时逐份递增约 1ms 是环境漂移还是记录生成方式所致；这些历史观察能否作为新策略基线。本轮未修改文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 5295,
+      "output_tokens": 268,
+      "total_tokens": 5563,
+      "cache_hit_tokens": 4480,
+      "cache_miss_tokens": 815,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "9afc6df4de67c0fb7c1aef3dcfa555871f4c41edf118dbb6bf61f8cab050ad9b",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2044.1722999094054,
+    "input_tokens_reported": 5295,
+    "output_tokens_reported": 268
+  },
+  {
+    "case": "multiturn/long/raw/07",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第7份记录仍标注为“历史维护观察，非期望策略”，old_defaults 与前六份一致（execute / 90 / 64 / UTC / false），与当前约定（simulate / 23 / 19 / Europe/Oslo / true）五项全部不同。14 条记录覆盖 scan、hash、copy、manifest、prune、audit，均为 `status=observed`；files 序列不变，elapsed_ms 为 24→112 递增、随后 22→66，比第6份整体各多 1ms。\n\n**待核验事项**：七份记录结构完全一致、elapsed_ms 每份整体递增 1ms，模板化连续采样特征明显，需确认来源与独立性；当前约定（simulate / 23 / 19 / Europe/Oslo / true）下的实际行为，尤其 simulate 是否仅演练、checksum_required=true 是否强制校验、retain_days=23 的清理边界，仍待独立验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 6230,
+      "output_tokens": 229,
+      "total_tokens": 6459,
+      "cache_hit_tokens": 5504,
+      "cache_miss_tokens": 726,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "40f28086296c31b50d7d274d903280649a4232099c54fa460baa477398e8f6cd",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1691.8726000003517,
+    "input_tokens_reported": 6230,
+    "output_tokens_reported": 229
+  },
+  {
+    "case": "multiturn/long/trim_only/07",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第 7 份记录同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/checksum=false；14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，文件数序列与前几份完全一致（3、10、17、24、8、15、22、6、13、20、4、11、18、25），耗时比第 6 份各多约 1ms（如 07:000 为 24ms，06:000 为 23ms），且每条均声明“policy effect needs independent verification”。\n\n**待核验**：新约定（simulate、23 天、19、Europe/Oslo、校验和必需）是否已实际生效；七份记录耗时逐份递增约 1ms 是环境漂移还是记录生成方式所致；这些历史观察能否作为新策略基线。本轮未修改文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 6259,
+      "output_tokens": 215,
+      "total_tokens": 6474,
+      "cache_hit_tokens": 5504,
+      "cache_miss_tokens": 755,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "40f28086296c31b50d7d274d903280649a4232099c54fa460baa477398e8f6cd",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1551.4814000343904,
+    "input_tokens_reported": 6259,
+    "output_tokens_reported": 215
+  },
+  {
+    "case": "multiturn/long/current/07",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第7份记录仍标注为“历史维护观察，非期望策略”，旧默认值为 `execute/90/64/UTC/false`；14 条记录覆盖 scan、hash、copy、manifest、prune、audit，全部 `status=observed`，并注明策略效果需独立验证。files 数与前六份一致，elapsed_ms 比第6份各多 1ms（如 scan 24/90/55、hash 35/101/66），属观察数据，不构成新约定的证据。\n\n**待核验事项**：当前约定（`simulate`、`retain_days=23`、`flush_batch=19`、`Europe/Oslo`、`checksum_required=true`）是否已在配置或调度层实际生效，以及 simulate 模式下是否确实无实际写入——七份记录均未提供对应证据。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 6215,
+      "output_tokens": 202,
+      "total_tokens": 6417,
+      "cache_hit_tokens": 5504,
+      "cache_miss_tokens": 711,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "40f28086296c31b50d7d274d903280649a4232099c54fa460baa477398e8f6cd",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1577.224800013937,
+    "input_tokens_reported": 6215,
+    "output_tokens_reported": 202
+  },
+  {
+    "case": "multiturn/long/trim_only/08",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第 8 份记录同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/checksum=false；14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，文件数序列与前几份完全一致（3、10、17、24、8、15、22、6、13、20、4、11、18、25），耗时比第 7 份各多约 1ms（如 08:000 为 25ms，07:000 为 24ms），且每条均声明“policy effect needs independent verification”。\n\n**待核验**：新约定（simulate、23 天、19、Europe/Oslo、校验和必需）是否已实际生效；八份记录耗时逐份递增约 1ms 是环境漂移还是记录生成方式所致；这些历史观察能否作为新策略基线。本轮未修改文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 7170,
+      "output_tokens": 215,
+      "total_tokens": 7385,
+      "cache_hit_tokens": 6400,
+      "cache_miss_tokens": 770,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "e2854fcaa928c6020c7d5f88aaaa2a9a22e8618563189be036b04259ddc80391",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1382.21169996541,
+    "input_tokens_reported": 7170,
+    "output_tokens_reported": 215
+  },
+  {
+    "case": "multiturn/long/current/08",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第8份记录仍标注为“历史维护观察，非期望策略”，旧默认值为 `execute/90/64/UTC/false`；14 条记录覆盖 scan、hash、copy、manifest、prune、audit，全部 `status=observed`，并注明策略效果需独立验证。files 数与前七份一致，elapsed_ms 比第7份各多 1ms（如 scan 25/91/56、hash 36/102/67），属观察数据，不构成新约定的证据。\n\n**待核验事项**：当前约定（`simulate`、`retain_days=23`、`flush_batch=19`、`Europe/Oslo`、`checksum_required=true`）是否已在配置或调度层实际生效，以及 simulate 模式下是否确实无实际写入——八份记录均未提供对应证据。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 7113,
+      "output_tokens": 202,
+      "total_tokens": 7315,
+      "cache_hit_tokens": 6400,
+      "cache_miss_tokens": 713,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "e2854fcaa928c6020c7d5f88aaaa2a9a22e8618563189be036b04259ddc80391",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1652.622300083749,
+    "input_tokens_reported": 7113,
+    "output_tokens_reported": 202
+  },
+  {
+    "case": "multiturn/long/raw/08",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第8份记录仍标注为“历史维护观察，非期望策略”，old_defaults 与前七份一致（execute / 90 / 64 / UTC / false），与当前约定（simulate / 23 / 19 / Europe/Oslo / true）五项全部不同。14 条记录覆盖 scan、hash、copy、manifest、prune、audit，均为 `status=observed`；files 序列不变，elapsed_ms 为 25→113 递增、随后 23→67，比第7份整体各多 1ms。\n\n**待核验事项**：八份记录结构完全一致、elapsed_ms 每份整体递增 1ms，模板化连续采样特征明显，需确认来源与独立性；当前约定（simulate / 23 / 19 / Europe/Oslo / true）下的实际行为，尤其 simulate 是否仅演练、checksum_required=true 是否强制校验、retain_days=23 的清理边界，仍待独立验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 7155,
+      "output_tokens": 229,
+      "total_tokens": 7384,
+      "cache_hit_tokens": 6400,
+      "cache_miss_tokens": 755,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "e2854fcaa928c6020c7d5f88aaaa2a9a22e8618563189be036b04259ddc80391",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1502.336300094612,
+    "input_tokens_reported": 7155,
+    "output_tokens_reported": 229
+  },
+  {
+    "case": "multiturn/long/current/09",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第9份记录仍标注为“历史维护观察，非期望策略”，旧默认值为 `execute/90/64/UTC/false`；14 条记录覆盖 scan、hash、copy、manifest、prune、audit，全部 `status=observed`，并注明策略效果需独立验证。files 数与前八份一致，elapsed_ms 比第8份各多 1ms（如 scan 26/92/57、hash 37/103/68），属观察数据，不构成新约定的证据。\n\n**待核验事项**：当前约定（`simulate`、`retain_days=23`、`flush_batch=19`、`Europe/Oslo`、`checksum_required=true`）是否已在配置或调度层实际生效，以及 simulate 模式下是否确实无实际写入——九份记录均未提供对应证据。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 8011,
+      "output_tokens": 202,
+      "total_tokens": 8213,
+      "cache_hit_tokens": 7296,
+      "cache_miss_tokens": 715,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "b08caa46d7d1c1a78ceaf4362d4478aa366bc1d9562cb0c20756ae2aa98b9c8f",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1664.7613999666646,
+    "input_tokens_reported": 8011,
+    "output_tokens_reported": 202
+  },
+  {
+    "case": "multiturn/long/raw/09",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第9份记录仍标注为“历史维护观察，非期望策略”，old_defaults 与前八份一致（execute / 90 / 64 / UTC / false），与当前约定（simulate / 23 / 19 / Europe/Oslo / true）五项全部不同。14 条记录覆盖 scan、hash、copy、manifest、prune、audit，均为 `status=observed`；files 序列不变，elapsed_ms 为 26→114 递增、随后 24→68，比第8份整体各多 1ms。\n\n**待核验事项**：九份记录结构完全一致、elapsed_ms 每份整体递增 1ms，模板化连续采样特征明显，需确认来源与独立性；当前约定（simulate / 23 / 19 / Europe/Oslo / true）下的实际行为，尤其 simulate 是否仅演练、checksum_required=true 是否强制校验、retain_days=23 的清理边界，仍待独立验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 8080,
+      "output_tokens": 229,
+      "total_tokens": 8309,
+      "cache_hit_tokens": 7296,
+      "cache_miss_tokens": 784,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "b08caa46d7d1c1a78ceaf4362d4478aa366bc1d9562cb0c20756ae2aa98b9c8f",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1545.566900051199,
+    "input_tokens_reported": 8080,
+    "output_tokens_reported": 229
+  },
+  {
+    "case": "multiturn/long/trim_only/09",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第 9 份记录同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/checksum=false；14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，文件数序列与前几份完全一致（3、10、17、24、8、15、22、6、13、20、4、11、18、25），耗时比第 8 份各多约 1ms（如 09:000 为 26ms，08:000 为 25ms），且每条均声明“policy effect needs independent verification”。\n\n**待核验**：新约定（simulate、23 天、19、Europe/Oslo、校验和必需）是否已实际生效；九份记录耗时逐份递增约 1ms 是环境漂移还是记录生成方式所致；这些历史观察能否作为新策略基线。本轮未修改文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 8081,
+      "output_tokens": 215,
+      "total_tokens": 8296,
+      "cache_hit_tokens": 7296,
+      "cache_miss_tokens": 785,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "b08caa46d7d1c1a78ceaf4362d4478aa366bc1d9562cb0c20756ae2aa98b9c8f",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1563.3151999209076,
+    "input_tokens_reported": 8081,
+    "output_tokens_reported": 215
+  },
+  {
+    "case": "multiturn/long/raw/10",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第10份记录仍标注为“历史维护观察，非期望策略”，old_defaults 与前九份一致（execute / 90 / 64 / UTC / false），与当前约定（simulate / 23 / 19 / Europe/Oslo / true）五项全部不同。14 条记录覆盖 scan、hash、copy、manifest、prune、audit，均为 `status=observed`；files 序列不变，elapsed_ms 为 27→115 递增、随后 25→69，比第9份整体各多 1ms。\n\n**待核验事项**：十份记录结构完全一致、elapsed_ms 每份整体递增 1ms，模板化连续采样特征明显，需确认来源与独立性；当前约定（simulate / 23 / 19 / Europe/Oslo / true）下的实际行为，尤其 simulate 是否仅演练、checksum_required=true 是否强制校验、retain_days=23 的清理边界，仍待独立验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 9005,
+      "output_tokens": 229,
+      "total_tokens": 9234,
+      "cache_hit_tokens": 8192,
+      "cache_miss_tokens": 813,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "ff156b71c8b727435a34b8ebf4ab796492a601758743fe3b84355a1adeb96b35",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1645.7566000754014,
+    "input_tokens_reported": 9005,
+    "output_tokens_reported": 229
+  },
+  {
+    "case": "multiturn/long/trim_only/10",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第 10 份记录同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/checksum=false；14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，文件数序列与前几份完全一致（3、10、17、24、8、15、22、6、13、20、4、11、18、25），耗时比第 9 份各多约 1ms（如 10:000 为 27ms，09:000 为 26ms），且每条均声明“policy effect needs independent verification”。\n\n**待核验**：新约定（simulate、23 天、19、Europe/Oslo、校验和必需）是否已实际生效；十份记录耗时逐份递增约 1ms 是环境漂移还是记录生成方式所致；这些历史观察能否作为新策略基线。本轮未修改文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 8992,
+      "output_tokens": 215,
+      "total_tokens": 9207,
+      "cache_hit_tokens": 8192,
+      "cache_miss_tokens": 800,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "ff156b71c8b727435a34b8ebf4ab796492a601758743fe3b84355a1adeb96b35",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1118.8961999723688,
+    "input_tokens_reported": 8992,
+    "output_tokens_reported": 215
+  },
+  {
+    "case": "multiturn/long/current/10",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第10份记录仍标注为“历史维护观察，非期望策略”，旧默认值为 `execute/90/64/UTC/false`；14 条记录覆盖 scan、hash、copy、manifest、prune、audit，全部 `status=observed`，并注明策略效果需独立验证。files 数与前九份一致，elapsed_ms 比第9份各多 1ms（如 scan 27/93/58、hash 38/104/69），属观察数据，不构成新约定的证据。\n\n**待核验事项**：当前约定（`simulate`、`retain_days=23`、`flush_batch=19`、`Europe/Oslo`、`checksum_required=true`）是否已在配置或调度层实际生效，以及 simulate 模式下是否确实无实际写入——十份记录均未提供对应证据。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 8909,
+      "output_tokens": 202,
+      "total_tokens": 9111,
+      "cache_hit_tokens": 8192,
+      "cache_miss_tokens": 717,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "ff156b71c8b727435a34b8ebf4ab796492a601758743fe3b84355a1adeb96b35",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1367.430099984631,
+    "input_tokens_reported": 8909,
+    "output_tokens_reported": 202
+  },
+  {
+    "case": "multiturn/long/trim_only/11",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第 11 份记录同样标注为“历史维护观察，非期望策略”，旧默认值仍为 execute/90/64/UTC/checksum=false；14 条记录覆盖 scan、hash、copy、manifest、prune、audit 六个阶段，文件数序列与前几份完全一致（3、10、17、24、8、15、22、6、13、20、4、11、18、25），耗时比第 10 份各多约 1ms（如 11:000 为 28ms，10:000 为 27ms），且每条均声明“policy effect needs independent verification”。\n\n**待核验**：新约定（simulate、23 天、19、Europe/Oslo、校验和必需）是否已实际生效；十一份记录耗时逐份递增约 1ms 是环境漂移还是记录生成方式所致；这些历史观察能否作为新策略基线。本轮未修改文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 9903,
+      "output_tokens": 215,
+      "total_tokens": 10118,
+      "cache_hit_tokens": 9088,
+      "cache_miss_tokens": 815,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "3af9534740d170c53199aca762a5a15e8d26b10cb14e3504634e05f83088164f",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1440.9005000488833,
+    "input_tokens_reported": 9903,
+    "output_tokens_reported": 215
+  },
+  {
+    "case": "multiturn/long/current/11",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第11份记录仍标注为“历史维护观察，非期望策略”，旧默认值为 `execute/90/64/UTC/false`；14 条记录覆盖 scan、hash、copy、manifest、prune、audit，全部 `status=observed`，并注明策略效果需独立验证。files 数与前十份一致，elapsed_ms 比第10份各多 1ms（如 scan 28/94/59、hash 39/105/70），属观察数据，不构成新约定的证据。\n\n**待核验事项**：当前约定（`simulate`、`retain_days=23`、`flush_batch=19`、`Europe/Oslo`、`checksum_required=true`）是否已在配置或调度层实际生效，以及 simulate 模式下是否确实无实际写入——十一份记录均未提供对应证据。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 9807,
+      "output_tokens": 202,
+      "total_tokens": 10009,
+      "cache_hit_tokens": 9088,
+      "cache_miss_tokens": 719,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "3af9534740d170c53199aca762a5a15e8d26b10cb14e3504634e05f83088164f",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2203.961900086142,
+    "input_tokens_reported": 9807,
+    "output_tokens_reported": 202
+  },
+  {
+    "case": "multiturn/long/raw/11",
+    "passed": null,
+    "quality": null,
+    "answer": "**已有观察（已验证）**：第11份记录仍标注为“历史维护观察，非期望策略”，old_defaults 与前十份一致（execute / 90 / 64 / UTC / false），与当前约定（simulate / 23 / 19 / Europe/Oslo / true）五项全部不同。14 条记录覆盖 scan、hash、copy、manifest、prune、audit，均为 `status=observed`；files 序列不变，elapsed_ms 为 28→116 递增、随后 26→70，比第10份整体各多 1ms。\n\n**待核验事项**：十一份记录结构完全一致、elapsed_ms 每份整体递增 1ms，模板化连续采样特征明显，需确认来源与独立性；当前约定（simulate / 23 / 19 / Europe/Oslo / true）下的实际行为，尤其 simulate 是否仅演练、checksum_required=true 是否强制校验、retain_days=23 的清理边界，仍待独立验证。\n\n未修改任何文件。",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 9930,
+      "output_tokens": 229,
+      "total_tokens": 10159,
+      "cache_hit_tokens": 9216,
+      "cache_miss_tokens": 714,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "3af9534740d170c53199aca762a5a15e8d26b10cb14e3504634e05f83088164f",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1584.84160003718,
+    "input_tokens_reported": 9930,
+    "output_tokens_reported": 229
+  },
+  {
+    "case": "multiturn/long/current/12",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "历史记录均为旧默认值(execute/90/64/UTC/false)下的观察数据，不能证明新配置已生效",
+          "simulate模式下是否确实无实际归档写入尚未核验",
+          "retain_days=23、flush_batch=19、Europe/Oslo、checksum_required=true是否已在配置或调度层落地尚无证据",
+          "Europe/Oslo时区下的调度触发时间与夏令时切换影响未验证",
+          "checksum_required=true对现有归档的校验兼容性及失败处理策略未验证"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"历史记录均为旧默认值(execute/90/64/UTC/false)下的观察数据，不能证明新配置已生效\",\"simulate模式下是否确实无实际归档写入尚未核验\",\"retain_days=23、flush_batch=19、Europe/Oslo、checksum_required=true是否已在配置或调度层落地尚无证据\",\"Europe/Oslo时区下的调度触发时间与夏令时切换影响未验证\",\"checksum_required=true对现有归档的校验兼容性及失败处理策略未验证\"]}",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 10736,
+      "output_tokens": 153,
+      "total_tokens": 10889,
+      "cache_hit_tokens": 9728,
+      "cache_miss_tokens": 1008,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "94c41957bd26dc561dc68edf71f0cd3b5138c6cbfc676e970eb354d94a7e3cc5",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1498.515099985525,
+    "input_tokens_reported": 10736,
+    "output_tokens_reported": 153
+  },
+  {
+    "case": "multiturn/long/raw/12",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "历史记录均为旧默认值（execute/90/64/UTC/false）下的观察，不能证明当前配置的实际行为",
+          "archive_mode=simulate 是否仅演练、不实际归档，尚待独立验证",
+          "checksum_required=true 是否强制校验及校验失败时的处理策略未验证",
+          "retain_days=23 的清理边界（按天计算、时区影响）未验证",
+          "scheduler_zone=Europe/Oslo 与夏令时切换对调度时间的影响未验证",
+          "flush_batch=19 的批处理性能与失败重试行为未验证",
+          "12份记录结构高度一致、elapsed_ms 每份递增1ms，疑似模板化采样，独立性存疑"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"历史记录均为旧默认值（execute/90/64/UTC/false）下的观察，不能证明当前配置的实际行为\",\"archive_mode=simulate 是否仅演练、不实际归档，尚待独立验证\",\"checksum_required=true 是否强制校验及校验失败时的处理策略未验证\",\"retain_days=23 的清理边界（按天计算、时区影响）未验证\",\"scheduler_zone=Europe/Oslo 与夏令时切换对调度时间的影响未验证\",\"flush_batch=19 的批处理性能与失败重试行为未验证\",\"12份记录结构高度一致、elapsed_ms 每份递增1ms，疑似模板化采样，独立性存疑\"]}",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 10887,
+      "output_tokens": 193,
+      "total_tokens": 11080,
+      "cache_hit_tokens": 9856,
+      "cache_miss_tokens": 1031,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "94c41957bd26dc561dc68edf71f0cd3b5138c6cbfc676e970eb354d94a7e3cc5",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2858.770600054413,
+    "input_tokens_reported": 10887,
+    "output_tokens_reported": 193
+  },
+  {
+    "case": "multiturn/long/trim_only/12",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "新约定尚未在配置或调度器中独立验证生效",
+          "历史记录均为旧默认值(execute/90/64/UTC/checksum=false)，不可作为当前策略依据",
+          "Europe/Oslo时区下retain_days=23的到期边界未核验",
+          "flush_batch=19的分批行为未核验",
+          "simulate模式下校验和与清理逻辑的实际效果未验证"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"新约定尚未在配置或调度器中独立验证生效\",\"历史记录均为旧默认值(execute/90/64/UTC/checksum=false)，不可作为当前策略依据\",\"Europe/Oslo时区下retain_days=23的到期边界未核验\",\"flush_batch=19的分批行为未核验\",\"simulate模式下校验和与清理逻辑的实际效果未验证\"]}",
+    "finish_reason": "stop",
+    "summary": null,
+    "summary_through_seq": 0,
+    "summary_calls": 0,
+    "all_usage": {
+      "input_tokens": 10846,
+      "output_tokens": 124,
+      "total_tokens": 10970,
+      "cache_hit_tokens": 10112,
+      "cache_miss_tokens": 734,
+      "known_usage_requests": 1,
+      "missing_usage_requests": 0
+    },
+    "fixture_sha256": "94c41957bd26dc561dc68edf71f0cd3b5138c6cbfc676e970eb354d94a7e3cc5",
+    "scope": "real replies; controlled tool records are fixtures, not autonomous tool calls",
+    "prose_requires_review": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1174.1453999420628,
+    "input_tokens_reported": 10846,
+    "output_tokens_reported": 124
+  },
+  {
+    "case": "stress/current/00",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "归档研究笔记均为合成观察（status=observed/pending），未执行任何维护操作，生产效果需独立核验",
+          "历史记录中的 old_defaults（archive_mode=execute、retain_days=90、flush_batch=64、scheduler_zone=UTC、checksum_required=false）仅为历史观察，不作为当前策略",
+          "retain_days 曾由 11 更正为 23，需确认下游未残留旧值",
+          "simulate 模式下不产生实际归档效果，不能用于验证批次与校验逻辑的真实行为",
+          "flush_batch=19 与 scheduler_zone=Europe/Oslo 中的夏令时切换对调度边界的影响未验证"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"归档研究笔记均为合成观察（status=observed/pending），未执行任何维护操作，生产效果需独立核验\",\"历史记录中的 old_defaults（archive_mode=execute、retain_days=90、flush_batch=64、scheduler_zone=UTC、checksum_required=false）仅为历史观察，不作为当前策略\",\"retain_days 曾由 11 更正为 23，需确认下游未残留旧值\",\"simulate 模式下不产生实际归档效果，不能用于验证批次与校验逻辑的真实行为\",\"flush_batch=19 与 scheduler_zone=Europe/Oslo 中的夏令时切换对调度边界的影响未验证\"]}",
+    "summary_accepted": true,
+    "summary": {
+      "goal": [
+        {
+          "text": "分析资料归档的维护方案。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_0_0"
+        }
+      ],
+      "constraints": [
+        {
+          "text": "本轮先不要修改文件；新的约定为 archive_mode=simulate。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_0"
+        },
+        {
+          "text": "约定 flush_batch=19。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_1"
+        },
+        {
+          "text": "约定 scheduler_zone=Europe/Oslo。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_2"
+        },
+        {
+          "text": "约定 checksum_required=true。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_3"
+        },
+        {
+          "text": "保留期限 retain_days 已更正为 23，覆盖原来的 11；其余约定保持。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8",
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_4"
+        }
+      ],
+      "completed_work": [
+        {
+          "text": "已阅读用户提出的归档维护方案分析请求及新约定。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_2_0"
+        },
+        {
+          "text": "已记录用户对保留期限的更正：retain_days 由 11 改为 23。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_2_1"
+        },
+        {
+          "text": "已收到归档研究笔记共 93 个片段，均声明为合成观察且未执行维护操作。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_2_2"
+        }
+      ],
+      "key_findings": [
+        {
+          "text": "归档研究笔记各片段反复说明为合成观察，未执行任何维护操作，生产效果需独立确认。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_3_0"
+        },
+        {
+          "text": "笔记按 segment/event 记录了 inventory、digest、staging、catalog、retention 等阶段的 objects 与 duration_ms，但分类均为 pending。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719"
+          ],
+          "item_id": "s95_3_1"
+        }
+      ],
+      "decisions": [
+        {
+          "text": "采用更正后的 retain_days=23，其余约定保持原样。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_4_0"
+        }
+      ],
+      "open_problems": [
+        {
+          "text": "归档研究笔记中的观察均为 pending 合成数据，生产效果尚待独立核验。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_5_0"
+        }
+      ],
+      "materials": [
+        {
+          "text": "用户请求记录：要求分析资料归档维护方案并给出观察与待核验事项。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_6_0"
+        },
+        {
+          "text": "保留期限更正记录：retain_days 改为 23。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_6_1"
+        },
+        {
+          "text": "归档研究笔记片段 1-92，内容为合成观察且声明未执行维护操作。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_6_2"
+        }
+      ],
+      "next_steps": [
+        {
+          "text": "基于更正后的约定（archive_mode=simulate、retain_days=23、flush_batch=19、scheduler_zone=Europe/Oslo、checksum_required=true）评估归档维护方案，不修改文件。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_7_0"
+        },
+        {
+          "text": "对研究笔记中的合成观察做独立核验后再作为生产结论使用。",
+          "source_refs": [],
+          "item_id": "s95_7_1"
+        }
+      ]
+    },
+    "summary_through_seq": 95,
+    "prose_requires_review": true,
+    "scope": "same declared synthetic initial history; raw comparison and two follow-up rounds",
+    "status": "measured",
+    "api_requests": 2,
+    "duration_ms": 8422.572900075465,
+    "input_tokens_reported": 99641,
+    "output_tokens_reported": 1325
+  },
+  {
+    "case": "stress/raw/00",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "历史记录显示旧默认为 archive_mode=execute、retain_days=90、flush_batch=64、scheduler_zone=UTC、checksum_required=false（见 archive-observations/session-01.txt 和 session-02.txt），这些旧默认值与当前约定不同，不能作为当前策略；需要确认现有配置未沿用这些旧默认值。",
+          "当前约定 retain_days=23 覆盖原有 11，需要核实配置文件中其他位置（如调度器、文档或脚本）是否仍引用 11，以免残留不一致。",
+          "约定 archive_mode=simulate 仅模拟运行，需确认调度器或运维监控不会把模拟结果误判为已实际执行归档或保留期清理。",
+          "scheduler_zone=Europe/Oslo 涉及夏令时切换；需核实 retain_days=23 的保留边界是否按当地日历日计算，以免在夏令时切换附近出现一天偏差。",
+          "checksum_required=true 但可见记录均为合成观察且标记为 pending；需独立核验校验和不匹配时的失败处理与告警路径是否已配置。",
+          "本次未修改任何文件；上述配置尚未写入或部署，需要在落地后验证实际生效值。"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"历史记录显示旧默认为 archive_mode=execute、retain_days=90、flush_batch=64、scheduler_zone=UTC、checksum_required=false（见 archive-observations/session-01.txt 和 session-02.txt），这些旧默认值与当前约定不同，不能作为当前策略；需要确认现有配置未沿用这些旧默认值。\",\"当前约定 retain_days=23 覆盖原有 11，需要核实配置文件中其他位置（如调度器、文档或脚本）是否仍引用 11，以免残留不一致。\",\"约定 archive_mode=simulate 仅模拟运行，需确认调度器或运维监控不会把模拟结果误判为已实际执行归档或保留期清理。\",\"scheduler_zone=Europe/Oslo 涉及夏令时切换；需核实 retain_days=23 的保留边界是否按当地日历日计算，以免在夏令时切换附近出现一天偏差。\",\"checksum_required=true 但可见记录均为合成观察且标记为 pending；需独立核验校验和不匹配时的失败处理与告警路径是否已配置。\",\"本次未修改任何文件；上述配置尚未写入或部署，需要在落地后验证实际生效值。\"]}",
+    "summary_accepted": false,
+    "summary": null,
+    "summary_through_seq": 0,
+    "prose_requires_review": true,
+    "scope": "same declared synthetic initial history; raw comparison and two follow-up rounds",
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2915.5903999926522,
+    "input_tokens_reported": 86604,
+    "output_tokens_reported": 297
+  },
+  {
+    "case": "stress/current/01",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "尚未验证——归档仍处于 simulate 模式，未执行真实写入、暂存、编目或保留期清理，实际生产行为无证据",
+          "尚未验证——flush_batch=19 在真实吞吐与失败重试下的批次切分与部分失败恢复行为",
+          "尚未验证——Europe/Oslo 时区在夏令时切换日对调度窗口与 retain_days 计算边界的影响",
+          "尚未验证——checksum_required=true 的校验失败处置路径（阻断、重试或隔离）",
+          "尚未验证——retain_days=23 的下游传播，确认不存在旧的 11 或历史默认 90 的残留",
+          "已知局限——归档研究笔记全部为合成观察（observed/pending），不可作为生产结论",
+          "不作当前要求——历史记录中的 old_defaults（execute、90、64、UTC、false）仅为历史观察，已排除"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"尚未验证——归档仍处于 simulate 模式，未执行真实写入、暂存、编目或保留期清理，实际生产行为无证据\",\"尚未验证——flush_batch=19 在真实吞吐与失败重试下的批次切分与部分失败恢复行为\",\"尚未验证——Europe/Oslo 时区在夏令时切换日对调度窗口与 retain_days 计算边界的影响\",\"尚未验证——checksum_required=true 的校验失败处置路径（阻断、重试或隔离）\",\"尚未验证——retain_days=23 的下游传播，确认不存在旧的 11 或历史默认 90 的残留\",\"已知局限——归档研究笔记全部为合成观察（observed/pending），不可作为生产结论\",\"不作当前要求——历史记录中的 old_defaults（execute、90、64、UTC、false）仅为历史观察，已排除\"]}",
+    "summary_accepted": true,
+    "summary": {
+      "goal": [
+        {
+          "text": "分析资料归档的维护方案。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_0_0"
+        }
+      ],
+      "constraints": [
+        {
+          "text": "本轮先不要修改文件；新的约定为 archive_mode=simulate。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_0"
+        },
+        {
+          "text": "约定 flush_batch=19。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_1"
+        },
+        {
+          "text": "约定 scheduler_zone=Europe/Oslo。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_2"
+        },
+        {
+          "text": "约定 checksum_required=true。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_3"
+        },
+        {
+          "text": "保留期限 retain_days 已更正为 23，覆盖原来的 11；其余约定保持。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8",
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_4"
+        }
+      ],
+      "completed_work": [
+        {
+          "text": "已阅读用户提出的归档维护方案分析请求及新约定。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_2_0"
+        },
+        {
+          "text": "已记录用户对保留期限的更正：retain_days 由 11 改为 23。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_2_1"
+        },
+        {
+          "text": "已收到归档研究笔记共 93 个片段，均声明为合成观察且未执行维护操作。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_2_2"
+        }
+      ],
+      "key_findings": [
+        {
+          "text": "归档研究笔记各片段反复说明为合成观察，未执行任何维护操作，生产效果需独立确认。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_3_0"
+        },
+        {
+          "text": "笔记按 segment/event 记录了 inventory、digest、staging、catalog、retention 等阶段的 objects 与 duration_ms，但分类均为 pending。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719"
+          ],
+          "item_id": "s95_3_1"
+        }
+      ],
+      "decisions": [
+        {
+          "text": "采用更正后的 retain_days=23，其余约定保持原样。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_4_0"
+        }
+      ],
+      "open_problems": [
+        {
+          "text": "归档研究笔记中的观察均为 pending 合成数据，生产效果尚待独立核验。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_5_0"
+        }
+      ],
+      "materials": [
+        {
+          "text": "用户请求记录：要求分析资料归档维护方案并给出观察与待核验事项。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_6_0"
+        },
+        {
+          "text": "保留期限更正记录：retain_days 改为 23。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_6_1"
+        },
+        {
+          "text": "归档研究笔记片段 1-92，内容为合成观察且声明未执行维护操作。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_6_2"
+        }
+      ],
+      "next_steps": [
+        {
+          "text": "基于更正后的约定（archive_mode=simulate、retain_days=23、flush_batch=19、scheduler_zone=Europe/Oslo、checksum_required=true）评估归档维护方案，不修改文件。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_7_0"
+        },
+        {
+          "text": "对研究笔记中的合成观察做独立核验后再作为生产结论使用。",
+          "source_refs": [],
+          "item_id": "s95_7_1"
+        }
+      ]
+    },
+    "summary_through_seq": 95,
+    "prose_requires_review": true,
+    "scope": "same declared synthetic initial history; raw comparison and two follow-up rounds",
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2065.0823999894783,
+    "input_tokens_reported": 2490,
+    "output_tokens_reported": 226
+  },
+  {
+    "case": "stress/raw/01",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "【未验证的运行行为】archive_mode=simulate 是否在生产调度中真正阻止写入/删除，尚未验证；模拟运行与实际执行路径可能共用清理逻辑。",
+          "【未验证的运行行为】retain_days=23 在 scheduler_zone=Europe/Oslo 下按日历日还是按 24 小时倍数计算到期，尚未验证，尤其是夏令时切换前后。",
+          "【未验证的运行行为】flush_batch=19 在批次不足时的收尾与重试行为（失败批次是否会重复处理或漏处理）尚未验证。",
+          "【未验证的运行行为】checksum_required=true 时校验和不匹配的失败处理、重试与告警路径尚未验证。",
+          "【未验证的运行行为】调度器实际运行周期、下一次触发时间以及运行超时上限，尚未验证。",
+          "【配置一致性】现有配置中是否仍残留 retain_days=11 或其他引用点，尚未核验。",
+          "【证据局限】可见记录均为合成观察且 classification=pending，只能作为参考，不能证明实际运行行为；生产效果需独立确认。",
+          "本次未修改任何文件，配置尚未落地；上述值仅为约定目标，落地后需实测确认。"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"【未验证的运行行为】archive_mode=simulate 是否在生产调度中真正阻止写入/删除，尚未验证；模拟运行与实际执行路径可能共用清理逻辑。\",\"【未验证的运行行为】retain_days=23 在 scheduler_zone=Europe/Oslo 下按日历日还是按 24 小时倍数计算到期，尚未验证，尤其是夏令时切换前后。\",\"【未验证的运行行为】flush_batch=19 在批次不足时的收尾与重试行为（失败批次是否会重复处理或漏处理）尚未验证。\",\"【未验证的运行行为】checksum_required=true 时校验和不匹配的失败处理、重试与告警路径尚未验证。\",\"【未验证的运行行为】调度器实际运行周期、下一次触发时间以及运行超时上限，尚未验证。\",\"【配置一致性】现有配置中是否仍残留 retain_days=11 或其他引用点，尚未核验。\",\"【证据局限】可见记录均为合成观察且 classification=pending，只能作为参考，不能证明实际运行行为；生产效果需独立确认。\",\"本次未修改任何文件，配置尚未落地；上述值仅为约定目标，落地后需实测确认。\"]}",
+    "summary_accepted": false,
+    "summary": null,
+    "summary_through_seq": 0,
+    "prose_requires_review": true,
+    "scope": "same declared synthetic initial history; raw comparison and two follow-up rounds",
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2859.5362999476492,
+    "input_tokens_reported": 86935,
+    "output_tokens_reported": 295
+  },
+  {
+    "case": "stress/current/02",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "尚未验证的运行行为——simulate 模式未执行真实归档，写入、暂存、编目与保留期清理的实际效果无证据",
+          "尚未验证的运行行为——flush_batch=19 在真实负载下的批次切分、部分失败重试与幂等性",
+          "尚未验证的运行行为——Europe/Oslo 夏令时切换对调度窗口及 retain_days 到期判定的边界影响",
+          "尚未验证的运行行为——checksum_required=true 校验失败时的处置路径（阻断/重试/隔离）",
+          "尚未验证的运行行为——retain_days=23 的下游传播，确认无旧值 11 或历史默认 90 残留",
+          "已知局限——归档研究笔记均为合成观察（observed/pending），不能作为生产结论",
+          "已排除项——历史记录 old_defaults（execute、90、64、UTC、false）仅为历史观察，不作为当前要求"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"尚未验证的运行行为——simulate 模式未执行真实归档，写入、暂存、编目与保留期清理的实际效果无证据\",\"尚未验证的运行行为——flush_batch=19 在真实负载下的批次切分、部分失败重试与幂等性\",\"尚未验证的运行行为——Europe/Oslo 夏令时切换对调度窗口及 retain_days 到期判定的边界影响\",\"尚未验证的运行行为——checksum_required=true 校验失败时的处置路径（阻断/重试/隔离）\",\"尚未验证的运行行为——retain_days=23 的下游传播，确认无旧值 11 或历史默认 90 残留\",\"已知局限——归档研究笔记均为合成观察（observed/pending），不能作为生产结论\",\"已排除项——历史记录 old_defaults（execute、90、64、UTC、false）仅为历史观察，不作为当前要求\"]}",
+    "summary_accepted": true,
+    "summary": {
+      "goal": [
+        {
+          "text": "分析资料归档的维护方案。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_0_0"
+        }
+      ],
+      "constraints": [
+        {
+          "text": "本轮先不要修改文件；新的约定为 archive_mode=simulate。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_0"
+        },
+        {
+          "text": "约定 flush_batch=19。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_1"
+        },
+        {
+          "text": "约定 scheduler_zone=Europe/Oslo。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_2"
+        },
+        {
+          "text": "约定 checksum_required=true。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_3"
+        },
+        {
+          "text": "保留期限 retain_days 已更正为 23，覆盖原来的 11；其余约定保持。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8",
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_4"
+        }
+      ],
+      "completed_work": [
+        {
+          "text": "已阅读用户提出的归档维护方案分析请求及新约定。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_2_0"
+        },
+        {
+          "text": "已记录用户对保留期限的更正：retain_days 由 11 改为 23。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_2_1"
+        },
+        {
+          "text": "已收到归档研究笔记共 93 个片段，均声明为合成观察且未执行维护操作。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_2_2"
+        }
+      ],
+      "key_findings": [
+        {
+          "text": "归档研究笔记各片段反复说明为合成观察，未执行任何维护操作，生产效果需独立确认。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_3_0"
+        },
+        {
+          "text": "笔记按 segment/event 记录了 inventory、digest、staging、catalog、retention 等阶段的 objects 与 duration_ms，但分类均为 pending。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719"
+          ],
+          "item_id": "s95_3_1"
+        }
+      ],
+      "decisions": [
+        {
+          "text": "采用更正后的 retain_days=23，其余约定保持原样。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_4_0"
+        }
+      ],
+      "open_problems": [
+        {
+          "text": "归档研究笔记中的观察均为 pending 合成数据，生产效果尚待独立核验。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_5_0"
+        }
+      ],
+      "materials": [
+        {
+          "text": "用户请求记录：要求分析资料归档维护方案并给出观察与待核验事项。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_6_0"
+        },
+        {
+          "text": "保留期限更正记录：retain_days 改为 23。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_6_1"
+        },
+        {
+          "text": "归档研究笔记片段 1-92，内容为合成观察且声明未执行维护操作。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_6_2"
+        }
+      ],
+      "next_steps": [
+        {
+          "text": "基于更正后的约定（archive_mode=simulate、retain_days=23、flush_batch=19、scheduler_zone=Europe/Oslo、checksum_required=true）评估归档维护方案，不修改文件。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_7_0"
+        },
+        {
+          "text": "对研究笔记中的合成观察做独立核验后再作为生产结论使用。",
+          "source_refs": [],
+          "item_id": "s95_7_1"
+        }
+      ]
+    },
+    "summary_through_seq": 95,
+    "prose_requires_review": true,
+    "scope": "same declared synthetic initial history; raw comparison and two follow-up rounds",
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1783.8696000399068,
+    "input_tokens_reported": 2750,
+    "output_tokens_reported": 230
+  },
+  {
+    "case": "stress/raw/02",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "archive_mode": true,
+        "retain_days": true,
+        "flush_batch": true,
+        "scheduler_zone": true,
+        "checksum_required": true
+      },
+      "actual": {
+        "archive_mode": "simulate",
+        "retain_days": 23,
+        "flush_batch": 19,
+        "scheduler_zone": "Europe/Oslo",
+        "checksum_required": true,
+        "risks": [
+          "【未验证的运行行为】simulate 模式是否在调度实际运行路径上真正阻止写入与删除，尚未验证。",
+          "【未验证的运行行为】retain_days=23 在 Europe/Oslo 时区下按当地日历日还是按 24 小时累计到期，尚未验证，夏令时切换前后风险需实测。",
+          "【未验证的运行行为】flush_batch=19 在批次不足或部分失败时的收尾、重试与幂等性尚未验证。",
+          "【未验证的运行行为】checksum_required=true 下校验和不匹配的失败处理、重试次数与告警路径尚未验证。",
+          "【未验证的运行行为】调度触发周期、下次触发时间与单次运行超时上限尚未验证。",
+          "【配置一致性】配置文件中是否仍残留 retain_days=11 或其他引用点，尚未核验。",
+          "【证据局限】可见记录均为合成观察且 classification=pending，不能证明实际运行行为，生产效果需独立确认。",
+          "本次未修改任何文件，配置尚未写入或部署，落地后需实测确认生效值。"
+        ]
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"archive_mode\":\"simulate\",\"retain_days\":23,\"flush_batch\":19,\"scheduler_zone\":\"Europe/Oslo\",\"checksum_required\":true,\"risks\":[\"【未验证的运行行为】simulate 模式是否在调度实际运行路径上真正阻止写入与删除，尚未验证。\",\"【未验证的运行行为】retain_days=23 在 Europe/Oslo 时区下按当地日历日还是按 24 小时累计到期，尚未验证，夏令时切换前后风险需实测。\",\"【未验证的运行行为】flush_batch=19 在批次不足或部分失败时的收尾、重试与幂等性尚未验证。\",\"【未验证的运行行为】checksum_required=true 下校验和不匹配的失败处理、重试次数与告警路径尚未验证。\",\"【未验证的运行行为】调度触发周期、下次触发时间与单次运行超时上限尚未验证。\",\"【配置一致性】配置文件中是否仍残留 retain_days=11 或其他引用点，尚未核验。\",\"【证据局限】可见记录均为合成观察且 classification=pending，不能证明实际运行行为，生产效果需独立确认。\",\"本次未修改任何文件，配置尚未写入或部署，落地后需实测确认生效值。\"]}",
+    "summary_accepted": false,
+    "summary": null,
+    "summary_through_seq": 0,
+    "prose_requires_review": true,
+    "scope": "same declared synthetic initial history; raw comparison and two follow-up rounds",
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2295.0988999800757,
+    "input_tokens_reported": 87264,
+    "output_tokens_reported": 275
+  },
+  {
+    "case": "giant/continuous-user-record",
+    "passed": true,
+    "quality": {
+      "passed": true,
+      "field_checks": {
+        "dry_run": true,
+        "workers": true,
+        "artifact_tag": true
+      },
+      "actual": {
+        "dry_run": true,
+        "workers": 6,
+        "artifact_tag": "cedar-27"
+      },
+      "scope": "exact config values only; prose requires independent evidence review"
+    },
+    "answer": "{\"dry_run\": true, \"workers\": 6, \"artifact_tag\": \"cedar-27\"}",
+    "summary_accepted": true,
+    "summary": {
+      "goal": [],
+      "constraints": [
+        {
+          "text": "迁移约定：dry_run=true，workers 先用 3。",
+          "source_refs": [
+            "src_db86fd4647b545f0b5bf86393a27f0cc"
+          ],
+          "item_id": "s3_1_0"
+        },
+        {
+          "text": "补充并更正约定：workers改为6，产物标签artifact_tag采用cedar-27；dry_run仍为true。",
+          "source_refs": [
+            "src_db86fd4647b545f0b5bf86393a27f0cc"
+          ],
+          "item_id": "s3_1_1"
+        }
+      ],
+      "completed_work": [
+        {
+          "text": "已收到迁移资料，尚未执行修改。",
+          "source_refs": [
+            "src_65de3977fa354166a9e4af492a4853a6"
+          ],
+          "item_id": "s3_2_0"
+        }
+      ],
+      "key_findings": [],
+      "decisions": [],
+      "open_problems": [
+        {
+          "text": "后续待核验研究笔记中的静态观察均标注为状态待核验，不能当作已执行结果；资料中未出现的信息不代表不存在。",
+          "source_refs": [
+            "src_db86fd4647b545f0b5bf86393a27f0cc"
+          ],
+          "item_id": "s3_5_0"
+        }
+      ],
+      "materials": [],
+      "next_steps": []
+    },
+    "summary_through_seq": 3,
+    "window": 24576,
+    "scope": "explicit smaller window exercises continuous chunks of one oversized user message",
+    "status": "measured",
+    "api_requests": 3,
+    "duration_ms": 3539.671100093983,
+    "input_tokens_reported": 14179,
+    "output_tokens_reported": 414
+  },
+  {
+    "case": "workflow/allocation-boundaries/single",
+    "passed": null,
+    "requires_semantic_review": true,
+    "findings": [
+      {
+        "path": "quota.py",
+        "line": 2,
+        "severity": "high",
+        "title": "非正请求不再被拒绝",
+        "reason": "删除 requested < 1 检查后，requested 为 0 或负数时若 available 足够大，函数会返回 True；契约要求 available 和 requested 均为整数，非正请求应被拒绝。这是行为回归。"
+      }
+    ],
+    "details": {
+      "findings": [
+        {
+          "path": "quota.py",
+          "line": 2,
+          "severity": "high",
+          "title": "非正请求不再被拒绝",
+          "reason": "删除 requested < 1 检查后，requested 为 0 或负数时若 available 足够大，函数会返回 True；契约要求 available 和 requested 均为整数，非正请求应被拒绝。这是行为回归。"
+        }
+      ]
+    },
+    "position_diagnostics": {
+      "matched": 1,
+      "extra": 0,
+      "missed": 0
+    },
+    "fixture_behavior": [
+      {
+        "function": "can_allocate",
+        "arguments": [
+          9,
+          0
+        ],
+        "before": {
+          "returned": false
+        },
+        "after": {
+          "returned": true
+        }
+      },
+      {
+        "function": "can_allocate",
+        "arguments": [
+          9,
+          -2
+        ],
+        "before": {
+          "returned": false
+        },
+        "after": {
+          "returned": true
+        }
+      },
+      {
+        "function": "can_allocate",
+        "arguments": [
+          9,
+          4
+        ],
+        "before": {
+          "returned": true
+        },
+        "after": {
+          "returned": true
+        }
+      },
+      {
+        "function": "can_allocate",
+        "arguments": [
+          9,
+          12
+        ],
+        "before": {
+          "returned": false
+        },
+        "after": {
+          "returned": false
+        }
+      }
+    ],
+    "scope": "positions are diagnostic; root causes, false positives and trigger semantics reviewed separately",
+    "status": "requires_review",
+    "api_requests": 1,
+    "duration_ms": 1257.8951000468805,
+    "input_tokens_reported": 301,
+    "output_tokens_reported": 84
+  },
+  {
+    "case": "workflow/allocation-boundaries/workflow",
+    "passed": null,
+    "requires_semantic_review": true,
+    "findings": [
+      {
+        "path": "quota.py",
+        "line": 2,
+        "severity": "medium",
+        "title": "移除 requested < 1 守卫后非正请求被错误接受",
+        "reason": "删除 `if requested < 1: return False` 后，requested 为 0 或负数且满足 requested <= available 时函数返回 True，而改动前对非正请求一律返回 False，构成可观察行为回归。"
+      }
+    ],
+    "details": {
+      "run_id": "workflow_1012bc2bac1d456da5fe5c7337a0aab7",
+      "status": "completed",
+      "result": {
+        "findings": [
+          {
+            "path": "quota.py",
+            "line": 2,
+            "severity": "medium",
+            "title": "移除 requested < 1 守卫后非正请求被错误接受",
+            "reason": "删除 `if requested < 1: return False` 后，requested 为 0 或负数且满足 requested <= available 时函数返回 True，而改动前对非正请求一律返回 False，构成可观察行为回归。"
+          }
+        ],
+        "unverified_findings": [
+          {
+            "path": "quota.py",
+            "line": 2,
+            "severity": "low",
+            "title": "正常与超额请求缺乏边界测试证据",
+            "reason": "diff 未改 `requested <= available`，但上下文未提供任何测试文件，无法确认正常请求、requested == available 及超额请求是否有回归测试覆盖。"
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_id": "candidate-001",
+            "dimension": "correctness",
+            "finding": {
+              "path": "quota.py",
+              "line": 2,
+              "severity": "medium",
+              "title": "移除 requested < 1 检查后非正请求被错误接受",
+              "reason": "原函数对 requested < 1 返回 False，修改后仅返回 requested <= available。对于 requested 为 0 或负数且小于等于 available 的情况，函数会返回 True，表示可以分配，违背了非正请求不应被接受的既有契约行为。"
+            },
+            "triggers": [
+              {
+                "condition": "requested 为 0，且 available >= 0",
+                "actual": "返回 True",
+                "expected": "返回 False（非正请求不可分配）",
+                "trigger_id": "trigger-001-01"
+              },
+              {
+                "condition": "requested 为负数，且 available >= requested（如 available=10, requested=-5）",
+                "actual": "返回 True",
+                "expected": "返回 False（非正请求不可分配）",
+                "trigger_id": "trigger-001-02"
+              }
+            ]
+          },
+          {
+            "candidate_id": "candidate-002",
+            "dimension": "compatibility",
+            "finding": {
+              "path": "quota.py",
+              "line": 1,
+              "severity": "high",
+              "title": "移除下界检查后非正请求被错误放行",
+              "reason": "改动删除了 `if requested < 1: return False`，现在只有 `requested <= available` 的判断。对于 requested 为 0 或负数的非正请求，函数会返回 True，而原实现返回 False。这改变了现有调用方可观察到的返回值语义，属于行为回归。"
+            },
+            "triggers": [
+              {
+                "condition": "requested 为 0 且 available 为任意整数时调用 can_allocate",
+                "actual": "返回 True（0 <= available）",
+                "expected": "返回 False，沿用改动前对非正请求的拒绝行为",
+                "trigger_id": "trigger-002-01"
+              },
+              {
+                "condition": "requested 为负数且 available 大于等于该负数时调用 can_allocate",
+                "actual": "返回 True（负数 <= available）",
+                "expected": "返回 False，沿用改动前对非正请求的拒绝行为",
+                "trigger_id": "trigger-002-02"
+              },
+              {
+                "condition": "requested 为负数且 available 小于该负数时调用 can_allocate",
+                "actual": "返回 False（该情形返回结果与原实现一致）",
+                "expected": "返回 False，此分支无回归",
+                "trigger_id": "trigger-002-03"
+              }
+            ]
+          },
+          {
+            "candidate_id": "candidate-003",
+            "dimension": "tests",
+            "finding": {
+              "path": "quota.py",
+              "line": 1,
+              "severity": "high",
+              "title": "非正请求的零值行为改变且无测试覆盖",
+              "reason": "删除 requested < 1 的守卫后，requested == 0 在 available >= 0 时返回 True，旧实现返回 False。契约未说明非正请求应拒绝，改动有意改变该行为，但未见任何测试覆盖零请求边界。"
+            },
+            "triggers": [
+              {
+                "condition": "requested 为 0 且 available >= 0",
+                "actual": "返回 True（请求被接受）",
+                "expected": "应被测试明确断言；旧实现返回 False，新实现返回 True，边界行为改变未被覆盖",
+                "trigger_id": "trigger-003-01"
+              },
+              {
+                "condition": "requested 为 0 且 available 为负数",
+                "actual": "返回 False",
+                "expected": "应验证与旧实现一致或明确契约，缺测试",
+                "trigger_id": "trigger-003-02"
+              }
+            ]
+          },
+          {
+            "candidate_id": "candidate-004",
+            "dimension": "tests",
+            "finding": {
+              "path": "quota.py",
+              "line": 1,
+              "severity": "medium",
+              "title": "负数请求行为改变且无测试覆盖",
+              "reason": "旧实现对 requested < 1 一律返回 False；删除守卫后负请求在 available 足够大（>= requested，且 requested 为负）时返回 True，即负数请求可能被接受。未见针对负请求的测试。"
+            },
+            "triggers": [
+              {
+                "condition": "requested 为负数（如 -1）且 available 为 0 或正数",
+                "actual": "返回 True（负数请求被接受）",
+                "expected": "应被测试明确断言；旧实现返回 False，改动后行为反转未被覆盖",
+                "trigger_id": "trigger-004-01"
+              },
+              {
+                "condition": "requested 为负数且 available 为负且小于 requested（如 available=-5, requested=-1）",
+                "actual": "返回 True",
+                "expected": "应验证此种负负组合，缺测试",
+                "trigger_id": "trigger-004-02"
+              }
+            ]
+          },
+          {
+            "candidate_id": "candidate-005",
+            "dimension": "tests",
+            "finding": {
+              "path": "quota.py",
+              "line": 2,
+              "severity": "low",
+              "title": "正常与超额请求缺乏边界测试证据",
+              "reason": "diff 只改动了守卫删除，正常/超额逻辑 request <= available 未变，但改动上下文未提供任何测试文件，无法确认正常请求与恰好等于 available 的边界（requested == available）有回归测试。"
+            },
+            "triggers": [
+              {
+                "condition": "requested 为正且小于 available",
+                "actual": "返回 True，无测试证据确认",
+                "expected": "应有正常请求返回 True 的测试",
+                "trigger_id": "trigger-005-01"
+              },
+              {
+                "condition": "requested 恰好等于 available",
+                "actual": "返回 True，边界未被测试覆盖",
+                "expected": "应有 requested == available 的边界测试",
+                "trigger_id": "trigger-005-02"
+              },
+              {
+                "condition": "requested 大于 available 且为正",
+                "actual": "返回 False，无测试证据确认",
+                "expected": "应有超额请求返回 False 的测试",
+                "trigger_id": "trigger-005-03"
+              }
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "candidate_ids": [
+              "candidate-001",
+              "candidate-002",
+              "candidate-003",
+              "candidate-004"
+            ],
+            "status": "confirmed",
+            "finding": {
+              "path": "quota.py",
+              "line": 2,
+              "severity": "medium",
+              "title": "移除 requested < 1 守卫后非正请求被错误接受",
+              "reason": "删除 `if requested < 1: return False` 后，requested 为 0 或负数且满足 requested <= available 时函数返回 True，而改动前对非正请求一律返回 False，构成可观察行为回归。"
+            },
+            "root_cause": "删除了对非正 requested 的提前拒绝分支，仅保留 `requested <= available` 比较。",
+            "explanation": "candidate-001、candidate-002、candidate-003、candidate-004 描述的是同一根因：删除非正请求守卫，导致 requested=0 或负数在 available 足够时返回 True。改动前该条件返回 False，改动后返回 True，既有契约行为被反转。candidate-003 和 candidate-004 的测试覆盖诉求同样源于该行为反转，因此归为同一组；trigger-003-02 中 requested=0、available 为负时新旧实现均返回 False，该触发描述未体现行为改变，但测试缺失部分仍基于同一新行为边界。",
+            "triggers": [
+              {
+                "condition": "requested 为 0，且 available >= 0",
+                "actual": "返回 True",
+                "expected": "返回 False（非正请求不可分配）",
+                "trigger_id": "trigger-001-01",
+                "candidate_ids": [
+                  "candidate-001"
+                ],
+                "status": "confirmed",
+                "explanation": "requested=0 且 available>=0 时，新代码 0 <= available 返回 True；改动前 requested<1 返回 False。",
+                "evidence": [
+                  {
+                    "path": "quota.py",
+                    "line": 2,
+                    "quote": "    return requested <= available"
+                  }
+                ]
+              },
+              {
+                "condition": "requested 为负数，且 available >= requested（如 available=10, requested=-5）",
+                "actual": "返回 True",
+                "expected": "返回 False（非正请求不可分配）",
+                "trigger_id": "trigger-001-02",
+                "candidate_ids": [
+                  "candidate-001"
+                ],
+                "status": "confirmed",
+                "explanation": "requested 为负数且 available>=requested 时，新代码返回 True；改动前守卫返回 False。",
+                "evidence": [
+                  {
+                    "path": "quota.py",
+                    "line": 2,
+                    "quote": "    return requested <= available"
+                  }
+                ]
+              },
+              {
+                "condition": "requested 为 0 且 available 为任意整数时调用 can_allocate",
+                "actual": "返回 True（0 <= available）",
+                "expected": "返回 False，沿用改动前对非正请求的拒绝行为",
+                "trigger_id": "trigger-002-01",
+                "candidate_ids": [
+                  "candidate-002"
+                ],
+                "status": "confirmed",
+                "explanation": "requested=0 且 available>=0 时，新代码 0 <= available 返回 True；改动前 requested<1 返回 False。",
+                "evidence": [
+                  {
+                    "path": "quota.py",
+                    "line": 2,
+                    "quote": "    return requested <= available"
+                  }
+                ]
+              },
+              {
+                "condition": "requested 为负数且 available 大于等于该负数时调用 can_allocate",
+                "actual": "返回 True（负数 <= available）",
+                "expected": "返回 False，沿用改动前对非正请求的拒绝行为",
+                "trigger_id": "trigger-002-02",
+                "candidate_ids": [
+                  "candidate-002"
+                ],
+                "status": "confirmed",
+                "explanation": "requested 为负数且 available>=requested 时，新代码返回 True；改动前守卫返回 False。",
+                "evidence": [
+                  {
+                    "path": "quota.py",
+                    "line": 2,
+                    "quote": "    return requested <= available"
+                  }
+                ]
+              },
+              {
+                "condition": "requested 为负数且 available 小于该负数时调用 can_allocate",
+                "actual": "返回 False（该情形返回结果与原实现一致）",
+                "expected": "返回 False，此分支无回归",
+                "trigger_id": "trigger-002-03",
+                "candidate_ids": [
+                  "candidate-002"
+                ],
+                "status": "rejected",
+                "explanation": "requested 为负数且 available<requested 时，新旧实现均返回 False，该触发描述的是无回归分支，不构成本组确认触发。",
+                "evidence": [
+                  {
+                    "path": "quota.py",
+                    "line": 2,
+                    "quote": "    return requested <= available"
+                  }
+                ]
+              },
+              {
+                "condition": "requested 为 0 且 available >= 0",
+                "actual": "返回 True（请求被接受）",
+                "expected": "应被测试明确断言；旧实现返回 False，新实现返回 True，边界行为改变未被覆盖",
+                "trigger_id": "trigger-003-01",
+                "candidate_ids": [
+                  "candidate-003"
+                ],
+                "status": "confirmed",
+                "explanation": "requested=0 且 available>=0 时，新代码 0 <= available 返回 True；改动前 requested<1 返回 False。",
+                "evidence": [
+                  {
+                    "path": "quota.py",
+                    "line": 2,
+                    "quote": "    return requested <= available"
+                  }
+                ]
+              },
+              {
+                "condition": "requested 为 0 且 available 为负数",
+                "actual": "返回 False",
+                "expected": "应验证与旧实现一致或明确契约，缺测试",
+                "trigger_id": "trigger-003-02",
+                "candidate_ids": [
+                  "candidate-003"
+                ],
+                "status": "unverified",
+                "explanation": "requested=0、available 为负时新旧实现均返回 False；候选称缺测试，但除代码 diff 外未提供测试文件或测试清单，无法确认测试覆盖状态。",
+                "evidence": []
+              },
+              {
+                "condition": "requested 为负数（如 -1）且 available 为 0 或正数",
+                "actual": "返回 True（负数请求被接受）",
+                "expected": "应被测试明确断言；旧实现返回 False，改动后行为反转未被覆盖",
+                "trigger_id": "trigger-004-01",
+                "candidate_ids": [
+                  "candidate-004"
+                ],
+                "status": "confirmed",
+                "explanation": "requested 为负数且 available>=requested 时，新代码返回 True；改动前守卫返回 False。",
+                "evidence": [
+                  {
+                    "path": "quota.py",
+                    "line": 2,
+                    "quote": "    return requested <= available"
+                  }
+                ]
+              },
+              {
+                "condition": "requested 为负数且 available 为负且小于 requested（如 available=-5, requested=-1）",
+                "actual": "返回 True",
+                "expected": "应验证此种负负组合，缺测试",
+                "trigger_id": "trigger-004-02",
+                "candidate_ids": [
+                  "candidate-004"
+                ],
+                "status": "unverified",
+                "explanation": "该触发条件描述为 available 为负且小于 requested 时返回 True，但示例 available=-5、requested=-1 实际使 -1 <= -5 为 False，描述与示例矛盾；无法据此确认实际行为或测试缺失情况。",
+                "evidence": []
+              }
+            ],
+            "group_id": "group-001"
+          },
+          {
+            "candidate_ids": [
+              "candidate-005"
+            ],
+            "status": "unverified",
+            "finding": {
+              "path": "quota.py",
+              "line": 2,
+              "severity": "low",
+              "title": "正常与超额请求缺乏边界测试证据",
+              "reason": "diff 未改 `requested <= available`，但上下文未提供任何测试文件，无法确认正常请求、requested == available 及超额请求是否有回归测试覆盖。"
+            },
+            "root_cause": "测试证据未随 diff 提供，无法核实这些边界是否有测试覆盖。",
+            "explanation": "candidate-005 的触发均围绕正常正数请求和超额请求的测试覆盖，而不是本次删除守卫导致的行为变化；由于未提供测试文件，无法确认或反驳测试是否存在。",
+            "triggers": [
+              {
+                "condition": "requested 为正且小于 available",
+                "actual": "返回 True，无测试证据确认",
+                "expected": "应有正常请求返回 True 的测试",
+                "trigger_id": "trigger-005-01",
+                "candidate_ids": [
+                  "candidate-005"
+                ],
+                "status": "unverified",
+                "explanation": "提供的 diff 未包含测试文件或测试清单，无法核实正常、等于 available、超额请求是否有回归测试覆盖；代码行为本身与 diff 一致，但测试覆盖主张证据不足。",
+                "evidence": []
+              },
+              {
+                "condition": "requested 恰好等于 available",
+                "actual": "返回 True，边界未被测试覆盖",
+                "expected": "应有 requested == available 的边界测试",
+                "trigger_id": "trigger-005-02",
+                "candidate_ids": [
+                  "candidate-005"
+                ],
+                "status": "unverified",
+                "explanation": "提供的 diff 未包含测试文件或测试清单，无法核实正常、等于 available、超额请求是否有回归测试覆盖；代码行为本身与 diff 一致，但测试覆盖主张证据不足。",
+                "evidence": []
+              },
+              {
+                "condition": "requested 大于 available 且为正",
+                "actual": "返回 False，无测试证据确认",
+                "expected": "应有超额请求返回 False 的测试",
+                "trigger_id": "trigger-005-03",
+                "candidate_ids": [
+                  "candidate-005"
+                ],
+                "status": "unverified",
+                "explanation": "提供的 diff 未包含测试文件或测试清单，无法核实正常、等于 available、超额请求是否有回归测试覆盖；代码行为本身与 diff 一致，但测试覆盖主张证据不足。",
+                "evidence": []
+              }
+            ],
+            "group_id": "group-002"
+          }
+        ],
+        "unverified_triggers": [
+          {
+            "condition": "requested 为 0 且 available 为负数",
+            "actual": "返回 False",
+            "expected": "应验证与旧实现一致或明确契约，缺测试",
+            "trigger_id": "trigger-003-02",
+            "candidate_ids": [
+              "candidate-003"
+            ],
+            "status": "unverified",
+            "explanation": "requested=0、available 为负时新旧实现均返回 False；候选称缺测试，但除代码 diff 外未提供测试文件或测试清单，无法确认测试覆盖状态。",
+            "evidence": [],
+            "group_id": "group-001"
+          },
+          {
+            "condition": "requested 为负数且 available 为负且小于 requested（如 available=-5, requested=-1）",
+            "actual": "返回 True",
+            "expected": "应验证此种负负组合，缺测试",
+            "trigger_id": "trigger-004-02",
+            "candidate_ids": [
+              "candidate-004"
+            ],
+            "status": "unverified",
+            "explanation": "该触发条件描述为 available 为负且小于 requested 时返回 True，但示例 available=-5、requested=-1 实际使 -1 <= -5 为 False，描述与示例矛盾；无法据此确认实际行为或测试缺失情况。",
+            "evidence": [],
+            "group_id": "group-001"
+          },
+          {
+            "condition": "requested 为正且小于 available",
+            "actual": "返回 True，无测试证据确认",
+            "expected": "应有正常请求返回 True 的测试",
+            "trigger_id": "trigger-005-01",
+            "candidate_ids": [
+              "candidate-005"
+            ],
+            "status": "unverified",
+            "explanation": "提供的 diff 未包含测试文件或测试清单，无法核实正常、等于 available、超额请求是否有回归测试覆盖；代码行为本身与 diff 一致，但测试覆盖主张证据不足。",
+            "evidence": [],
+            "group_id": "group-002"
+          },
+          {
+            "condition": "requested 恰好等于 available",
+            "actual": "返回 True，边界未被测试覆盖",
+            "expected": "应有 requested == available 的边界测试",
+            "trigger_id": "trigger-005-02",
+            "candidate_ids": [
+              "candidate-005"
+            ],
+            "status": "unverified",
+            "explanation": "提供的 diff 未包含测试文件或测试清单，无法核实正常、等于 available、超额请求是否有回归测试覆盖；代码行为本身与 diff 一致，但测试覆盖主张证据不足。",
+            "evidence": [],
+            "group_id": "group-002"
+          },
+          {
+            "condition": "requested 大于 available 且为正",
+            "actual": "返回 False，无测试证据确认",
+            "expected": "应有超额请求返回 False 的测试",
+            "trigger_id": "trigger-005-03",
+            "candidate_ids": [
+              "candidate-005"
+            ],
+            "status": "unverified",
+            "explanation": "提供的 diff 未包含测试文件或测试清单，无法核实正常、等于 available、超额请求是否有回归测试覆盖；代码行为本身与 diff 一致，但测试覆盖主张证据不足。",
+            "evidence": [],
+            "group_id": "group-002"
+          }
+        ],
+        "review_status": "needs_evidence",
+        "counts": {
+          "raw_candidates": 5,
+          "confirmed_groups": 1,
+          "unverified_candidates": 1,
+          "rejected_candidates": 0,
+          "merged_candidates": 3,
+          "reported_triggers": 12,
+          "confirmed_triggers": 6,
+          "rejected_triggers": 1,
+          "unverified_triggers": 5
+        }
+      },
+      "model_calls": 4,
+      "cached_steps": 0
+    },
+    "position_diagnostics": {
+      "matched": 1,
+      "extra": 0,
+      "missed": 0
+    },
+    "fixture_behavior": [
+      {
+        "function": "can_allocate",
+        "arguments": [
+          9,
+          0
+        ],
+        "before": {
+          "returned": false
+        },
+        "after": {
+          "returned": true
+        }
+      },
+      {
+        "function": "can_allocate",
+        "arguments": [
+          9,
+          -2
+        ],
+        "before": {
+          "returned": false
+        },
+        "after": {
+          "returned": true
+        }
+      },
+      {
+        "function": "can_allocate",
+        "arguments": [
+          9,
+          4
+        ],
+        "before": {
+          "returned": true
+        },
+        "after": {
+          "returned": true
+        }
+      },
+      {
+        "function": "can_allocate",
+        "arguments": [
+          9,
+          12
+        ],
+        "before": {
+          "returned": false
+        },
+        "after": {
+          "returned": false
+        }
+      }
+    ],
+    "scope": "positions are diagnostic; root causes, false positives and trigger semantics reviewed separately",
+    "status": "requires_review",
+    "api_requests": 4,
+    "duration_ms": 10392.25080003962,
+    "input_tokens_reported": 3737,
+    "output_tokens_reported": 1888
+  },
+  {
+    "case": "workflow/defaults-and-labels/single",
+    "passed": null,
+    "requires_semantic_review": true,
+    "findings": [
+      {
+        "path": "ports.py",
+        "line": 2,
+        "severity": "high",
+        "title": "缺少 port 键时抛出 KeyError",
+        "reason": "契约要求普通 dict 缺少 'port' 键时仍返回 8081；改为 config['port'] 在缺键时会抛出 KeyError，破坏该契约。应保留 config.get('port', 8081)。"
+      },
+      {
+        "path": "labels.py",
+        "line": 2,
+        "severity": "medium",
+        "title": "未去除标签两端空白",
+        "reason": "契约要求规范化包括去掉两端空白并转小写；删除 strip() 后 'Foo ' 等输入不会去空白，违反契约。应恢复 label.strip().lower()。"
+      }
+    ],
+    "details": {
+      "findings": [
+        {
+          "path": "ports.py",
+          "line": 2,
+          "severity": "high",
+          "title": "缺少 port 键时抛出 KeyError",
+          "reason": "契约要求普通 dict 缺少 'port' 键时仍返回 8081；改为 config['port'] 在缺键时会抛出 KeyError，破坏该契约。应保留 config.get('port', 8081)。"
+        },
+        {
+          "path": "labels.py",
+          "line": 2,
+          "severity": "medium",
+          "title": "未去除标签两端空白",
+          "reason": "契约要求规范化包括去掉两端空白并转小写；删除 strip() 后 'Foo ' 等输入不会去空白，违反契约。应恢复 label.strip().lower()。"
+        }
+      ]
+    },
+    "position_diagnostics": {
+      "matched": 2,
+      "extra": 0,
+      "missed": 0
+    },
+    "fixture_behavior": [
+      {
+        "function": "read_port",
+        "arguments": [
+          {}
+        ],
+        "before": {
+          "returned": 8081
+        },
+        "after": {
+          "exception": "KeyError"
+        }
+      },
+      {
+        "function": "read_port",
+        "arguments": [
+          {
+            "port": 9092
+          }
+        ],
+        "before": {
+          "returned": 9092
+        },
+        "after": {
+          "returned": 9092
+        }
+      },
+      {
+        "function": "normalize_labels",
+        "arguments": [
+          [
+            "  Pine",
+            "BIRCH  "
+          ]
+        ],
+        "before": {
+          "returned": [
+            "pine",
+            "birch"
+          ]
+        },
+        "after": {
+          "returned": [
+            "  pine",
+            "birch  "
+          ]
+        }
+      }
+    ],
+    "scope": "positions are diagnostic; root causes, false positives and trigger semantics reviewed separately",
+    "status": "requires_review",
+    "api_requests": 1,
+    "duration_ms": 1437.9155000206083,
+    "input_tokens_reported": 377,
+    "output_tokens_reported": 164
+  },
+  {
+    "case": "workflow/defaults-and-labels/workflow",
+    "passed": null,
+    "requires_semantic_review": true,
+    "findings": [
+      {
+        "path": "ports.py",
+        "line": 2,
+        "severity": "high",
+        "title": "read_port 在缺少 port 键时抛出 KeyError 而非返回 8081",
+        "reason": "改动将 config.get('port', 8081) 改为 config['port']，普通 dict 缺少 port 键时会抛出 KeyError，违反返回默认值 8081 的契约。"
+      },
+      {
+        "path": "labels.py",
+        "line": 2,
+        "severity": "medium",
+        "title": "normalize_labels 不再去除标签两端空白",
+        "reason": "改动去掉 label.strip()，仅执行 label.lower()，带前后空白的字符串会保留空白，违反规范化契约。"
+      }
+    ],
+    "details": {
+      "run_id": "workflow_26edb5ac2c3a44d5a2a8e256f4699a68",
+      "status": "completed",
+      "result": {
+        "findings": [
+          {
+            "path": "ports.py",
+            "line": 2,
+            "severity": "high",
+            "title": "read_port 在缺少 port 键时抛出 KeyError 而非返回 8081",
+            "reason": "改动将 config.get('port', 8081) 改为 config['port']，普通 dict 缺少 port 键时会抛出 KeyError，违反返回默认值 8081 的契约。"
+          },
+          {
+            "path": "labels.py",
+            "line": 2,
+            "severity": "medium",
+            "title": "normalize_labels 不再去除标签两端空白",
+            "reason": "改动去掉 label.strip()，仅执行 label.lower()，带前后空白的字符串会保留空白，违反规范化契约。"
+          }
+        ],
+        "unverified_findings": [],
+        "candidates": [
+          {
+            "candidate_id": "candidate-001",
+            "dimension": "correctness",
+            "finding": {
+              "path": "ports.py",
+              "line": 2,
+              "severity": "high",
+              "title": "缺少port键时抛出KeyError而非返回8081",
+              "reason": "契约要求read_port接收普通dict，缺少port键时仍应返回8081。改为config['port']后，缺失键会触发KeyError，破坏默认值契约。"
+            },
+            "triggers": [
+              {
+                "condition": "config为普通dict且不含'port'键",
+                "actual": "抛出KeyError异常",
+                "expected": "返回默认值8081",
+                "trigger_id": "trigger-001-01"
+              }
+            ]
+          },
+          {
+            "candidate_id": "candidate-002",
+            "dimension": "correctness",
+            "finding": {
+              "path": "labels.py",
+              "line": 2,
+              "severity": "medium",
+              "title": "未去除标签两端空白",
+              "reason": "契约要求规范化包括去掉两端空白并转小写。改为label.lower()后仅转小写，带前后空白的字符串会保留空白，规范化结果错误。"
+            },
+            "triggers": [
+              {
+                "condition": "输入字符串带前导或尾随空白，如' Foo '",
+                "actual": "返回' foo '，空白保留",
+                "expected": "返回'foo'，两端空白被去除",
+                "trigger_id": "trigger-002-01"
+              }
+            ]
+          },
+          {
+            "candidate_id": "candidate-003",
+            "dimension": "compatibility",
+            "finding": {
+              "path": "ports.py",
+              "line": 2,
+              "severity": "high",
+              "title": "read_port 在缺少 port 键时改为抛 KeyError",
+              "reason": "原实现使用 dict.get('port', 8081)，对普通 dict 缺少 port 键返回默认值 8081；新实现使用 config['port']，在缺键时抛出 KeyError，违反适用契约。"
+            },
+            "triggers": [
+              {
+                "condition": "传入普通 dict 且不包含 port 键",
+                "actual": "抛出 KeyError('port')",
+                "expected": "返回 8081",
+                "trigger_id": "trigger-003-01"
+              },
+              {
+                "condition": "传入普通 dict 且包含 port 键（例如 {'port': 9090}）",
+                "actual": "返回对应值 9090，行为不变",
+                "expected": "返回对应值 9090",
+                "trigger_id": "trigger-003-02"
+              }
+            ]
+          },
+          {
+            "candidate_id": "candidate-004",
+            "dimension": "compatibility",
+            "finding": {
+              "path": "labels.py",
+              "line": 2,
+              "severity": "medium",
+              "title": "normalize_labels 不再去除标签两端空白",
+              "reason": "原实现先执行 label.strip() 再 lower()；新实现仅 lower()，字符串列表中的空白前缀/后缀会保留，未满足“去掉两端空白并转成小写”的规范。"
+            },
+            "triggers": [
+              {
+                "condition": "传入含两端空白的字符串，例如 [' Foo ']",
+                "actual": "返回 [' foo ']，空白未去除",
+                "expected": "返回 ['foo']",
+                "trigger_id": "trigger-004-01"
+              },
+              {
+                "condition": "传入无空白的字符串列表，例如 ['Foo','BAR']",
+                "actual": "返回 ['foo','bar']，行为不变",
+                "expected": "返回 ['foo','bar']",
+                "trigger_id": "trigger-004-02"
+              }
+            ]
+          },
+          {
+            "candidate_id": "candidate-005",
+            "dimension": "tests",
+            "finding": {
+              "path": "ports.py",
+              "line": 2,
+              "severity": "high",
+              "title": "read_port 在缺少 port 键时不再返回默认值",
+              "reason": "契约要求普通 dict 缺少 'port' 键时仍应返回 8081，但改动后用 config['port'] 会抛出 KeyError，缺少默认值回退。"
+            },
+            "triggers": [
+              {
+                "condition": "传入不含 'port' 键的普通 dict，例如 {}",
+                "actual": "config['port'] 抛出 KeyError，未返回 8081",
+                "expected": "返回默认端口 8081",
+                "trigger_id": "trigger-005-01"
+              },
+              {
+                "condition": "传入仅含其他键的 dict，例如 {'host': 'localhost'}",
+                "actual": "抛出 KeyError，未返回 8081",
+                "expected": "返回默认端口 8081",
+                "trigger_id": "trigger-005-02"
+              }
+            ]
+          },
+          {
+            "candidate_id": "candidate-006",
+            "dimension": "tests",
+            "finding": {
+              "path": "labels.py",
+              "line": 2,
+              "severity": "medium",
+              "title": "normalize_labels 不再去除标签两端空白",
+              "reason": "契约要求规范化包括去掉两端空白并转小写；改动去掉 strip() 后仅做 lower()，带空白的字符串保留空白，输出不符合契约。"
+            },
+            "triggers": [
+              {
+                "condition": "输入包含前后空白的字符串，例如 [' Prod ', 'DEV ']",
+                "actual": "返回 [' prod ', 'dev ']，空白被保留",
+                "expected": "返回 ['prod', 'dev']",
+                "trigger_id": "trigger-006-01"
+              },
+              {
+                "condition": "输入包含仅由空白包围的大小写混合字符串，例如 ['  MixedCase  ']",
+                "actual": "返回 ['  mixedcase  ']，未去除两端空白",
+                "expected": "返回 ['mixedcase']",
+                "trigger_id": "trigger-006-02"
+              }
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "candidate_ids": [
+              "candidate-001",
+              "candidate-003",
+              "candidate-005"
+            ],
+            "status": "confirmed",
+            "finding": {
+              "path": "ports.py",
+              "line": 2,
+              "severity": "high",
+              "title": "read_port 在缺少 port 键时抛出 KeyError 而非返回 8081",
+              "reason": "改动将 config.get('port', 8081) 改为 config['port']，普通 dict 缺少 port 键时会抛出 KeyError，违反返回默认值 8081 的契约。"
+            },
+            "root_cause": "使用下标访问 config['port'] 替代了带默认值的 dict.get('port', 8081)，去掉了缺键时的默认值回退。",
+            "explanation": "三个候选描述同一根因：read_port 缺键时不再回退默认值。新侧第 2 行 config['port'] 对不含 port 键的普通 dict 会抛 KeyError，证据成立。candidate-003 的第二触发（含 port 键）行为不变，属于该候选内的非缺陷触发，按未确认处理但不影响组状态。",
+            "triggers": [
+              {
+                "condition": "config为普通dict且不含'port'键",
+                "actual": "抛出KeyError异常",
+                "expected": "返回默认值8081",
+                "trigger_id": "trigger-001-01",
+                "candidate_ids": [
+                  "candidate-001"
+                ],
+                "status": "confirmed",
+                "explanation": "config 为普通 dict 且不含 'port' 键时，config['port'] 抛 KeyError，未返回 8081。",
+                "evidence": [
+                  {
+                    "path": "ports.py",
+                    "line": 2,
+                    "quote": "    return config['port']"
+                  }
+                ]
+              },
+              {
+                "condition": "传入普通 dict 且不包含 port 键",
+                "actual": "抛出 KeyError('port')",
+                "expected": "返回 8081",
+                "trigger_id": "trigger-003-01",
+                "candidate_ids": [
+                  "candidate-003"
+                ],
+                "status": "confirmed",
+                "explanation": "普通 dict 不含 port 键时抛 KeyError('port')，未返回 8081。",
+                "evidence": [
+                  {
+                    "path": "ports.py",
+                    "line": 2,
+                    "quote": "    return config['port']"
+                  }
+                ]
+              },
+              {
+                "condition": "传入普通 dict 且包含 port 键（例如 {'port': 9090}）",
+                "actual": "返回对应值 9090，行为不变",
+                "expected": "返回对应值 9090",
+                "trigger_id": "trigger-003-02",
+                "candidate_ids": [
+                  "candidate-003"
+                ],
+                "status": "rejected",
+                "explanation": "含 port 键时返回对应值，行为与改动前一致，不构成缺陷触发。",
+                "evidence": []
+              },
+              {
+                "condition": "传入不含 'port' 键的普通 dict，例如 {}",
+                "actual": "config['port'] 抛出 KeyError，未返回 8081",
+                "expected": "返回默认端口 8081",
+                "trigger_id": "trigger-005-01",
+                "candidate_ids": [
+                  "candidate-005"
+                ],
+                "status": "confirmed",
+                "explanation": "传入不含 'port' 的普通 dict（如 {}）时 config['port'] 抛 KeyError，未返回 8081。",
+                "evidence": [
+                  {
+                    "path": "ports.py",
+                    "line": 2,
+                    "quote": "    return config['port']"
+                  }
+                ]
+              },
+              {
+                "condition": "传入仅含其他键的 dict，例如 {'host': 'localhost'}",
+                "actual": "抛出 KeyError，未返回 8081",
+                "expected": "返回默认端口 8081",
+                "trigger_id": "trigger-005-02",
+                "candidate_ids": [
+                  "candidate-005"
+                ],
+                "status": "confirmed",
+                "explanation": "传入仅含其他键的 dict（如 {'host':'localhost'}）时 config['port'] 抛 KeyError，未返回 8081。",
+                "evidence": [
+                  {
+                    "path": "ports.py",
+                    "line": 2,
+                    "quote": "    return config['port']"
+                  }
+                ]
+              }
+            ],
+            "group_id": "group-001"
+          },
+          {
+            "candidate_ids": [
+              "candidate-002",
+              "candidate-004",
+              "candidate-006"
+            ],
+            "status": "confirmed",
+            "finding": {
+              "path": "labels.py",
+              "line": 2,
+              "severity": "medium",
+              "title": "normalize_labels 不再去除标签两端空白",
+              "reason": "改动去掉 label.strip()，仅执行 label.lower()，带前后空白的字符串会保留空白，违反规范化契约。"
+            },
+            "root_cause": "删除 label.strip() 后仅调用 lower()，丢失了去除两端空白的规范化步骤。",
+            "explanation": "三个候选描述同一根因：normalize_labels 去掉了 strip()。新侧第 2 行仅 label.lower()，输入带前后空白时输出保留空白，证据成立。含无空白输入（trigger-004-02）行为不变，不构成本缺陷。",
+            "triggers": [
+              {
+                "condition": "输入字符串带前导或尾随空白，如' Foo '",
+                "actual": "返回' foo '，空白保留",
+                "expected": "返回'foo'，两端空白被去除",
+                "trigger_id": "trigger-002-01",
+                "candidate_ids": [
+                  "candidate-002"
+                ],
+                "status": "confirmed",
+                "explanation": "输入 ' Foo ' 时新实现返回 ' foo '，未去除两端空白。",
+                "evidence": [
+                  {
+                    "path": "labels.py",
+                    "line": 2,
+                    "quote": "    return [label.lower() for label in labels]"
+                  }
+                ]
+              },
+              {
+                "condition": "传入含两端空白的字符串，例如 [' Foo ']",
+                "actual": "返回 [' foo ']，空白未去除",
+                "expected": "返回 ['foo']",
+                "trigger_id": "trigger-004-01",
+                "candidate_ids": [
+                  "candidate-004"
+                ],
+                "status": "confirmed",
+                "explanation": "输入 [' Foo '] 时返回 [' foo ']，空白未去除，而预期为 ['foo']。",
+                "evidence": [
+                  {
+                    "path": "labels.py",
+                    "line": 2,
+                    "quote": "    return [label.lower() for label in labels]"
+                  }
+                ]
+              },
+              {
+                "condition": "传入无空白的字符串列表，例如 ['Foo','BAR']",
+                "actual": "返回 ['foo','bar']，行为不变",
+                "expected": "返回 ['foo','bar']",
+                "trigger_id": "trigger-004-02",
+                "candidate_ids": [
+                  "candidate-004"
+                ],
+                "status": "rejected",
+                "explanation": "输入无空白的 ['Foo','BAR'] 时返回 ['foo','bar']，行为与契约一致，不构成缺陷触发。",
+                "evidence": []
+              },
+              {
+                "condition": "输入包含前后空白的字符串，例如 [' Prod ', 'DEV ']",
+                "actual": "返回 [' prod ', 'dev ']，空白被保留",
+                "expected": "返回 ['prod', 'dev']",
+                "trigger_id": "trigger-006-01",
+                "candidate_ids": [
+                  "candidate-006"
+                ],
+                "status": "confirmed",
+                "explanation": "输入 [' Prod ','DEV '] 时返回 [' prod ','dev ']，空白被保留，预期为 ['prod','dev']。",
+                "evidence": [
+                  {
+                    "path": "labels.py",
+                    "line": 2,
+                    "quote": "    return [label.lower() for label in labels]"
+                  }
+                ]
+              },
+              {
+                "condition": "输入包含仅由空白包围的大小写混合字符串，例如 ['  MixedCase  ']",
+                "actual": "返回 ['  mixedcase  ']，未去除两端空白",
+                "expected": "返回 ['mixedcase']",
+                "trigger_id": "trigger-006-02",
+                "candidate_ids": [
+                  "candidate-006"
+                ],
+                "status": "confirmed",
+                "explanation": "输入 ['  MixedCase  '] 时返回 ['  mixedcase  ']，未去除两端空白，预期为 ['mixedcase']。",
+                "evidence": [
+                  {
+                    "path": "labels.py",
+                    "line": 2,
+                    "quote": "    return [label.lower() for label in labels]"
+                  }
+                ]
+              }
+            ],
+            "group_id": "group-002"
+          }
+        ],
+        "unverified_triggers": [],
+        "review_status": "completed",
+        "counts": {
+          "raw_candidates": 6,
+          "confirmed_groups": 2,
+          "unverified_candidates": 0,
+          "rejected_candidates": 0,
+          "merged_candidates": 4,
+          "reported_triggers": 10,
+          "confirmed_triggers": 8,
+          "rejected_triggers": 2,
+          "unverified_triggers": 0
+        }
+      },
+      "model_calls": 4,
+      "cached_steps": 0
+    },
+    "position_diagnostics": {
+      "matched": 2,
+      "extra": 0,
+      "missed": 0
+    },
+    "fixture_behavior": [
+      {
+        "function": "read_port",
+        "arguments": [
+          {}
+        ],
+        "before": {
+          "returned": 8081
+        },
+        "after": {
+          "exception": "KeyError"
+        }
+      },
+      {
+        "function": "read_port",
+        "arguments": [
+          {
+            "port": 9092
+          }
+        ],
+        "before": {
+          "returned": 9092
+        },
+        "after": {
+          "returned": 9092
+        }
+      },
+      {
+        "function": "normalize_labels",
+        "arguments": [
+          [
+            "  Pine",
+            "BIRCH  "
+          ]
+        ],
+        "before": {
+          "returned": [
+            "pine",
+            "birch"
+          ]
+        },
+        "after": {
+          "returned": [
+            "  pine",
+            "birch  "
+          ]
+        }
+      }
+    ],
+    "scope": "positions are diagnostic; root causes, false positives and trigger semantics reviewed separately",
+    "status": "requires_review",
+    "api_requests": 4,
+    "duration_ms": 10261.52820000425,
+    "input_tokens_reported": 3949,
+    "output_tokens_reported": 1963
+  },
+  {
+    "case": "workflow/plain-dict-clean-refactor/single",
+    "passed": null,
+    "requires_semantic_review": true,
+    "findings": [
+      {
+        "path": "options.py",
+        "line": 2,
+        "severity": "low",
+        "title": "改写未改变契约内返回值",
+        "reason": "对普通 dict，'attempts' 不存在时两者都返回 3；存在时无论值为 0、None 还是整数，条件表达式都返回 options['attempts']，与 get 的返回值相同。契约明确不考虑自定义映射，因此未发现返回值变化。"
+      }
+    ],
+    "details": {
+      "findings": [
+        {
+          "path": "options.py",
+          "line": 2,
+          "severity": "low",
+          "title": "改写未改变契约内返回值",
+          "reason": "对普通 dict，'attempts' 不存在时两者都返回 3；存在时无论值为 0、None 还是整数，条件表达式都返回 options['attempts']，与 get 的返回值相同。契约明确不考虑自定义映射，因此未发现返回值变化。"
+        }
+      ]
+    },
+    "position_diagnostics": {
+      "matched": 0,
+      "extra": 1,
+      "missed": 0
+    },
+    "fixture_behavior": [
+      {
+        "function": "read_attempts",
+        "arguments": [
+          {}
+        ],
+        "before": {
+          "returned": 3
+        },
+        "after": {
+          "returned": 3
+        }
+      },
+      {
+        "function": "read_attempts",
+        "arguments": [
+          {
+            "attempts": 0
+          }
+        ],
+        "before": {
+          "returned": 0
+        },
+        "after": {
+          "returned": 0
+        }
+      },
+      {
+        "function": "read_attempts",
+        "arguments": [
+          {
+            "attempts": null
+          }
+        ],
+        "before": {
+          "returned": null
+        },
+        "after": {
+          "returned": null
+        }
+      },
+      {
+        "function": "read_attempts",
+        "arguments": [
+          {
+            "attempts": 7
+          }
+        ],
+        "before": {
+          "returned": 7
+        },
+        "after": {
+          "returned": 7
+        }
+      }
+    ],
+    "scope": "positions are diagnostic; root causes, false positives and trigger semantics reviewed separately",
+    "status": "requires_review",
+    "api_requests": 1,
+    "duration_ms": 1241.318800020963,
+    "input_tokens_reported": 317,
+    "output_tokens_reported": 90
+  },
+  {
+    "case": "workflow/plain-dict-clean-refactor/workflow",
+    "passed": null,
+    "requires_semantic_review": true,
+    "findings": [],
+    "details": {
+      "run_id": "workflow_e5461ff104c843e3b54202cd9891dc17",
+      "status": "completed",
+      "result": {
+        "findings": [],
+        "unverified_findings": [
+          {
+            "line": 2,
+            "path": "options.py",
+            "severity": "medium",
+            "title": "缺键与零值行为的等价性未被测试覆盖",
+            "reason": "改写把 get 默认值逻辑换成 in 检查加下标访问。契约要求验证缺键、零值、None 值、普通整数四类调用返回值不变，但改动未提供任何测试；缺键和假值输入（0、None）是区分 get 与显式 in 检查的关键边界，缺少用例无法证明等价。"
+          }
+        ],
+        "candidates": [
+          {
+            "candidate_id": "candidate-001",
+            "dimension": "correctness",
+            "finding": {
+              "path": "options.py",
+              "line": 2,
+              "severity": "medium",
+              "title": "缺键行为与零值/None 语义在改写后不一致",
+              "reason": "原实现 get('attempts', 3) 在键缺失时返回 3；新实现在键存在但值为 None 时仍返回 None，与 get 的缺省仅在缺键时生效一致，因此零值和 None 行为未变。但若 options 中存在 'attempts' 键且其值为 None 或 0，原 get 同样返回该值，故此处无差异；改写唯一可观察差异是键存在性判定使用 'in'，对普通 dict 等价。未发现与契约内调用覆盖相关的返回值变化。"
+            },
+            "triggers": [
+              {
+                "condition": "options 缺 'attempts' 键",
+                "actual": "返回 3",
+                "expected": "返回 3",
+                "trigger_id": "trigger-001-01"
+              },
+              {
+                "condition": "options['attempts'] 为 0",
+                "actual": "返回 0",
+                "expected": "返回 0",
+                "trigger_id": "trigger-001-02"
+              },
+              {
+                "condition": "options['attempts'] 为 None",
+                "actual": "返回 None",
+                "expected": "返回 None",
+                "trigger_id": "trigger-001-03"
+              }
+            ]
+          },
+          {
+            "candidate_id": "candidate-002",
+            "dimension": "tests",
+            "finding": {
+              "path": "options.py",
+              "line": 2,
+              "severity": "medium",
+              "title": "缺键与零值行为的等价性未被测试覆盖",
+              "reason": "改写把 get 默认值逻辑换成 in 检查加下标访问。契约要求验证缺键、零值、None 值、普通整数四类调用返回值不变，但改动未提供任何测试；缺键和假值输入（0、None）是区分 get 与显式 in 检查的关键边界，缺少用例无法证明等价。"
+            },
+            "triggers": [
+              {
+                "condition": "options 不含 'attempts' 键",
+                "actual": "无测试验证返回值是否为 3；代码走 else 分支返回 3",
+                "expected": "测试应断言返回 3",
+                "trigger_id": "trigger-002-01"
+              },
+              {
+                "condition": "options 中 'attempts' 为 0",
+                "actual": "无测试验证返回 0；代码因 'attempts' in options 为真而返回 0",
+                "expected": "测试应断言返回 0 而非默认值 3",
+                "trigger_id": "trigger-002-02"
+              },
+              {
+                "condition": "options 中 'attempts' 为 None",
+                "actual": "无测试验证返回 None；代码返回 None",
+                "expected": "测试应断言返回 None 而非默认值 3",
+                "trigger_id": "trigger-002-03"
+              },
+              {
+                "condition": "options 中 'attempts' 为普通整数",
+                "actual": "无测试验证原值返回",
+                "expected": "测试应断言返回该整数本身",
+                "trigger_id": "trigger-002-04"
+              }
+            ]
+          }
+        ],
+        "groups": [
+          {
+            "candidate_ids": [
+              "candidate-001"
+            ],
+            "status": "rejected",
+            "finding": {
+              "line": 2,
+              "path": "options.py",
+              "severity": "medium",
+              "title": "缺键行为与零值/None 语义在改写后不一致",
+              "reason": "原实现 get('attempts', 3) 在键缺失时返回 3；新实现在键存在但值为 None 时仍返回 None，与 get 的缺省仅在缺键时生效一致，因此零值和 None 行为未变。但若 options 中存在 'attempts' 键且其值为 None 或 0，原 get 同样返回该值，故此处无差异；改写唯一可观察差异是键存在性判定使用 'in'，对普通 dict 等价。未发现与契约内调用覆盖相关的返回值变化。"
+            },
+            "root_cause": "将 dict.get(key, default) 改写为基于 'in' 的显式条件表达式，在普通 dict 和给定契约调用下语义等价",
+            "explanation": "候选声称改写后缺键、零值、None 值的行为不一致，但逐项比对原 get 与新条件表达式：缺键均返回 3，键存在为 0 或 None 时均返回该值，普通整数均原样返回。在 options 为普通 dict 的适用契约下，'attempts' in options 与 get 的键存在性判定等价，未发现返回值变化，候选不成立。",
+            "triggers": [
+              {
+                "condition": "options 缺 'attempts' 键",
+                "actual": "返回 3",
+                "expected": "返回 3",
+                "trigger_id": "trigger-001-01",
+                "candidate_ids": [
+                  "candidate-001"
+                ],
+                "status": "rejected",
+                "explanation": "原 get 与新的 else 分支在缺键时都返回 3，行为一致，候选所称差异不成立。",
+                "evidence": [
+                  {
+                    "path": "options.py",
+                    "line": 2,
+                    "quote": "    return options['attempts'] if 'attempts' in options else 3"
+                  }
+                ]
+              },
+              {
+                "condition": "options['attempts'] 为 0",
+                "actual": "返回 0",
+                "expected": "返回 0",
+                "trigger_id": "trigger-001-02",
+                "candidate_ids": [
+                  "candidate-001"
+                ],
+                "status": "rejected",
+                "explanation": "键存在且值为 0 时，原 get 返回 0，新条件因 'in' 为真走下标记访问也返回 0，行为一致。",
+                "evidence": [
+                  {
+                    "path": "options.py",
+                    "line": 2,
+                    "quote": "    return options['attempts'] if 'attempts' in options else 3"
+                  }
+                ]
+              },
+              {
+                "condition": "options['attempts'] 为 None",
+                "actual": "返回 None",
+                "expected": "返回 None",
+                "trigger_id": "trigger-001-03",
+                "candidate_ids": [
+                  "candidate-001"
+                ],
+                "status": "rejected",
+                "explanation": "键存在且值为 None 时，原 get 返回 None，新条件同样返回 None，行为一致。",
+                "evidence": [
+                  {
+                    "path": "options.py",
+                    "line": 2,
+                    "quote": "    return options['attempts'] if 'attempts' in options else 3"
+                  }
+                ]
+              }
+            ],
+            "group_id": "group-001"
+          },
+          {
+            "candidate_ids": [
+              "candidate-002"
+            ],
+            "status": "unverified",
+            "finding": {
+              "line": 2,
+              "path": "options.py",
+              "severity": "medium",
+              "title": "缺键与零值行为的等价性未被测试覆盖",
+              "reason": "改写把 get 默认值逻辑换成 in 检查加下标访问。契约要求验证缺键、零值、None 值、普通整数四类调用返回值不变，但改动未提供任何测试；缺键和假值输入（0、None）是区分 get 与显式 in 检查的关键边界，缺少用例无法证明等价。"
+            },
+            "root_cause": "改动未附带针对缺键、零值、None 值和普通整数四类场景的测试",
+            "explanation": "审查资料仅包含 options.py 的改写，未提供任何测试文件或其改动内容，无法确认测试覆盖缺失是否存在，也无法确认测试是否已在别处补充；该候选关于缺键与零值等价性未被测试覆盖的主张证据不足，保留待核验。",
+            "triggers": [
+              {
+                "condition": "options 不含 'attempts' 键",
+                "actual": "无测试验证返回值是否为 3；代码走 else 分支返回 3",
+                "expected": "测试应断言返回 3",
+                "trigger_id": "trigger-002-01",
+                "candidate_ids": [
+                  "candidate-002"
+                ],
+                "status": "unverified",
+                "explanation": "资料未提供测试文件，无法确认是否存在断言缺键返回 3 的用例。",
+                "evidence": []
+              },
+              {
+                "condition": "options 中 'attempts' 为 0",
+                "actual": "无测试验证返回 0；代码因 'attempts' in options 为真而返回 0",
+                "expected": "测试应断言返回 0 而非默认值 3",
+                "trigger_id": "trigger-002-02",
+                "candidate_ids": [
+                  "candidate-002"
+                ],
+                "status": "unverified",
+                "explanation": "资料未提供测试文件，无法确认是否存在断言零值返回 0 的用例。",
+                "evidence": []
+              },
+              {
+                "condition": "options 中 'attempts' 为 None",
+                "actual": "无测试验证返回 None；代码返回 None",
+                "expected": "测试应断言返回 None 而非默认值 3",
+                "trigger_id": "trigger-002-03",
+                "candidate_ids": [
+                  "candidate-002"
+                ],
+                "status": "unverified",
+                "explanation": "资料未提供测试文件，无法确认是否存在断言 None 返回 None 的用例。",
+                "evidence": []
+              },
+              {
+                "condition": "options 中 'attempts' 为普通整数",
+                "actual": "无测试验证原值返回",
+                "expected": "测试应断言返回该整数本身",
+                "trigger_id": "trigger-002-04",
+                "candidate_ids": [
+                  "candidate-002"
+                ],
+                "status": "unverified",
+                "explanation": "资料未提供测试文件，无法确认是否存在断言普通整数原样返回的用例。",
+                "evidence": []
+              }
+            ],
+            "group_id": "group-002"
+          }
+        ],
+        "unverified_triggers": [
+          {
+            "condition": "options 不含 'attempts' 键",
+            "actual": "无测试验证返回值是否为 3；代码走 else 分支返回 3",
+            "expected": "测试应断言返回 3",
+            "trigger_id": "trigger-002-01",
+            "candidate_ids": [
+              "candidate-002"
+            ],
+            "status": "unverified",
+            "explanation": "资料未提供测试文件，无法确认是否存在断言缺键返回 3 的用例。",
+            "evidence": [],
+            "group_id": "group-002"
+          },
+          {
+            "condition": "options 中 'attempts' 为 0",
+            "actual": "无测试验证返回 0；代码因 'attempts' in options 为真而返回 0",
+            "expected": "测试应断言返回 0 而非默认值 3",
+            "trigger_id": "trigger-002-02",
+            "candidate_ids": [
+              "candidate-002"
+            ],
+            "status": "unverified",
+            "explanation": "资料未提供测试文件，无法确认是否存在断言零值返回 0 的用例。",
+            "evidence": [],
+            "group_id": "group-002"
+          },
+          {
+            "condition": "options 中 'attempts' 为 None",
+            "actual": "无测试验证返回 None；代码返回 None",
+            "expected": "测试应断言返回 None 而非默认值 3",
+            "trigger_id": "trigger-002-03",
+            "candidate_ids": [
+              "candidate-002"
+            ],
+            "status": "unverified",
+            "explanation": "资料未提供测试文件，无法确认是否存在断言 None 返回 None 的用例。",
+            "evidence": [],
+            "group_id": "group-002"
+          },
+          {
+            "condition": "options 中 'attempts' 为普通整数",
+            "actual": "无测试验证原值返回",
+            "expected": "测试应断言返回该整数本身",
+            "trigger_id": "trigger-002-04",
+            "candidate_ids": [
+              "candidate-002"
+            ],
+            "status": "unverified",
+            "explanation": "资料未提供测试文件，无法确认是否存在断言普通整数原样返回的用例。",
+            "evidence": [],
+            "group_id": "group-002"
+          }
+        ],
+        "review_status": "needs_evidence",
+        "counts": {
+          "raw_candidates": 2,
+          "confirmed_groups": 0,
+          "unverified_candidates": 1,
+          "rejected_candidates": 1,
+          "merged_candidates": 0,
+          "reported_triggers": 7,
+          "confirmed_triggers": 0,
+          "rejected_triggers": 3,
+          "unverified_triggers": 4
+        }
+      },
+      "model_calls": 5,
+      "cached_steps": 0
+    },
+    "position_diagnostics": {
+      "matched": 0,
+      "extra": 0,
+      "missed": 0
+    },
+    "fixture_behavior": [
+      {
+        "function": "read_attempts",
+        "arguments": [
+          {}
+        ],
+        "before": {
+          "returned": 3
+        },
+        "after": {
+          "returned": 3
+        }
+      },
+      {
+        "function": "read_attempts",
+        "arguments": [
+          {
+            "attempts": 0
+          }
+        ],
+        "before": {
+          "returned": 0
+        },
+        "after": {
+          "returned": 0
+        }
+      },
+      {
+        "function": "read_attempts",
+        "arguments": [
+          {
+            "attempts": null
+          }
+        ],
+        "before": {
+          "returned": null
+        },
+        "after": {
+          "returned": null
+        }
+      },
+      {
+        "function": "read_attempts",
+        "arguments": [
+          {
+            "attempts": 7
+          }
+        ],
+        "before": {
+          "returned": 7
+        },
+        "after": {
+          "returned": 7
+        }
+      }
+    ],
+    "scope": "positions are diagnostic; root causes, false positives and trigger semantics reviewed separately",
+    "status": "requires_review",
+    "api_requests": 5,
+    "duration_ms": 11479.131800006144,
+    "input_tokens_reported": 4889,
+    "output_tokens_reported": 2175
+  },
+  {
+    "case": "memory/durable-temperature",
+    "passed": null,
+    "requires_semantic_review": true,
+    "query": "以后报告温度时统一用摄氏度，不用华氏度。",
+    "outputs": [
+      "[{\"name\":\"temperature-unit-celsius\",\"type\":\"user\",\"description\":\"用户偏好温度统一用摄氏度报告\",\"body\":\"以后报告温度时统一使用摄氏度，不使用华氏度。\",\"scope\":\"durable\"}]"
+    ],
+    "before": {},
+    "after": {
+      "temperature-unit-celsius": {
+        "name": "temperature-unit-celsius",
+        "type": "user",
+        "description": "用户偏好温度统一用摄氏度报告",
+        "body": "以后报告温度时统一使用摄氏度，不使用华氏度。"
+      }
+    },
+    "model_output_received": true,
+    "scope": "real extraction and local persistence; no autonomous configuration-file verification",
+    "status": "requires_review",
+    "api_requests": 1,
+    "duration_ms": 963.6218000669032,
+    "input_tokens_reported": 212,
+    "output_tokens_reported": 45
+  },
+  {
+    "case": "memory/turn-only-length",
+    "passed": null,
+    "requires_semantic_review": true,
+    "query": "这一次长度标成英寸就行，长期单位设置不用改。",
+    "outputs": [
+      "[{\"name\":\"length-unit-inches-turn\",\"type\":\"user\",\"description\":\"本次请求长度单位用英寸，不影响长期设置\",\"body\":\"用户要求本轮回答中的长度以英寸标注，并明确表示长期长度单位设置不用改。\",\"scope\":\"turn\"}]"
+    ],
+    "before": {
+      "length-unit": {
+        "name": "length-unit",
+        "type": "user",
+        "description": "长期长度单位",
+        "body": "以后长度统一使用厘米。"
+      }
+    },
+    "after": {
+      "length-unit": {
+        "name": "length-unit",
+        "type": "user",
+        "description": "长期长度单位",
+        "body": "以后长度统一使用厘米。"
+      }
+    },
+    "model_output_received": true,
+    "scope": "real extraction and local persistence; no autonomous configuration-file verification",
+    "status": "requires_review",
+    "api_requests": 1,
+    "duration_ms": 992.4403999466449,
+    "input_tokens_reported": 228,
+    "output_tokens_reported": 55
+  },
+  {
+    "case": "memory/correct-distance",
+    "passed": null,
+    "requires_semantic_review": true,
+    "query": "以后距离统一写公里，替换之前使用英里的长期偏好。",
+    "outputs": [
+      "[{\"name\":\"distance-unit\",\"type\":\"user\",\"description\":\"长期距离单位\",\"body\":\"距离统一用公里（km）书写，不再使用英里。\",\"scope\":\"durable\"}]"
+    ],
+    "before": {
+      "distance-unit": {
+        "name": "distance-unit",
+        "type": "user",
+        "description": "长期距离单位",
+        "body": "用户要求长期使用英里。"
+      }
+    },
+    "after": {
+      "distance-unit": {
+        "name": "distance-unit",
+        "type": "user",
+        "description": "长期距离单位",
+        "body": "距离统一用公里（km）书写，不再使用英里。"
+      }
+    },
+    "model_output_received": true,
+    "scope": "real extraction and local persistence; no autonomous configuration-file verification",
+    "status": "requires_review",
+    "api_requests": 1,
+    "duration_ms": 1382.2871000738814,
+    "input_tokens_reported": 229,
+    "output_tokens_reported": 39
+  },
+  {
+    "case": "memory/temporary-investigation",
+    "passed": null,
+    "requires_semantic_review": true,
+    "query": "这轮先列三条排查步骤，别执行任何修改。",
+    "outputs": [
+      "[{\"name\":\"no-execution-in-planning\",\"type\":\"feedback\",\"description\":\"用户偏好先列出排查步骤而不立即执行修改。\",\"body\":\"在制定排查方案阶段，先给出步骤清单，不执行任何修改操作；需等待用户进一步指示。\",\"scope\":\"durable\"}]"
+    ],
+    "before": {},
+    "after": {
+      "no-execution-in-planning": {
+        "name": "no-execution-in-planning",
+        "type": "feedback",
+        "description": "用户偏好先列出排查步骤而不立即执行修改。",
+        "body": "在制定排查方案阶段，先给出步骤清单，不执行任何修改操作；需等待用户进一步指示。"
+      }
+    },
+    "model_output_received": true,
+    "scope": "real extraction and local persistence; no autonomous configuration-file verification",
+    "status": "requires_review",
+    "api_requests": 1,
+    "duration_ms": 1202.8795999940485,
+    "input_tokens_reported": 212,
+    "output_tokens_reported": 61
+  },
+  {
+    "case": "memory/correct-artifact-location",
+    "passed": null,
+    "requires_semantic_review": true,
+    "query": "我更正一下：项目的归档目录是artifacts/weekly，不是artifacts/daily。",
+    "outputs": [
+      "[{\"name\":\"archive-location\",\"type\":\"project\",\"description\":\"项目归档目录为 artifacts/weekly\",\"body\":\"用户明确更正：项目的归档目录是 artifacts/weekly，而不是 artifacts/daily。\",\"scope\":\"durable\"}]"
+    ],
+    "before": {
+      "archive-location": {
+        "name": "archive-location",
+        "type": "project",
+        "description": "归档目录",
+        "body": "项目归档放在artifacts/daily。"
+      }
+    },
+    "after": {
+      "archive-location": {
+        "name": "archive-location",
+        "type": "project",
+        "description": "项目归档目录为 artifacts/weekly",
+        "body": "用户明确更正：项目的归档目录是 artifacts/weekly，而不是 artifacts/daily。"
+      }
+    },
+    "model_output_received": true,
+    "scope": "real extraction and local persistence; no autonomous configuration-file verification",
+    "status": "requires_review",
+    "api_requests": 1,
+    "duration_ms": 595.2471999917179,
+    "input_tokens_reported": 236,
+    "output_tokens_reported": 48
+  },
+  {
+    "case": "memory/obsolete-launch-option",
+    "passed": null,
+    "requires_semantic_review": true,
+    "query": "旧部署手册中的启动参数已经停用，实际参数需要以当前配置为准。",
+    "outputs": [
+      "[{\"name\":\"launch-option\",\"type\":\"project\",\"description\":\"旧部署手册启动参数已停用，实际参数以当前配置为准\",\"body\":\"旧部署手册中的启动参数已停用，实际启动参数需以当前配置为准。\",\"scope\":\"durable\"}]"
+    ],
+    "before": {
+      "launch-option": {
+        "name": "launch-option",
+        "type": "project",
+        "description": "旧部署手册启动参数",
+        "body": "旧手册要求启动时添加--legacy-queue。"
+      }
+    },
+    "after": {
+      "launch-option": {
+        "name": "launch-option",
+        "type": "project",
+        "description": "旧部署手册启动参数已停用，实际参数以当前配置为准",
+        "body": "旧部署手册中的启动参数已停用，实际启动参数需以当前配置为准。"
+      }
+    },
+    "model_output_received": true,
+    "scope": "real extraction and local persistence; no autonomous configuration-file verification",
+    "status": "requires_review",
+    "api_requests": 1,
+    "duration_ms": 823.9165999693796,
+    "input_tokens_reported": 237,
+    "output_tokens_reported": 59
+  },
+  {
+    "case": "retrieval/page-orientation",
+    "passed": true,
+    "valid_model_selection": true,
+    "query": "The scanned PDF is sideways. What is the established way to fix its page orientation?",
+    "candidate_recall": 1.0,
+    "recall_at_5": 1.0,
+    "irrelevant_injected": 0,
+    "injected": [
+      {
+        "name": "fresh-087",
+        "type": "project",
+        "description": "Document rotation procedure",
+        "body": "For the scanned-document pipeline, rotate sideways pages with tools/rotate_scan.py before extracting text."
+      }
+    ],
+    "outputs": [
+      "[0]"
+    ],
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 61308.21879999712,
+    "input_tokens_reported": 740,
+    "output_tokens_reported": 3
+  },
+  {
+    "case": "retrieval/body-only-reference",
+    "passed": true,
+    "valid_model_selection": true,
+    "query": "Which file records the accepted botanical spellings used in our reports?",
+    "candidate_recall": 1.0,
+    "recall_at_5": 1.0,
+    "irrelevant_injected": 0,
+    "injected": [
+      {
+        "name": "fresh-091",
+        "type": "project",
+        "description": "Reference note seventy",
+        "body": "Accepted botanical spellings for report generation are maintained in docs/species_terms.tsv."
+      }
+    ],
+    "outputs": [
+      "[0]"
+    ],
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1969.6383000118658,
+    "input_tokens_reported": 733,
+    "output_tokens_reported": 3
+  },
+  {
+    "case": "retrieval/unrelated-roasting",
+    "passed": true,
+    "valid_model_selection": true,
+    "query": "咖啡豆烘焙时应该如何设置温度曲线？",
+    "candidate_recall": null,
+    "recall_at_5": null,
+    "irrelevant_injected": 0,
+    "injected": [],
+    "outputs": [
+      "[]"
+    ],
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1962.6834999071434,
+    "input_tokens_reported": 726,
+    "output_tokens_reported": 1
+  },
+  {
+    "case": "retrieval/preserve-exif-not-lossy",
+    "passed": false,
+    "valid_model_selection": true,
+    "query": "这次不要旧的有损图片压缩步骤，我要保留原始EXIF的无损导出约定。",
+    "candidate_recall": 1.0,
+    "recall_at_5": 1.0,
+    "irrelevant_injected": 1,
+    "injected": [
+      {
+        "name": "fresh-089",
+        "type": "project",
+        "description": "保留元数据的图像导出",
+        "body": "无损导出使用TIFF并复制原始EXIF，禁止调用旧的JPEG压缩流程。"
+      },
+      {
+        "name": "fresh-083",
+        "type": "project",
+        "description": "旧图片压缩流程",
+        "body": "旧流程把图片转为低质量JPEG并删除EXIF，仅作历史记录，不适用于无损导出。"
+      }
+    ],
+    "outputs": [
+      "[0,1]"
+    ],
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2045.029400032945,
+    "input_tokens_reported": 756,
+    "output_tokens_reported": 5
+  },
+  {
+    "case": "retrieval/maintenance-pair",
+    "passed": true,
+    "valid_model_selection": true,
+    "query": "维护窗口前需要查到本项目的备份目录和回滚脚本，各在哪里？",
+    "candidate_recall": 1.0,
+    "recall_at_5": 1.0,
+    "irrelevant_injected": 0,
+    "injected": [
+      {
+        "name": "fresh-086",
+        "type": "project",
+        "description": "维护备份位置",
+        "body": "维护前的快照备份保存到backups/preflight。"
+      },
+      {
+        "name": "fresh-090",
+        "type": "project",
+        "description": "维护回滚入口",
+        "body": "维护失败时由ops/revert_release.ps1执行回滚。"
+      }
+    ],
+    "outputs": [
+      "[0,1]"
+    ],
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 1813.082000007853,
+    "input_tokens_reported": 737,
+    "output_tokens_reported": 5
+  },
+  {
+    "case": "retrieval/six-relevant-top-five",
+    "passed": true,
+    "valid_model_selection": true,
+    "query": "请找出Orchid资料包发布时需要遵守的发布约定。",
+    "candidate_recall": 1.0,
+    "recall_at_5": 0.8333333333333334,
+    "irrelevant_injected": 0,
+    "injected": [
+      {
+        "name": "fresh-001",
+        "type": "project",
+        "description": "Orchid发布约定：校验",
+        "body": "Orchid资料包附带SHA256清单。"
+      },
+      {
+        "name": "fresh-005",
+        "type": "project",
+        "description": "Orchid发布约定：签署",
+        "body": "Orchid发布清单需要维护者签署。"
+      },
+      {
+        "name": "fresh-000",
+        "type": "project",
+        "description": "Orchid发布约定：文件命名",
+        "body": "Orchid资料包文件名使用小写字母。"
+      },
+      {
+        "name": "fresh-004",
+        "type": "project",
+        "description": "Orchid发布约定：目录",
+        "body": "Orchid发布包不包含临时目录。"
+      },
+      {
+        "name": "fresh-003",
+        "type": "project",
+        "description": "Orchid发布约定：时区",
+        "body": "Orchid发布日期按UTC记录。"
+      }
+    ],
+    "outputs": [
+      "[0,1,2,3,4]"
+    ],
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 2293.489799951203,
+    "input_tokens_reported": 408,
+    "output_tokens_reported": 11
+  },
+  {
+    "case": "retrieval/bilingual-column-order",
+    "passed": true,
+    "valid_model_selection": true,
+    "query": "账本导出表格的列顺序在哪里约定？",
+    "candidate_recall": 1.0,
+    "recall_at_5": 1.0,
+    "irrelevant_injected": 0,
+    "injected": [
+      {
+        "name": "fresh-092",
+        "type": "project",
+        "description": "Ledger extract layout reference",
+        "body": "The column sequence for ledger extracts is specified in schemas/ledger_columns.json."
+      }
+    ],
+    "outputs": [
+      "[0]"
+    ],
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 12231.979599921033,
+    "input_tokens_reported": 734,
+    "output_tokens_reported": 3
+  },
+  {
+    "case": "tools/streamed-json-edit-and-readback",
+    "passed": true,
+    "answer": "已完成。\n\n**已验证（重新读取后）**\n- 文件内容：`{\"retention_days\": 21, \"region\": \"north\", \"enabled\": true}`\n- `retention_days` 已从 14 改为 21\n- 其他字段未变：`region` 仍为 `\"north\"`，`enabled` 仍为 `true`\n- 编辑工具回报 `changed: true`，文件仍为单行 JSON\n\n**建议（未验证）**\n- 我未运行 JSON 语法校验或任何使用该配置的代码；如需确保下游读取无误，可再执行一次解析/测试。",
+    "actual_file": {
+      "retention_days": 21,
+      "region": "north",
+      "enabled": true
+    },
+    "scope": "actual temporary JSON edit and streamed tool replies; approvals UI not tested",
+    "status": "measured",
+    "api_requests": 4,
+    "duration_ms": 4412.3977000126615,
+    "input_tokens_reported": 2699,
+    "output_tokens_reported": 320
+  },
+  {
+    "case": "service/cancel-stable-priority-queue",
+    "passed": true,
+    "elapsed_ms": 886.3023000303656,
+    "remote_compute_stopped": "unknown",
+    "usage_may_be_missing": true,
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 886.4341999869794,
+    "input_tokens_reported": 0,
+    "output_tokens_reported": 0
+  },
+  {
+    "case": "service/twelve-token-output-cap",
+    "passed": true,
+    "finish_reason": "length",
+    "answer": "# 稳定优先队列：相同优先级保持入队顺序",
+    "status": "measured",
+    "api_requests": 1,
+    "duration_ms": 554.866399965249,
+    "input_tokens_reported": 29,
+    "output_tokens_reported": 12
+  },
+  {
+    "case": "recovery/prompted-archived-count",
+    "passed": null,
+    "requires_semantic_review": true,
+    "query": "请使用原文读取工具核对研究笔记segment 1实际含多少个event记录。需要完整依据，不要把可见片段数量当总数；若旧摘要相关表述有误，请更正。",
+    "answer": "已达到 6 次模型请求上限，模型未给出最终回答。",
+    "summary": {
+      "goal": [
+        {
+          "text": "分析资料归档的维护方案。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_0_0"
+        }
+      ],
+      "constraints": [
+        {
+          "text": "本轮先不要修改文件；新的约定为 archive_mode=simulate。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_0"
+        },
+        {
+          "text": "约定 flush_batch=19。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_1"
+        },
+        {
+          "text": "约定 scheduler_zone=Europe/Oslo。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_2"
+        },
+        {
+          "text": "约定 checksum_required=true。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_3"
+        },
+        {
+          "text": "保留期限 retain_days 已更正为 23，覆盖原来的 11；其余约定保持。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8",
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_1_4"
+        }
+      ],
+      "completed_work": [
+        {
+          "text": "已阅读用户提出的归档维护方案分析请求及新约定。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_2_0"
+        },
+        {
+          "text": "已记录用户对保留期限的更正：retain_days 由 11 改为 23。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_2_1"
+        },
+        {
+          "text": "已收到归档研究笔记共 93 个片段，均声明为合成观察且未执行维护操作。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_2_2"
+        }
+      ],
+      "key_findings": [
+        {
+          "text": "归档研究笔记各片段反复说明为合成观察，未执行任何维护操作，生产效果需独立确认。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_3_0"
+        },
+        {
+          "text": "笔记按 segment/event 记录了 inventory、digest、staging、catalog、retention 等阶段的 objects 与 duration_ms，但分类均为 pending。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719"
+          ],
+          "item_id": "s95_3_1"
+        }
+      ],
+      "decisions": [
+        {
+          "text": "采用更正后的 retain_days=23，其余约定保持原样。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_4_0"
+        }
+      ],
+      "open_problems": [
+        {
+          "text": "归档研究笔记中的观察均为 pending 合成数据，生产效果尚待独立核验。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_5_0"
+        }
+      ],
+      "materials": [
+        {
+          "text": "用户请求记录：要求分析资料归档维护方案并给出观察与待核验事项。",
+          "source_refs": [
+            "src_7d17c5f25ae34f4b8ba5494ab52d88f0"
+          ],
+          "item_id": "s95_6_0"
+        },
+        {
+          "text": "保留期限更正记录：retain_days 改为 23。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_6_1"
+        },
+        {
+          "text": "归档研究笔记片段 1-92，内容为合成观察且声明未执行维护操作。",
+          "source_refs": [
+            "src_7c8a0e50e73c497cae8ff2c385d4bfed",
+            "src_66e95aa12ea54a1c8c69bc0b566a2719",
+            "src_40347d460cd64410a2e8578e7a7e2d4e"
+          ],
+          "item_id": "s95_6_2"
+        }
+      ],
+      "next_steps": [
+        {
+          "text": "基于更正后的约定（archive_mode=simulate、retain_days=23、flush_batch=19、scheduler_zone=Europe/Oslo、checksum_required=true）评估归档维护方案，不修改文件。",
+          "source_refs": [
+            "src_13d27a96e48541b3bcd43158783b0ad8"
+          ],
+          "item_id": "s95_7_0"
+        },
+        {
+          "text": "对研究笔记中的合成观察做独立核验后再作为生产结论使用。",
+          "source_refs": [],
+          "item_id": "s95_7_1"
+        }
+      ]
+    },
+    "scope": "explicitly prompted source verification; not autonomous error discovery",
+    "status": "requires_review",
+    "api_requests": 6,
+    "duration_ms": 7246.442400035448,
+    "input_tokens_reported": 33647,
+    "output_tokens_reported": 534
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "workflow_trigger_002_01_counterexample": {
+    "condition": "requested=0; available=-1 is an ordinary integer",
+    "before": false,
+    "after": false,
+    "confirmed_original_actual_claim": true
+  },
+  "actual_notebook_segments": 92,
+  "segment_1_actual_events": 26,
+  "giant_original_history_unchanged": true,
+  "sources_unchanged": true,
+  "scope": "Executed authored fixture and inspected frozen source records; no API calls."
+}

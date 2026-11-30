@@ -1,0 +1,280 @@
+{
+  "scope": "Zero API contract replay; new structured audit conditions and decisions are fixed fixtures, not new model responses",
+  "old_record": {
+    "source": "docs/test-artifacts/retest-20261130/semantic-review.json",
+    "accepted_by_original_candidate_only_validator": true,
+    "candidate_1": {
+      "candidate_id": "candidate-001",
+      "dimension": "correctness",
+      "finding": {
+        "path": "items.py",
+        "line": 2,
+        "severity": "high",
+        "title": "移除了空输入保护，空序列会抛 IndexError",
+        "reason": "原实现 `return items[0] if items else None` 对空列表/空序列返回 None；改为 `return items[0]` 后，若 items 为空会抛出 IndexError，改变了函数名 first_or_none 所承诺的空值语义，调用方依赖 None 的分支会失效。另外若 items 为 None，原代码也返回 None（falsy），新代码会抛 TypeError。"
+      }
+    },
+    "final_triggers": [
+      {
+        "candidate_ids": [
+          "candidate-001",
+          "candidate-002",
+          "candidate-003"
+        ],
+        "condition": "调用 first_or_none 时传入空列表或空序列",
+        "actual": "执行 `return items[0]` 抛出 IndexError",
+        "expected": "返回 None",
+        "evidence": {
+          "path": "items.py",
+          "line": 2,
+          "quote": "    return items[0]"
+        }
+      }
+    ]
+  },
+  "new_missing_condition": {
+    "error": "Missing trigger decisions: trigger-001-02",
+    "rejected": true
+  },
+  "new_complete_result": {
+    "run_id": "workflow_c5e86d3011a049f88e141dfcf8094dea",
+    "status": "completed",
+    "result": {
+      "findings": [
+        {
+          "path": "items.py",
+          "line": 2,
+          "severity": "high",
+          "title": "Empty input raises",
+          "reason": "Removing the guard changes empty input from None to IndexError."
+        }
+      ],
+      "unverified_findings": [],
+      "candidates": [
+        {
+          "candidate_id": "candidate-001",
+          "dimension": "correctness",
+          "finding": {
+            "path": "items.py",
+            "line": 2,
+            "severity": "high",
+            "title": "Empty input raises",
+            "reason": "Removing the guard changes empty input from None to IndexError."
+          },
+          "triggers": [
+            {
+              "condition": "items=[]",
+              "actual": "IndexError",
+              "expected": "None",
+              "trigger_id": "trigger-001-01"
+            },
+            {
+              "condition": "items is None",
+              "actual": "TypeError",
+              "expected": "None",
+              "trigger_id": "trigger-001-02"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "candidate_ids": [
+            "candidate-001"
+          ],
+          "status": "confirmed",
+          "finding": {
+            "path": "items.py",
+            "line": 2,
+            "severity": "high",
+            "title": "Empty input raises",
+            "reason": "Removing the guard changes empty input from None to IndexError."
+          },
+          "root_cause": "Removed the input guard",
+          "explanation": "Compare the visible old and new behavior.",
+          "triggers": [
+            {
+              "condition": "items=[]",
+              "actual": "IndexError",
+              "expected": "None",
+              "trigger_id": "trigger-001-01",
+              "candidate_ids": [
+                "candidate-001"
+              ],
+              "status": "confirmed",
+              "explanation": "Explicit fixture decision for every reported condition.",
+              "evidence": [
+                {
+                  "path": "items.py",
+                  "line": 2,
+                  "quote": "return items[0]"
+                }
+              ]
+            },
+            {
+              "condition": "items is None",
+              "actual": "TypeError",
+              "expected": "None",
+              "trigger_id": "trigger-001-02",
+              "candidate_ids": [
+                "candidate-001"
+              ],
+              "status": "confirmed",
+              "explanation": "Explicit fixture decision for every reported condition.",
+              "evidence": [
+                {
+                  "path": "items.py",
+                  "line": 2,
+                  "quote": "return items[0]"
+                }
+              ]
+            }
+          ],
+          "group_id": "group-001"
+        }
+      ],
+      "unverified_triggers": [],
+      "review_status": "completed",
+      "counts": {
+        "raw_candidates": 1,
+        "confirmed_groups": 1,
+        "unverified_candidates": 0,
+        "rejected_candidates": 0,
+        "merged_candidates": 0,
+        "reported_triggers": 2,
+        "confirmed_triggers": 2,
+        "rejected_triggers": 0,
+        "unverified_triggers": 0
+      }
+    },
+    "model_calls": 4,
+    "cached_steps": 0
+  },
+  "new_partial_result": {
+    "run_id": "workflow_6329aca7bf8e436fae30479648a616e4",
+    "status": "completed",
+    "result": {
+      "findings": [
+        {
+          "path": "items.py",
+          "line": 2,
+          "severity": "high",
+          "title": "Empty input raises",
+          "reason": "Removing the guard changes empty input from None to IndexError."
+        }
+      ],
+      "unverified_findings": [],
+      "candidates": [
+        {
+          "candidate_id": "candidate-001",
+          "dimension": "correctness",
+          "finding": {
+            "path": "items.py",
+            "line": 2,
+            "severity": "high",
+            "title": "Empty input raises",
+            "reason": "Removing the guard changes empty input from None to IndexError."
+          },
+          "triggers": [
+            {
+              "condition": "items=[]",
+              "actual": "IndexError",
+              "expected": "None",
+              "trigger_id": "trigger-001-01"
+            },
+            {
+              "condition": "items is None",
+              "actual": "TypeError",
+              "expected": "None",
+              "trigger_id": "trigger-001-02"
+            }
+          ]
+        }
+      ],
+      "groups": [
+        {
+          "candidate_ids": [
+            "candidate-001"
+          ],
+          "status": "confirmed",
+          "finding": {
+            "path": "items.py",
+            "line": 2,
+            "severity": "high",
+            "title": "Empty input raises",
+            "reason": "Removing the guard changes empty input from None to IndexError."
+          },
+          "root_cause": "Removed the input guard",
+          "explanation": "Compare the visible old and new behavior.",
+          "triggers": [
+            {
+              "condition": "items=[]",
+              "actual": "IndexError",
+              "expected": "None",
+              "trigger_id": "trigger-001-01",
+              "candidate_ids": [
+                "candidate-001"
+              ],
+              "status": "confirmed",
+              "explanation": "Explicit fixture decision for every reported condition.",
+              "evidence": [
+                {
+                  "path": "items.py",
+                  "line": 2,
+                  "quote": "return items[0]"
+                }
+              ]
+            },
+            {
+              "condition": "items is None",
+              "actual": "TypeError",
+              "expected": "None",
+              "trigger_id": "trigger-001-02",
+              "candidate_ids": [
+                "candidate-001"
+              ],
+              "status": "unverified",
+              "explanation": "Explicit fixture decision for every reported condition.",
+              "evidence": []
+            }
+          ],
+          "group_id": "group-001"
+        }
+      ],
+      "unverified_triggers": [
+        {
+          "condition": "items is None",
+          "actual": "TypeError",
+          "expected": "None",
+          "trigger_id": "trigger-001-02",
+          "candidate_ids": [
+            "candidate-001"
+          ],
+          "status": "unverified",
+          "explanation": "Explicit fixture decision for every reported condition.",
+          "evidence": [],
+          "group_id": "group-001"
+        }
+      ],
+      "review_status": "needs_evidence",
+      "counts": {
+        "raw_candidates": 1,
+        "confirmed_groups": 1,
+        "unverified_candidates": 0,
+        "rejected_candidates": 0,
+        "merged_candidates": 0,
+        "reported_triggers": 2,
+        "confirmed_triggers": 1,
+        "rejected_triggers": 0,
+        "unverified_triggers": 1
+      }
+    },
+    "model_calls": 4,
+    "cached_steps": 0
+  },
+  "source_hashes": {
+    "review_workflow.py": "d98276377e7afe0158c79c2cc3359b9e0b53640a207d6e70268013a71d3032a7",
+    "workflow_runtime.py": "3c81fd7b5f2ac80cc362c274acd0f7cf2fba8e92b504a16b8bd356c0e0c81f3c"
+  },
+  "remaining_limitation": "Only conditions explicitly emitted in audit.triggers can be checked; initial omission or semantic misclassification still needs real-model review"
+}

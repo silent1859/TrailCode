@@ -17,19 +17,19 @@
       "replay_workflow": [
         {
           "match": "审查以下",
-          "content": "{\"findings\":[{\"path\":\"items.py\",\"line\":2,\"severity\":\"high\",\"title\":\"Empty list raises IndexError\",\"reason\":\"The removed guard allowed an empty list to return None.\"}]}"
+          "content": "{\"findings\":[{\"path\":\"items.py\",\"line\":2,\"severity\":\"high\",\"title\":\"Empty list raises IndexError\",\"reason\":\"The removed guard allowed an empty list to return None.\",\"triggers\":[{\"condition\":\"items=[]\",\"actual\":\"IndexError\",\"expected\":\"None\"}]}]}"
         },
         {
           "match": "审查以下",
-          "content": "{\"findings\":[{\"path\":\"items.py\",\"line\":2,\"severity\":\"high\",\"title\":\"Empty list raises IndexError\",\"reason\":\"The removed guard allowed an empty list to return None.\"}]}"
+          "content": "{\"findings\":[{\"path\":\"items.py\",\"line\":2,\"severity\":\"high\",\"title\":\"Empty list raises IndexError\",\"reason\":\"The removed guard allowed an empty list to return None.\",\"triggers\":[{\"condition\":\"items=[]\",\"actual\":\"IndexError\",\"expected\":\"None\"}]}]}"
         },
         {
           "match": "审查以下",
-          "content": "{\"findings\":[{\"path\":\"items.py\",\"line\":2,\"severity\":\"high\",\"title\":\"Empty list raises IndexError\",\"reason\":\"The removed guard allowed an empty list to return None.\"}]}"
+          "content": "{\"findings\":[{\"path\":\"items.py\",\"line\":2,\"severity\":\"high\",\"title\":\"Empty list raises IndexError\",\"reason\":\"The removed guard allowed an empty list to return None.\",\"triggers\":[{\"condition\":\"items=[]\",\"actual\":\"IndexError\",\"expected\":\"None\"}]}]}"
         },
         {
           "match": "candidate-001",
-          "content": "{\"groups\": [{\"candidate_ids\": [\"candidate-001\", \"candidate-002\", \"candidate-003\"], \"status\": \"confirmed\", \"finding\": {\"path\": \"items.py\", \"line\": 2, \"severity\": \"high\", \"title\": \"Empty list raises IndexError\", \"reason\": \"The removed guard allowed an empty list to return None.\"}, \"root_cause\": \"Removal of the empty-input guard\", \"explanation\": \"The old branch returned None for an empty input; the new branch indexes it.\", \"triggers\": [{\"candidate_ids\": [\"candidate-001\", \"candidate-002\", \"candidate-003\"], \"condition\": \"items=[]\", \"actual\": \"IndexError\", \"expected\": \"None\", \"evidence\": {\"path\": \"items.py\", \"line\": 2, \"quote\": \"return items[0]\"}}]}]}"
+          "content": "{\"groups\":[{\"candidate_ids\":[\"candidate-001\",\"candidate-002\",\"candidate-003\"],\"status\":\"confirmed\",\"finding\":{\"path\":\"items.py\",\"line\":2,\"severity\":\"high\",\"title\":\"Empty list raises IndexError\",\"reason\":\"The removed guard allowed an empty list to return None.\"},\"root_cause\":\"Removal of the empty-input guard\",\"explanation\":\"The old branch returned None for an empty input; the new branch indexes it.\",\"triggers\":[{\"trigger_ids\":[\"trigger-001-01\",\"trigger-002-01\",\"trigger-003-01\"],\"status\":\"confirmed\",\"explanation\":\"The removed guard makes the empty-list case raise.\",\"evidence\":[{\"path\":\"items.py\",\"line\":2,\"quote\":\"return items[0]\"}]}]}]}"
         }
       ]
     },
@@ -55,5 +55,5 @@
       ]
     }
   ],
-  "replay_contract": "three audits plus one reconciliation when nonempty; fixture responses test runtime only"
+  "replay_contract": "three structured-trigger audits plus one reconciliation when nonempty; fixed responses measure runtime only"
 }
