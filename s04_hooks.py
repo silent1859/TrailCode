@@ -33,7 +33,12 @@ class HookRegistry:
 
 
 def execute_tool(hooks, call, workspace, *, dispatch=s02.execute_tool, journal=None, background=None,
-                 additional_approval=None, dispatch_with_operation=None):
+                 additional_approval=None, dispatch_with_operation=None, retry_tools=frozenset()):
+    from execution_runtime import CURRENT_RUN
+
+    control = CURRENT_RUN.get()
+    if control:
+        control.reserve("tool")
     approval_required = call.function.name in s03.CONFIRM_TOOLS or (
         additional_approval is not None and additional_approval(call)
     )
@@ -42,7 +47,14 @@ def execute_tool(hooks, call, workspace, *, dispatch=s02.execute_tool, journal=N
     if run_later and background.is_full():
         blocked = {"error": f"The session already has {background.limit} active background commands"}
     else:
-        blocked = hooks.trigger("PreToolUse", call, workspace)
+        try:
+            blocked = hooks.trigger("PreToolUse", call, workspace)
+        except KeyboardInterrupt:
+            from execution_runtime import ApprovalCancelled
+
+            if journal:
+                journal.tool_blocked(operation, call, ApprovalCancelled.result)
+            raise ApprovalCancelled() from None
     if blocked is not None:
         if journal is not None:
             journal.tool_blocked(operation, call, blocked)
@@ -51,6 +63,10 @@ def execute_tool(hooks, call, workspace, *, dispatch=s02.execute_tool, journal=N
     if journal is not None:
         journal.tool_started(operation, approval_required)
     started = perf_counter()
+    previous_operation = control.operation if control else None
+    if control:
+        control.operation = operation
+        control.event("tool.started", tool=call.function.name, tool_call_id=call.id)
     try:
         if run_later:
             return background.start(
@@ -59,14 +75,36 @@ def execute_tool(hooks, call, workspace, *, dispatch=s02.execute_tool, journal=N
             )
         result = (dispatch(call, workspace) if dispatch_with_operation is None
                   else dispatch_with_operation(call, workspace, operation))
+        if call.function.name in retry_tools and result.get("error_type") in {"TimeoutError", "ConnectionError"}:
+            if control:
+                control.check()
+                control.reserve("tool")
+                control.event("tool.retry", tool=call.function.name)
+            result = (dispatch(call, workspace) if dispatch_with_operation is None
+                      else dispatch_with_operation(call, workspace, operation))
+    except Exception as exc:
+        from postgres_store import DatabaseError
+
+        if isinstance(exc, DatabaseError):
+            raise
+        result = {"status": "unknown", "error": f"Unexpected tool failure ({type(exc).__name__})",
+                  "operation_id": str(operation) if operation else None}
     except BaseException:
         if journal is not None:
             journal.tool_interrupted(operation)
         raise
+    finally:
+        if control:
+            control.operation = previous_operation
     elapsed_ms = (perf_counter() - started) * 1_000
     if journal is not None:
         journal.tool_finished(operation, call, result)
     hooks.trigger("PostToolUse", call.function.name, result, elapsed_ms)
+    if control:
+        control.event("tool.finished", tool=call.function.name, tool_call_id=call.id,
+                      duration_ms=elapsed_ms, result=result)
+    if journal is not None:
+        journal.save_checkpoint()
     return result
 
 

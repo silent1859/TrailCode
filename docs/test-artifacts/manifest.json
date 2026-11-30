@@ -1,0 +1,47 @@
+{
+  "scope": "Compact published test evidence; complete local requests, weights and credentials excluded",
+  "files": [
+    {
+      "file": "window20x/complete-summary.json",
+      "source_file": ".codeagent/live-window20x-20261129-2be74a/complete-summary-with-correction.json",
+      "source_sha256": "a631de30920de5f5aced9aa108da89144214adc97c7271516c5062a2c0d210e8",
+      "artifact_sha256": "923cedd83fde81e8ce011e34922a3e1dca09595167e96bc9d981aa7b5e2f6a70",
+      "normalization": "UTF-8 with LF line endings; original source retained locally"
+    },
+    {
+      "file": "window20x/main-summary.json",
+      "source_file": ".codeagent/live-window20x-20261129-2be74a/summary.json",
+      "source_sha256": "a2fc3cbfc8e8318c9c24668ad0a45dcba8031e27ac69287b44084a9bdb28a7d3",
+      "artifact_sha256": "a917e78a1d57b3dda456eba3d65032054416615eb05e2476f1384920688a7e5f",
+      "normalization": "UTF-8 with LF line endings; original source retained locally"
+    },
+    {
+      "file": "window20x/analysis.json",
+      "source_file": ".codeagent/live-window20x-20261129-2be74a/report-analysis.json",
+      "source_sha256": "92989bfbe209ad997ef06d42f0d6643f4017e219cac02abfdffcdfa5ff001ad5",
+      "artifact_sha256": "e11502f0bbaee372f522134e7c2358bbd333b00d5e27d43c20dbc6c04215dac0",
+      "normalization": "UTF-8 with LF line endings; original source retained locally"
+    },
+    {
+      "file": "multiturn-16k/complete-summary.json",
+      "source_file": ".codeagent/live-multiturn-20261129-7d913a/complete-summary.json",
+      "source_sha256": "b2cc7bd0185551f4c42ff967a8872667994edd8c7937bfb2e390c43488eb82c8",
+      "artifact_sha256": "4424172bbff84521c8a520e1de18d1ce0e6e573943d21e1fa330987bc0543fc7",
+      "normalization": "UTF-8 with LF line endings; original source retained locally"
+    },
+    {
+      "file": "multiturn-16k/main-summary.json",
+      "source_file": ".codeagent/live-multiturn-20261129-7d913a/summary.json",
+      "source_sha256": "eff5dee07d684b0c7682aa9f83fafeb3934688487d2d87db5cce259e0ae1e9bf",
+      "artifact_sha256": "b4b327afd7c7180c2701c5ac9f647785c0b34b6f7f7b63fc522ae3b13ae27527",
+      "normalization": "UTF-8 with LF line endings; original source retained locally"
+    },
+    {
+      "file": "window20x/offline-final.log",
+      "source_file": ".codeagent/window20x-summary-offline-final-20261129-2be74a.log",
+      "source_sha256": "075bf6f6437bf891e2ae4ae72e9706d317f225c4b1e3da9292157cb0456e45c8",
+      "artifact_sha256": "55470be299acd94e7616df6f7656c9abed5c117b395442ee7686fc3e7042fcbc",
+      "normalization": "UTF-8 with LF line endings; original source retained locally"
+    }
+  ]
+}

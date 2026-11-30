@@ -10,6 +10,10 @@ from tempfile import TemporaryDirectory
 
 import s01_agent_loop as s01
 from search_tools import MAX_PATTERN_CHARS, glob_files, grep_files
+from security_runtime import check_data_path
+from schema_validation import validate, error_result
+from file_checkpoints import before_write, after_write
+from postgres_store import DatabaseError
 
 
 DEFAULT_LINE_COUNT = 50
@@ -130,6 +134,7 @@ def read_file(workspace, *, path, start_line=1, line_count=DEFAULT_LINE_COUNT):
     remaining_chars = MAX_TEXT_CHARS
     try:
         target = workspace_path(workspace, path)
+        check_data_path(workspace, target)
         if not target.is_file():
             return {"error": "Path does not point to a file"}
 
@@ -157,25 +162,32 @@ def read_file(workspace, *, path, start_line=1, line_count=DEFAULT_LINE_COUNT):
 def write_file(workspace, *, path, content):
     if not isinstance(content, str):
         return {"error": "'content' must be a string"}
+    committed = False
     try:
         target = workspace_path(workspace, path, follow_leaf=False)
+        check_data_path(workspace, target)
         data = content.encode("utf-8")
+        checkpoint = before_write(target, None, data) if not target.exists() else None
         created = False
         try:
             # Exclusive creation rejects an existing file, even between two calls.
             with target.open("xb") as file:
                 created = True
                 file.write(data)
+            committed = True
         except FileExistsError:
             return {"error": "Path already exists. Use edit_file to modify an existing file"}
         except BaseException:
             if created:
                 target.unlink(missing_ok=True)
             raise
+        after_write(checkpoint)
     except FileNotFoundError:
         return {"error": "Parent directory does not exist"}
+    except DatabaseError:
+        raise
     except (OSError, RuntimeError, ValueError) as exc:
-        return {"error": str(exc)}
+        return {"error": str(exc), "status": "unknown" if committed else "failed"}
     return {"path": path, "bytes_written": len(data)}
 
 
@@ -200,8 +212,10 @@ def edit_file(workspace, *, path, old_text, new_text, include_details=False):
         return {"error": "'old_text' must be a non-empty string"}
     if not isinstance(new_text, str):
         return {"error": "'new_text' must be a string"}
+    committed = False
     try:
         target = workspace_path(workspace, path)
+        check_data_path(workspace, target)
         if not target.is_file():
             return {"error": "Path does not point to a file"}
         original = target.read_bytes()
@@ -226,6 +240,7 @@ def edit_file(workspace, *, path, old_text, new_text, include_details=False):
             return {"path": path, "changed": False}
 
         details = edit_preview(text, match, replacement) if include_details else {}
+        checkpoint = before_write(target, original, data)
         with TemporaryDirectory(dir=target.parent) as directory:
             staged = Path(directory) / "edited"
             staged.write_bytes(data)
@@ -234,10 +249,14 @@ def edit_file(workspace, *, path, old_text, new_text, include_details=False):
             if target.read_bytes() != original:
                 return {"error": "File changed while editing. Read the file again"}
             staged.replace(target)
+            committed = True
+        after_write(checkpoint)
     except UnicodeDecodeError:
         return {"error": "File is not valid UTF-8 text"}
+    except DatabaseError:
+        raise
     except (OSError, RuntimeError, ValueError) as exc:
-        return {"error": str(exc)}
+        return {"error": str(exc), "status": "unknown" if committed else "failed"}
     return {"path": path, "changed": True, **details}
 
 
@@ -252,6 +271,7 @@ def parse_tool_arguments(call, parameters=None):
         raise ValueError("Tool arguments must be valid JSON") from exc
     if not isinstance(args, dict) or not required <= args.keys() or args.keys() - allowed:
         raise ValueError(f"Expected arguments: {', '.join(allowed)}")
+    validate(args, parameters)
     return args
 
 
@@ -260,7 +280,7 @@ def workspace_tool(handler, **options):
         try:
             args = parse_tool_arguments(call)
         except ValueError as exc:
-            return {"error": str(exc)}
+            return error_result(exc)
         print(f"  {call.function.name}")
         return handler(workspace, **args, **options)
 

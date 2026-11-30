@@ -1,6 +1,6 @@
 """Persistent, concurrent teammates for the Lead's explicitly queued tasks."""
 
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass, field
 import json
 import os
@@ -15,7 +15,7 @@ from postgres_store import DatabaseError, PostgresJournal, connect
 import s02_tool_use as s02
 import s03_permission as s03
 from s06_subagent import run_subagent
-from task_board import TASK_ID, TaskRuleError, task_id, text, tool
+from task_board import TASK_ID, TaskRuleError, decode_id, task_id, text, tool
 from team_store import TeamStore
 
 
@@ -52,9 +52,9 @@ class Approval:
 
 
 def git_command(root, *args):
-    env = os.environ.copy()
-    for name in ("DEEPSEEK_API_KEY", "CODEAGENT_DATABASE_URL", "PGPASSWORD"):
-        env.pop(name, None)
+    from security_runtime import child_environment
+
+    env = child_environment()
     try:
         return subprocess.run(["git", *args], cwd=root, check=True, capture_output=True, text=True,
                               encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL, timeout=20, env=env).stdout.strip()
@@ -84,6 +84,7 @@ class TeamRuntime:
         self.model, self.workspace, self.client_factory = model, workspace, client_factory
 
         def heartbeat():
+            last_cleanup = 0
             while not self.stop.wait(5):
                 try:
                     with connect(self.dsn) as db:
@@ -91,6 +92,9 @@ class TeamRuntime:
                             alive = [worker.id for worker in self.workers.values() if worker.thread.is_alive()]
                         store = TeamStore(self.journal, db)
                         store.renew(alive)
+                        if getattr(self, "auto_clean", False) and monotonic() - last_cleanup >= 30:
+                            self.cleanup_worktrees(db)
+                            last_cleanup = monotonic()
                 except DatabaseError:
                     print("[Teams] 暂时无法续期任务认领记录")
 
@@ -168,6 +172,21 @@ class TeamRuntime:
             return path
 
     def run_assignment(self, store, worker, assignment, stopped):
+        from execution_runtime import RunControl, running
+
+        control = RunControl(max_model_calls=16, timeout=180, cancel=worker.stop, stop_requested=stopped)
+        factory = getattr(self, "run_scope", None)
+        scope = factory(self, worker, assignment[0], control) if factory else nullcontext()
+        try:
+            with running(control), scope:
+                self._run_assignment(store, worker, assignment, stopped, control)
+        finally:
+            store.execution_closed(assignment[0], worker.id, all(control.process_receipts))
+
+    def _run_assignment(self, store, worker, assignment, stopped, control):
+        from execution_runtime import BudgetExceeded, ModelResponseError, RunStopped
+        from s01_agent_loop import ContextCapacityError
+
         job, access, item = assignment
         final_status, report = "failed", {"error": "Teammate execution did not complete"}
         try:
@@ -177,6 +196,7 @@ class TeamRuntime:
                 return
             journal = PostgresJournal(store.db, self.journal.workspace_id, self.journal.actor_id,
                                       retain_content=self.journal.retain_content, verification_receipts=True)
+            journal.workspace = workspace
             prompt = (
                 f"队友 {worker.name} 负责 {item['id']}：{item['subject']}\n{item['description']}\n"
                 f"验证命令：{item['verification_command'] or '未指定'}\n"
@@ -190,8 +210,12 @@ class TeamRuntime:
                     yield journal
 
             with self.client_factory(20) as client:
+                from file_checkpoints import FileCheckpoints
+
+                control.checkpoints = FileCheckpoints(workspace, journal.session_id, control.run_id, journal)
                 report = run_subagent(client, self.model, prompt, workspace, context_chars=self.context_chars,
                                       journal_scope=scope(), allowed_tools=s03.READ_ONLY_TOOLS if access == "read_only" else None,
+                                      context_window=getattr(self, "context_window", None), output_tokens=getattr(self, "output_tokens", 4096),
                                       confirm=lambda *args, **kw: self.confirm(worker, stopped, *args, **kw), stop_requested=stopped)
             if stopped():
                 final_status = "cancelled"
@@ -208,14 +232,32 @@ class TeamRuntime:
                     final_status = "review" if access == "write" else "completed"
         except (ValueError, OSError) as exc:
             report = {**report, "error": str(exc)[:240]}
+        except RunStopped:
+            final_status, report = "cancelled", {"error": "Teammate stopped; unfinished operations require reconciliation"}
+        except (BudgetExceeded, ModelResponseError, ContextCapacityError) as exc:
+            final_status, report = "review", {"error": str(exc)[:240]}
         finally:
+            conflicts = store.record_checks(job)
+            if conflicts:
+                report["conflicts"] = [{"execution_a": str(a), "execution_b": str(b), "command_sha256": command}
+                                       for a, b, command in conflicts]
+                final_status = "review"
             content, state = self.journal.content(report)
             with self.lock:
                 if state == "disabled":
                     self.reports[job] = report if not contains_secret(str(report)) else {"error": "Report contains suspected credentials"}
-                finished = store.finish(job, worker.id, item, final_status, content, state)
+                try:
+                    finished = store.finish(job, worker.id, item, final_status, content, state)
+                except TaskRuleError as exc:
+                    final_status = "review"
+                    report["error"] = str(exc)
+                    content, state = self.journal.content(report)
+                    finished = store.finish(job, worker.id, item, final_status, content, state)
                 if not finished:
                     self.reports.pop(job, None)
+            control.outcome = "cancelled" if final_status == "cancelled" else (
+                "completed" if finished and final_status == "completed" else "paused")
+            control.event("team.report", status=final_status if finished else "lease_expired", report=report)
             if self.auto_report:
                 self.results_ready.set()
             detail = (report.get("summary") or report.get("error") or "")[:240]
@@ -224,8 +266,13 @@ class TeamRuntime:
             print(f"\n[Teams] {worker.name} {item['id']} {final_status if finished else 'lease_expired'} {detail}")
 
     def confirm(self, worker, stopped, name, args, workspace, *, target=None):
+        from execution_runtime import CURRENT_RUN
+
         if stopped():
             return False
+        control = CURRENT_RUN.get()
+        if control and control.confirm:
+            return control.confirm(name, args, workspace, target=target, worker=worker_name(worker))
         approval_id = f"approve_{uuid4().hex[:12]}"
         approval = Approval(worker.name)
         with self.lock:
@@ -254,8 +301,10 @@ class TeamRuntime:
             workers = [{"worker_id": worker_name(w), "name": w.name, "status": w.status} for w in self.workers.values()]
             approvals = list(self.approvals)
         jobs = [{"job_id": f"teamjob_{job.hex}", "task_id": task_id(ident), "access": access, "status": status,
-                 "worker": name, "worktree": path, "branch": branch}
-                for job, ident, access, status, name, path, branch in self.store.list_jobs()]
+                 "worker": name, "worktree": path, "branch": branch, "cleanup_status": cleanup,
+                 "cleanup_reason": reason, "integration_commit": integration, "processes_verified": verified,
+                 "execution_closed_at": closed.isoformat() if closed else None}
+                for job, ident, access, status, name, path, branch, cleanup, reason, integration, verified, closed in self.store.list_jobs()]
         return {"workers": workers, "jobs": jobs, "pending_approvals": approvals}
 
     def dispatch(self, call, _workspace):
@@ -277,27 +326,78 @@ class TeamRuntime:
             return {"error": str(exc)}
 
     def handle_command(self, query):
+        from execution_runtime import report
+
+        if getattr(self, "auto_clean", False):
+            self.cleanup_worktrees()
         parts = query.split()
         if not parts or parts[0] != "/team":
             return False
         if len(parts) == 1:
-            print(json.dumps(self.list_team(), ensure_ascii=False))
+            report(json.dumps(self.list_team(), ensure_ascii=False))
+        elif len(parts) == 3 and parts[1] == "keep":
+            ident = decode_id(parts[2], "teamjob_")
+            self.store.db.execute("UPDATE codeagent.team_jobs SET cleanup_status = 'kept' WHERE id = %s AND lead_session_id = %s",
+                                  (ident, self.journal.session_id))
+            report("[Teams] 已登记保留目录")
+        elif len(parts) == 4 and parts[1] == "integrated":
+            ident = decode_id(parts[2], "teamjob_")
+            commit = git_command(self.workspace, "rev-parse", "--verify", parts[3] + "^{commit}")
+            self.store.db.execute("""UPDATE codeagent.team_jobs j SET integration_commit = %s
+                                     FROM codeagent.work_items w WHERE j.id = %s AND j.lead_session_id = %s
+                                       AND w.workspace_id = j.workspace_id AND w.id = j.work_item_id
+                                       AND w.status = 'completed' AND j.status IN ('review', 'completed')""",
+                                  (commit, ident, self.journal.session_id))
+            report("[Teams] 已登记整合提交")
+            if getattr(self, "auto_clean", False):
+                self.cleanup_worktrees()
         elif len(parts) == 3 and parts[1] in ("approve", "deny"):
             with self.lock:
                 approval = self.approvals.get(parts[2])
                 if approval is None or approval.ready.is_set():
-                    print("[Teams] 找不到待确认的操作")
+                    report("[Teams] 找不到待确认的操作")
                 else:
                     approval.approved = parts[1] == "approve"
                     approval.ready.set()
+                    report("[Teams] 已处理审批")
         elif len(parts) == 3 and parts[1] == "stop":
             try:
-                print(self.stop_worker(parts[2]))
+                report(self.stop_worker(parts[2]))
             except ValueError as exc:
-                print(f"[Teams] {exc}")
+                report(f"[Teams] {exc}")
         else:
-            print("用法 /team、/team approve <ID>、/team deny <ID> 或 /team stop <ID>")
+            report("用法 /team、/team approve <ID>、/team deny <ID>、/team stop <ID>、/team keep <job> 或 /team integrated <job> <commit>")
         return True
+
+    def cleanup_worktrees(self, db=None):
+        from worktree_cleanup import cleanup_worktree
+
+        db = self.store.db if db is None else db
+        rows = db.execute("""SELECT j.id, j.worktree_path, j.integration_commit, j.processes_verified, j.execution_closed_at FROM codeagent.team_jobs j
+                                       JOIN codeagent.work_items w ON w.workspace_id = j.workspace_id AND w.id = j.work_item_id
+                                       WHERE j.lead_session_id = %s AND j.cleanup_status IN ('retained', 'cleaning')
+                                         AND j.integration_commit IS NOT NULL AND w.status = 'completed'
+                                         AND j.status IN ('review', 'completed')""", (self.journal.session_id,)).fetchall()
+        for job, path, commit, verified, closed in rows:
+            if not verified or closed is None:
+                db.execute("UPDATE codeagent.team_jobs SET cleanup_reason = 'execution_not_verified' WHERE id = %s", (job,))
+                continue
+            key = "cleanup:" + str(job)
+            with db.transaction():
+                locked = db.execute("SELECT pg_try_advisory_xact_lock(hashtextextended(%s, 0))", (key,)).fetchone()[0]
+                if not locked:
+                    continue
+                claimed = db.execute("UPDATE codeagent.team_jobs SET cleanup_status = 'cleaning' WHERE id = %s AND cleanup_status IN ('retained', 'cleaning') RETURNING id",
+                                     (job,)).fetchone()
+                if not claimed:
+                    continue
+                try:
+                    with self.git_lock:
+                        result = cleanup_worktree(self.workspace, path, commit)
+                except (OSError, ValueError, subprocess.SubprocessError):
+                    result = {"status": "retained"}
+                db.execute("UPDATE codeagent.team_jobs SET cleanup_status = %s, cleaned_at = CASE WHEN %s = 'cleaned' THEN now() ELSE NULL END, cleanup_reason = %s WHERE id = %s",
+                           (result["status"], result["status"], result.get("reason", "cleanup_error"), job))
 
     def collect_messages(self):
         messages = []

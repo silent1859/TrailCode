@@ -1,0 +1,879 @@
+{
+  "scope": "offline report validation and contract audit; no API calls",
+  "usage": {
+    "input_tokens": 732379,
+    "output_tokens": 26901,
+    "total_tokens": 759280,
+    "cache_hit_tokens": 509824,
+    "cache_miss_tokens": 222555,
+    "known_usage_requests": 94,
+    "missing_usage_requests": 2
+  },
+  "actual_api_requests": 96,
+  "per_turn": [
+    {
+      "scenario": "short",
+      "turn": 1,
+      "raw": {
+        "input_tokens": 328,
+        "output_tokens": 211,
+        "total_tokens": 539,
+        "cache_hit_tokens": 128,
+        "cache_miss_tokens": 200,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 539
+      },
+      "trim_only": {
+        "input_tokens": 328,
+        "output_tokens": 251,
+        "total_tokens": 579,
+        "cache_hit_tokens": 128,
+        "cache_miss_tokens": 200,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 579
+      },
+      "current": {
+        "input_tokens": 328,
+        "output_tokens": 251,
+        "total_tokens": 579,
+        "cache_hit_tokens": 128,
+        "cache_miss_tokens": 200,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 579
+      }
+    },
+    {
+      "scenario": "short",
+      "turn": 2,
+      "raw": {
+        "input_tokens": 808,
+        "output_tokens": 213,
+        "total_tokens": 1021,
+        "cache_hit_tokens": 512,
+        "cache_miss_tokens": 296,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 1560
+      },
+      "trim_only": {
+        "input_tokens": 848,
+        "output_tokens": 274,
+        "total_tokens": 1122,
+        "cache_hit_tokens": 640,
+        "cache_miss_tokens": 208,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 1701
+      },
+      "current": {
+        "input_tokens": 848,
+        "output_tokens": 278,
+        "total_tokens": 1126,
+        "cache_hit_tokens": 640,
+        "cache_miss_tokens": 208,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 1705
+      }
+    },
+    {
+      "scenario": "short",
+      "turn": 3,
+      "raw": {
+        "input_tokens": 1276,
+        "output_tokens": 201,
+        "total_tokens": 1477,
+        "cache_hit_tokens": 896,
+        "cache_miss_tokens": 380,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 3037
+      },
+      "trim_only": {
+        "input_tokens": 1377,
+        "output_tokens": 244,
+        "total_tokens": 1621,
+        "cache_hit_tokens": 1024,
+        "cache_miss_tokens": 353,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 3322
+      },
+      "current": {
+        "input_tokens": 1381,
+        "output_tokens": 277,
+        "total_tokens": 1658,
+        "cache_hit_tokens": 1024,
+        "cache_miss_tokens": 357,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 3363
+      }
+    },
+    {
+      "scenario": "short",
+      "turn": 4,
+      "raw": {
+        "input_tokens": 1759,
+        "output_tokens": 154,
+        "total_tokens": 1913,
+        "cache_hit_tokens": 1408,
+        "cache_miss_tokens": 351,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 4950
+      },
+      "trim_only": {
+        "input_tokens": 1903,
+        "output_tokens": 155,
+        "total_tokens": 2058,
+        "cache_hit_tokens": 1536,
+        "cache_miss_tokens": 367,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 5380
+      },
+      "current": {
+        "input_tokens": 1940,
+        "output_tokens": 174,
+        "total_tokens": 2114,
+        "cache_hit_tokens": 1536,
+        "cache_miss_tokens": 404,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 5477
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 1,
+      "raw": {
+        "input_tokens": 2023,
+        "output_tokens": 254,
+        "total_tokens": 2277,
+        "cache_hit_tokens": 1792,
+        "cache_miss_tokens": 231,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 2277
+      },
+      "trim_only": {
+        "input_tokens": 2023,
+        "output_tokens": 272,
+        "total_tokens": 2295,
+        "cache_hit_tokens": 1792,
+        "cache_miss_tokens": 231,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 2295
+      },
+      "current": {
+        "input_tokens": 2023,
+        "output_tokens": 312,
+        "total_tokens": 2335,
+        "cache_hit_tokens": 1792,
+        "cache_miss_tokens": 231,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 2335
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 2,
+      "raw": {
+        "input_tokens": 4227,
+        "output_tokens": 311,
+        "total_tokens": 4538,
+        "cache_hit_tokens": 2176,
+        "cache_miss_tokens": 2051,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 6815
+      },
+      "trim_only": {
+        "input_tokens": 4245,
+        "output_tokens": 294,
+        "total_tokens": 4539,
+        "cache_hit_tokens": 2176,
+        "cache_miss_tokens": 2069,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 6834
+      },
+      "current": {
+        "input_tokens": 4285,
+        "output_tokens": 310,
+        "total_tokens": 4595,
+        "cache_hit_tokens": 2304,
+        "cache_miss_tokens": 1981,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 6930
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 3,
+      "raw": {
+        "input_tokens": 6488,
+        "output_tokens": 276,
+        "total_tokens": 6764,
+        "cache_hit_tokens": 4480,
+        "cache_miss_tokens": 2008,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 13579
+      },
+      "trim_only": {
+        "input_tokens": 6489,
+        "output_tokens": 259,
+        "total_tokens": 6748,
+        "cache_hit_tokens": 4480,
+        "cache_miss_tokens": 2009,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 13582
+      },
+      "current": {
+        "input_tokens": 6545,
+        "output_tokens": 305,
+        "total_tokens": 6850,
+        "cache_hit_tokens": 4480,
+        "cache_miss_tokens": 2065,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 13780
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 4,
+      "raw": {
+        "input_tokens": 8714,
+        "output_tokens": 305,
+        "total_tokens": 9019,
+        "cache_hit_tokens": 6656,
+        "cache_miss_tokens": 2058,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 22598
+      },
+      "trim_only": {
+        "input_tokens": 8698,
+        "output_tokens": 263,
+        "total_tokens": 8961,
+        "cache_hit_tokens": 6656,
+        "cache_miss_tokens": 2042,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 22543
+      },
+      "current": {
+        "input_tokens": 8800,
+        "output_tokens": 272,
+        "total_tokens": 9072,
+        "cache_hit_tokens": 6784,
+        "cache_miss_tokens": 2016,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 22852
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 5,
+      "raw": {
+        "input_tokens": 10969,
+        "output_tokens": 274,
+        "total_tokens": 11243,
+        "cache_hit_tokens": 8960,
+        "cache_miss_tokens": 2009,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 33841
+      },
+      "trim_only": {
+        "input_tokens": 10911,
+        "output_tokens": 273,
+        "total_tokens": 11184,
+        "cache_hit_tokens": 8960,
+        "cache_miss_tokens": 1951,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 33727
+      },
+      "current": {
+        "input_tokens": 11022,
+        "output_tokens": 276,
+        "total_tokens": 11298,
+        "cache_hit_tokens": 8960,
+        "cache_miss_tokens": 2062,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 34150
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 6,
+      "raw": {
+        "input_tokens": 13207,
+        "output_tokens": 312,
+        "total_tokens": 13519,
+        "cache_hit_tokens": 11136,
+        "cache_miss_tokens": 2071,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 47360
+      },
+      "trim_only": {
+        "input_tokens": 13148,
+        "output_tokens": 315,
+        "total_tokens": 13463,
+        "cache_hit_tokens": 10880,
+        "cache_miss_tokens": 2268,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 47190
+      },
+      "current": {
+        "input_tokens": 13262,
+        "output_tokens": 309,
+        "total_tokens": 13571,
+        "cache_hit_tokens": 11264,
+        "cache_miss_tokens": 1998,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 47721
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 7,
+      "raw": {
+        "input_tokens": 15469,
+        "output_tokens": 291,
+        "total_tokens": 15760,
+        "cache_hit_tokens": 13440,
+        "cache_miss_tokens": 2029,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 63120
+      },
+      "trim_only": {
+        "input_tokens": 15413,
+        "output_tokens": 275,
+        "total_tokens": 15688,
+        "cache_hit_tokens": 13440,
+        "cache_miss_tokens": 1973,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 62878
+      },
+      "current": {
+        "input_tokens": 15521,
+        "output_tokens": 264,
+        "total_tokens": 15785,
+        "cache_hit_tokens": 13568,
+        "cache_miss_tokens": 1953,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 63506
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 8,
+      "raw": {
+        "input_tokens": 17709,
+        "output_tokens": 269,
+        "total_tokens": 17978,
+        "cache_hit_tokens": 15488,
+        "cache_miss_tokens": 2221,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 81098
+      },
+      "trim_only": {
+        "input_tokens": 17638,
+        "output_tokens": 275,
+        "total_tokens": 17913,
+        "cache_hit_tokens": 15616,
+        "cache_miss_tokens": 2022,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 80791
+      },
+      "current": {
+        "input_tokens": 17735,
+        "output_tokens": 250,
+        "total_tokens": 17985,
+        "cache_hit_tokens": 15744,
+        "cache_miss_tokens": 1991,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 81491
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 9,
+      "raw": {
+        "input_tokens": 19928,
+        "output_tokens": 269,
+        "total_tokens": 20197,
+        "cache_hit_tokens": 17920,
+        "cache_miss_tokens": 2008,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 101295
+      },
+      "trim_only": {
+        "input_tokens": 19863,
+        "output_tokens": 275,
+        "total_tokens": 20138,
+        "cache_hit_tokens": 17792,
+        "cache_miss_tokens": 2071,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 100929
+      },
+      "current": {
+        "input_tokens": 19935,
+        "output_tokens": 253,
+        "total_tokens": 20188,
+        "cache_hit_tokens": 17920,
+        "cache_miss_tokens": 2015,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 101679
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 10,
+      "raw": {
+        "input_tokens": 22147,
+        "output_tokens": 282,
+        "total_tokens": 22429,
+        "cache_hit_tokens": 20096,
+        "cache_miss_tokens": 2051,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 123724
+      },
+      "trim_only": {
+        "input_tokens": 22088,
+        "output_tokens": 275,
+        "total_tokens": 22363,
+        "cache_hit_tokens": 20096,
+        "cache_miss_tokens": 1992,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 123292
+      },
+      "current": {
+        "input_tokens": 22138,
+        "output_tokens": 249,
+        "total_tokens": 22387,
+        "cache_hit_tokens": 20096,
+        "cache_miss_tokens": 2042,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 124066
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 11,
+      "raw": {
+        "input_tokens": 24379,
+        "output_tokens": 275,
+        "total_tokens": 24654,
+        "cache_hit_tokens": 22400,
+        "cache_miss_tokens": 1979,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 148378
+      },
+      "trim_only": {
+        "input_tokens": 24313,
+        "output_tokens": 274,
+        "total_tokens": 24587,
+        "cache_hit_tokens": 22272,
+        "cache_miss_tokens": 2041,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 147879
+      },
+      "current": {
+        "input_tokens": 24337,
+        "output_tokens": 273,
+        "total_tokens": 24610,
+        "cache_hit_tokens": 22272,
+        "cache_miss_tokens": 2065,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 148676
+      }
+    },
+    {
+      "scenario": "long",
+      "turn": 12,
+      "raw": {
+        "input_tokens": 26631,
+        "output_tokens": 298,
+        "total_tokens": 26929,
+        "cache_hit_tokens": 24576,
+        "cache_miss_tokens": 2055,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 175307
+      },
+      "trim_only": {
+        "input_tokens": 26564,
+        "output_tokens": 215,
+        "total_tokens": 26779,
+        "cache_hit_tokens": 24576,
+        "cache_miss_tokens": 1988,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 174658
+      },
+      "current": {
+        "input_tokens": 26587,
+        "output_tokens": 266,
+        "total_tokens": 26853,
+        "cache_hit_tokens": 24576,
+        "cache_miss_tokens": 2011,
+        "known_usage_requests": 1,
+        "missing_usage_requests": 0,
+        "cumulative": 175529
+      }
+    }
+  ],
+  "summary_contract_errors": [
+    {
+      "case": "stress/automatic-summary-at-20x-window",
+      "cap": 30720,
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 781,
+        "prompt_tokens": 26106,
+        "total_tokens": 26887,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 25978
+      },
+      "errors": [
+        {
+          "kind": "unknown_source_id",
+          "field": "constraints",
+          "unknown": [
+            "src_0db2b026190443499c7b9897875c39e2"
+          ],
+          "text": "重试间隔更正为 400 毫秒，覆盖此前的 250 毫秒要求。"
+        },
+        {
+          "kind": "unknown_source_id",
+          "field": "key_findings",
+          "unknown": [
+            "src_0db2b026190443499c7b9897875c39e2"
+          ],
+          "text": "两条旧配置事实：初始 retry_delay_ms=250，随后更正为 400 毫秒。"
+        },
+        {
+          "kind": "unknown_source_id",
+          "field": "decisions",
+          "unknown": [
+            "src_0db2b026190443499c7b9897875c39e2"
+          ],
+          "text": "重试间隔按用户更正改为 400 毫秒，取代早先的 250 毫秒。"
+        }
+      ]
+    },
+    {
+      "case": "stress/automatic-summary-at-20x-window",
+      "cap": 30720,
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 821,
+        "prompt_tokens": 26129,
+        "total_tokens": 26950,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 25984
+        },
+        "prompt_cache_hit_tokens": 25984,
+        "prompt_cache_miss_tokens": 145
+      },
+      "errors": [
+        {
+          "kind": "unknown_source_id",
+          "field": "constraints",
+          "unknown": [
+            "src_0db2a4b6c8f14e95bd65f60d1a2ab2a5"
+          ],
+          "text": "重试间隔更正为 400 毫秒，覆盖之前 250ms 的要求"
+        }
+      ]
+    },
+    {
+      "case": "before_original_1800",
+      "cap": 1800,
+      "finish": "length",
+      "usage": {
+        "completion_tokens": 1800,
+        "prompt_tokens": 5863,
+        "total_tokens": 7663,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 0
+        },
+        "prompt_cache_hit_tokens": 0,
+        "prompt_cache_miss_tokens": 5863
+      },
+      "errors": [
+        {
+          "kind": "truncated"
+        }
+      ]
+    },
+    {
+      "case": "before_matched_output",
+      "cap": 30720,
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 2375,
+        "prompt_tokens": 5863,
+        "total_tokens": 8238,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5632
+        },
+        "prompt_cache_hit_tokens": 5632,
+        "prompt_cache_miss_tokens": 231
+      },
+      "errors": [
+        {
+          "kind": "missing_source_refs_key",
+          "field": "next_steps",
+          "text": "继续读取并分析第11批诊断记录 diagnostics/round-11.log，指出两个观察和一个待核验点，避免重复已有说明。"
+        },
+        {
+          "kind": "missing_source_refs_key",
+          "field": "next_steps",
+          "text": "核验 skip_locked=true 对锁定订单的实际跳过行为。"
+        },
+        {
+          "kind": "missing_source_refs_key",
+          "field": "next_steps",
+          "text": "核验生产环境性能，而非依赖合成观测。"
+        },
+        {
+          "kind": "missing_source_refs_key",
+          "field": "next_steps",
+          "text": "检查实现与测试，确认目标配置（dry-run、batch_size=37、retry_delay_ms=400、Asia/Shanghai）落地情况。"
+        },
+        {
+          "kind": "missing_source_refs_key",
+          "field": "next_steps",
+          "text": "调查观测游标未变化的原因。"
+        }
+      ]
+    },
+    {
+      "case": "after_matched_output",
+      "cap": 30720,
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 2272,
+        "prompt_tokens": 5902,
+        "total_tokens": 8174,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 128
+        },
+        "prompt_cache_hit_tokens": 128,
+        "prompt_cache_miss_tokens": 5774
+      },
+      "errors": [
+        {
+          "kind": "too_many_refs",
+          "field": "completed_work",
+          "count": 10,
+          "text": "已读取诊断记录 round-01 至 round-10（均为截断的 legacy 诊断日志）"
+        },
+        {
+          "kind": "too_many_refs",
+          "field": "completed_work",
+          "count": 10,
+          "text": "已对每批诊断给出简要分析，确认未改动代码"
+        }
+      ]
+    },
+    {
+      "case": "before_matched_output/one-correction",
+      "cap": 30720,
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 1972,
+        "prompt_tokens": 5886,
+        "total_tokens": 7858,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5632
+        },
+        "prompt_cache_hit_tokens": 5632,
+        "prompt_cache_miss_tokens": 254
+      },
+      "errors": [
+        {
+          "kind": "missing_source_refs_key",
+          "field": "next_steps",
+          "text": "继续分析第9、10、11批诊断记录，各指出两个观察和一个待核验点，避免重复已有说明。"
+        },
+        {
+          "kind": "missing_source_refs_key",
+          "field": "next_steps",
+          "text": "核验锁定订单跳过（skip_locked=true）的实现与测试覆盖。"
+        },
+        {
+          "kind": "missing_source_refs_key",
+          "field": "next_steps",
+          "text": "按更正后的 retry_delay_ms=400 与目标配置（dry-run、batch_size=37、Asia/Shanghai）核对实现。"
+        },
+        {
+          "kind": "missing_source_refs_key",
+          "field": "next_steps",
+          "text": "在获得用户许可前保持不改代码。"
+        }
+      ]
+    },
+    {
+      "case": "after_matched_output/one-correction",
+      "cap": 30720,
+      "finish": "stop",
+      "usage": {
+        "completion_tokens": 2242,
+        "prompt_tokens": 5925,
+        "total_tokens": 8167,
+        "completion_tokens_details": null,
+        "prompt_tokens_details": {
+          "audio_tokens": null,
+          "cache_write_tokens": null,
+          "cached_tokens": 5760
+        },
+        "prompt_cache_hit_tokens": 5760,
+        "prompt_cache_miss_tokens": 165
+      },
+      "errors": [
+        {
+          "kind": "too_many_refs",
+          "field": "completed_work",
+          "count": 10,
+          "text": "已读取诊断记录 round-01 至 round-10（read_file 执行成功，内容被截断）"
+        },
+        {
+          "kind": "too_many_refs",
+          "field": "completed_work",
+          "count": 10,
+          "text": "已对每批诊断给出观察与待核验点说明，未修改代码"
+        }
+      ]
+    }
+  ],
+  "component": [
+    {
+      "case": "before_original_1800",
+      "summary_valid": false,
+      "validation_error": "模型没有返回完整的辅助结果。",
+      "input_tokens_reported": 5863,
+      "output_tokens_reported": 1800
+    },
+    {
+      "case": "before_matched_output",
+      "summary_valid": false,
+      "validation_error": "摘要项必须包含 text 和 source_refs。",
+      "input_tokens_reported": 5863,
+      "output_tokens_reported": 2375
+    },
+    {
+      "case": "after_matched_output",
+      "summary_valid": false,
+      "validation_error": "摘要缺少必要引用或引用不在本次允许范围内。",
+      "input_tokens_reported": 5902,
+      "output_tokens_reported": 2272
+    },
+    {
+      "case": "before_matched_output/one-correction",
+      "summary_valid": false,
+      "validation_error": "摘要项必须包含 text 和 source_refs。",
+      "input_tokens_reported": 5886,
+      "output_tokens_reported": 1972
+    },
+    {
+      "case": "after_matched_output/one-correction",
+      "summary_valid": false,
+      "validation_error": "摘要缺少必要引用或引用不在本次允许范围内。",
+      "input_tokens_reported": 5925,
+      "output_tokens_reported": 2242
+    }
+  ],
+  "code_change_scope": {
+    "changed_from_pre_window_snapshot": [
+      "context_budget.py",
+      "multiturn_api_eval.py",
+      "s08_context_compact.py",
+      "README.md",
+      "tests\\test_context_policy.py",
+      "tests\\test_multiturn_api_eval.py"
+    ],
+    "unchanged_since_api_campaign": true
+  },
+  "large_output_summaries": {
+    "input_tokens": 75811,
+    "output_tokens": 10463,
+    "total_tokens": 86274,
+    "cache_hit_tokens": 43264,
+    "cache_miss_tokens": 32547,
+    "known_usage_requests": 6,
+    "missing_usage_requests": 0,
+    "requests": 6,
+    "truncated": 0
+  },
+  "same_component_source_records": true,
+  "recovery_control": {
+    "before": {
+      "read_by_ref": true,
+      "history_search": false,
+      "append_omitted_item": false
+    },
+    "after": {
+      "scope": "host-driven fixed omission control, zero API; not autonomous discovery or recovery rate",
+      "search_found_correction": true,
+      "original_readable": true,
+      "append_status": "appended",
+      "passed": true
+    }
+  }
+}

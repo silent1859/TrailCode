@@ -32,7 +32,7 @@ def stop_process(proc, env):
         taskkill = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "taskkill.exe"
         try:
             stopped = subprocess.run(
-                [str(taskkill), "/pid", str(proc.pid), "/t", "/f"], env=env, timeout=3,
+                [str(taskkill), "/pid", str(proc.pid), "/t", "/f"], env=env, timeout=8,
                 stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 creationflags=subprocess.CREATE_NO_WINDOW,
             )
@@ -82,11 +82,21 @@ def run_background_process(command, workspace, cancel, timeout):
     if cancel.is_set():
         return {"status": "cancelled", "error": "Cancelled before launching the command"}
     argv, env = s01.command_invocation(command)
-    options = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.CREATE_NO_WINDOW}
-               if os.name == "nt" else {"start_new_session": True})
+    job = None
+    options = {} if os.name == "nt" else {"start_new_session": True}
     with TemporaryFile() as stdout, TemporaryFile() as stderr:
-        proc = subprocess.Popen(argv, cwd=workspace, env=env, stdin=subprocess.DEVNULL,
-                                stdout=stdout, stderr=stderr, **options)
+        if os.name == "nt":
+            from windows_process_job import WindowsProcessJob
+
+            job = WindowsProcessJob()
+        launch = job.launch if job else subprocess.Popen
+        try:
+            proc = launch(argv, cwd=workspace, env=env, stdin=subprocess.DEVNULL,
+                          stdout=stdout, stderr=stderr, **options)
+        except BaseException:
+            if job:
+                job.close()
+            raise
         deadline = monotonic() + timeout
         stop_reason = None
         cleanup_confirmed = True
@@ -95,16 +105,27 @@ def run_background_process(command, workspace, cancel, timeout):
                 remaining = deadline - monotonic()
                 if cancel.is_set() or remaining <= 0:
                     stop_reason = "cancelled" if cancel.is_set() else "timed_out"
-                    cleanup_confirmed = stop_process(proc, env)
+                    cleanup_confirmed = job.terminate() if job else stop_process(proc, env)
                     break
                 cancel.wait(min(0.1, remaining))
         finally:
-            if stop_reason is None and proc.poll() is None:
-                stop_process(proc, env)
+            if job:
+                try:
+                    # Also account for children left behind after the shell exits normally.
+                    cleanup_confirmed = job.terminate() and cleanup_confirmed
+                    proc.wait(timeout=2)
+                except (OSError, subprocess.TimeoutExpired):
+                    cleanup_confirmed = False
+                finally:
+                    job.close()
+            elif stop_reason is None and proc.poll() is None:
+                cleanup_confirmed = stop_process(proc, env)
         out, out_truncated = capture(stdout)
         err, err_truncated = capture(stderr)
         status = stop_reason or ("succeeded" if proc.returncode == 0 else "failed")
         result = {"status": status, "exit_code": proc.returncode, "stdout": out, "stderr": err,
+                  "cleanup_verified": cleanup_confirmed if os.name == "nt" else False,
+                  "process_scope": "windows_job" if os.name == "nt" else "posix_group",
                   "stdout_truncated": out_truncated, "stderr_truncated": err_truncated}
         if not cleanup_confirmed:
             result.update(status="failed", cleanup_unconfirmed=True, error="Could not confirm process tree cleanup")

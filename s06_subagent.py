@@ -38,13 +38,15 @@ TOOL_INSTRUCTION = (
     + "可以用 task 委派一项独立的调查、审查或代码实现。任务描述需自包含，传入目标、验收条件及相关项目约束。"
     "子 Agent 共享工作目录，写文件、编辑与命令执行仍需逐次确认。"
     "根据它返回的实际改动、验证结果和证据决定如何继续。子 Agent 自有历史，ref_id 只在它的上下文内使用。"
+    "队友报告相反时先核对工作目录、代码指纹、文件行号和实际命令回执。"
+    "复查同一问题并取得新的验证证据后再决定，不按多数票完成任务。只有用户意图仍有歧义且会影响修改位置时才询问用户。"
 )
 
 
 def run_subagent(client, model, prompt, workspace, *, context_chars=None, parent_journal=None, parent_execution=None,
-                 journal_scope=None, allowed_tools=None, confirm=None, stop_requested=None):
+                 journal_scope=None, allowed_tools=None, confirm=None, stop_requested=None, context_window=None, output_tokens=4096):
     from openai import APIError
-    from s08_context_compact import CORRECT_SUMMARY_TOOL, DEFAULT_CONTEXT_CHARS, SOURCE_TOOL, ContextManager
+    from s08_context_compact import CONTEXT_TOOLS, ContextManager
 
     messages = [
         {"role": "system", "content": (
@@ -57,10 +59,10 @@ def run_subagent(client, model, prompt, workspace, *, context_chars=None, parent
         )},
         {"role": "user", "content": prompt},
     ]
-    private_tools = {SOURCE_TOOL["function"]["name"], CORRECT_SUMMARY_TOOL["function"]["name"]}
+    private_tools = {tool["function"]["name"] for tool in CONTEXT_TOOLS}
     allowed = set(s02.TOOL_HANDLERS) if allowed_tools is None else allowed_tools
     tools = [entry for entry in s02.TOOLS if entry["function"]["name"] in allowed]
-    tools.extend((SOURCE_TOOL, CORRECT_SUMMARY_TOOL))
+    tools.extend(CONTEXT_TOOLS)
     evidence = deque(maxlen=MAX_RETURNED_EVIDENCE)
     evidence_count = 0
 
@@ -83,7 +85,11 @@ def run_subagent(client, model, prompt, workspace, *, context_chars=None, parent
     result = {}
     try:
         with session as journal:
-            context = ContextManager(context_chars or DEFAULT_CONTEXT_CHARS, journal=journal)
+            from execution_runtime import CURRENT_RUN
+
+            parent_control = CURRENT_RUN.get()
+            context = ContextManager(context_chars, context_window=context_window or getattr(parent_control, "context_window", None),
+                                     output_tokens=getattr(parent_control, "requested_output_tokens", output_tokens), journal=journal)
             todo = SimpleNamespace(todos=[])
             if journal is not None:
                 result["context_id"] = str(journal.context_id)
@@ -105,7 +111,8 @@ def run_subagent(client, model, prompt, workspace, *, context_chars=None, parent
                     status = output.get("status") or ("failed" if "error" in output or output.get("exit_code", 0)
                                                      else "succeeded")
                     evidence.append({"tool": call.function.name, "status": status, **{
-                        key: output[key] for key in ("path", "start_line", "changed", "exit_code", "execution_id")
+                        key: output[key] for key in ("path", "start_line", "changed", "exit_code", "execution_id",
+                                                    "workdir", "workspace_fingerprint", "code_changed_during_command")
                         if key in output
                     }})
                     evidence_count += 1
@@ -114,7 +121,7 @@ def run_subagent(client, model, prompt, workspace, *, context_chars=None, parent
             summary = s01.agent_loop(
                 client, model, messages, workspace, tools=tools, tool_executor=execute,
                 max_model_calls=MAX_SUBAGENT_MODEL_CALLS, journal=journal,
-                prepare_request=lambda history, available, ask: context.prepare(history, available, ask, todo=todo),
+                prepare_request=context.request_builder(todo),
                 on_model_response=context.note_model_response,
                 stop_requested=stop_requested,
             )
@@ -158,6 +165,22 @@ def main(*, chapter="s06 Subagent", extra_tools=(), internal_handlers=None,
          on_complete=None, handle_command=None, journal=None, background=None, on_model_response=None, scheduler=None,
          team=None, mcp_enabled=False, workflow_enabled=False):
     todo = s05.TodoManager()
+    if journal is not None:
+        todo.update(journal.runtime_state.get("todos", []))
+        journal.state_providers["todos"] = lambda: todo.todos
+    goal = None
+    if getattr(args, "goal_enabled", False):
+        from dataclasses import asdict
+        from goal_runtime import GoalController, GoalState
+
+        goal = GoalController(args.max_goal_blocks)
+        if journal is not None:
+            saved_goal = journal.runtime_state.get("goal")
+            if saved_goal:
+                goal.state = GoalState(**saved_goal)
+                if goal.state.status == "active":
+                    goal.pause("从检查点恢复，请显式 /goal resume")
+            journal.state_providers["goal"] = lambda: asdict(goal.state) if goal.state else None
     internal_handlers = internal_handlers or {}
 
     def permission_hook(call, workspace):
@@ -228,7 +251,8 @@ def main(*, chapter="s06 Subagent", extra_tools=(), internal_handlers=None,
         on_prompt=lambda query: hooks.trigger("UserPromptSubmit", query),
         on_stop=lambda messages: hooks.trigger("Stop", messages),
         after_tool_round=todo.after_tool_round,
-        max_model_calls=s05.MAX_MODEL_CALLS,
+        max_model_calls=getattr(args, "max_model_calls", s05.MAX_MODEL_CALLS),
+        goal=goal,
         make_tool_executor=make_tool_executor if make_tool_pool is None else None,
         make_tool_pool=make_tool_pool,
         parser=parser,

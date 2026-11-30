@@ -60,20 +60,21 @@ class GoalLoopTest(unittest.TestCase):
         self.assertEqual(self.goal.state.status, "paused")
 
         self.model.reset_mock()
+        self.goal.command("/goal resume", len(self.messages))
         self.model.side_effect = [response("再次尝试")]
         answer = agent_loop(self.client, "offline", self.messages, self.workspace, max_model_calls=1, goal=self.goal)
         self.assertIn("请求上限", answer)
-        self.assertTrue(self.goal.active)
+        self.assertEqual(self.goal.state.status, "paused")
         self.model.assert_called_once()
 
     def test_goal_pauses_on_denied_tool_without_retrying_batch(self):
-        call = SimpleNamespace(id="denied", function=SimpleNamespace(name="run_command", arguments="{}"))
+        call = SimpleNamespace(id="denied", function=SimpleNamespace(name="run_command", arguments='{"command":"python -m unittest"}'))
         duplicate = SimpleNamespace(id="duplicate", function=call.function)
         executor = Mock(return_value={"status": "permission_denied", "error": "user declined"})
         self.model.return_value = response(calls=(call, duplicate))
         answer = agent_loop(self.client, "offline", self.messages, self.workspace, tool_executor=executor, goal=self.goal)
         self.assertIn("未获授权", answer)
-        self.assertTrue(self.goal.active)
+        self.assertEqual(self.goal.state.status, "paused")
         executor.assert_called_once_with(call, self.workspace)
         self.model.assert_called_once()
         self.assertEqual(self.messages[-1]["tool_call_id"], "duplicate")

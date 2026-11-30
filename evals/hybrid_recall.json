@@ -1,0 +1,138 @@
+{
+  "cases": [
+    {
+      "id": "candidate-cutoff",
+      "count": 80,
+      "query": "login regression",
+      "relevant": [
+        "memory-074"
+      ],
+      "entries": [
+        {
+          "index": 74,
+          "description": "login regression command",
+          "body": "python -m unittest test_login"
+        }
+      ]
+    },
+    {
+      "id": "synonym-without-keyword-overlap",
+      "count": 80,
+      "query": "sign-in failure",
+      "relevant": [
+        "memory-074"
+      ],
+      "entries": [
+        {
+          "index": 74,
+          "description": "authentication regression command",
+          "body": "python -m unittest test_login"
+        }
+      ]
+    },
+    {
+      "id": "no-relevant-memory",
+      "count": 80,
+      "query": "shipping address",
+      "relevant": [],
+      "entries": []
+    },
+    {
+      "id": "chinese-keywords",
+      "count": 80,
+      "query": "登录回归测试",
+      "relevant": [
+        "memory-074"
+      ],
+      "entries": [
+        {
+          "index": 74,
+          "description": "登录回归测试命令",
+          "body": "python -m unittest test_login"
+        }
+      ]
+    },
+    {
+      "id": "multiple-relevant",
+      "count": 80,
+      "query": "login regression",
+      "relevant": [
+        "memory-070",
+        "memory-074"
+      ],
+      "entries": [
+        {
+          "index": 70,
+          "description": "login API route",
+          "body": "Login starts at auth.py."
+        },
+        {
+          "index": 74,
+          "description": "login regression command",
+          "body": "python -m unittest test_login"
+        }
+      ]
+    },
+    {
+      "id": "selection-limit",
+      "count": 8,
+      "query": "login regression",
+      "relevant": [
+        "memory-000",
+        "memory-001",
+        "memory-002",
+        "memory-003",
+        "memory-004",
+        "memory-005"
+      ],
+      "entries": [
+        {
+          "index": 0,
+          "description": "login regression one",
+          "body": "entry one"
+        },
+        {
+          "index": 1,
+          "description": "login regression two",
+          "body": "entry two"
+        },
+        {
+          "index": 2,
+          "description": "login regression three",
+          "body": "entry three"
+        },
+        {
+          "index": 3,
+          "description": "login regression four",
+          "body": "entry four"
+        },
+        {
+          "index": 4,
+          "description": "login regression five",
+          "body": "entry five"
+        },
+        {
+          "index": 5,
+          "description": "login regression six",
+          "body": "entry six"
+        }
+      ]
+    },
+    {
+      "id": "body-only-beyond-old-cutoff",
+      "count": 80,
+      "query": "authentication",
+      "relevant": [
+        "memory-079"
+      ],
+      "entries": [
+        {
+          "index": 79,
+          "description": "ordinary record",
+          "body": "authentication regression command: run check_auth"
+        }
+      ]
+    }
+  ],
+  "measurement": "Candidate-stage coverage only; no final Recall@5 or model-semantic score."
+}

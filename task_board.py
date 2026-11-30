@@ -188,6 +188,21 @@ class TaskBoard:
                 FROM released WHERE w.workspace_id = %s AND w.id = released.work_item_id
                   AND w.status = 'in_progress' AND released.status = 'running'""", (self.workspace_id, self.workspace_id),
         )
+        self.db.execute(
+            """INSERT INTO codeagent.team_jobs
+                   (id, lead_session_id, workspace_id, work_item_id, access, status, attempt, retry_of)
+               SELECT gen_random_uuid(), j.lead_session_id, j.workspace_id, j.work_item_id, j.access,
+                      'queued', j.attempt + 1, j.id
+               FROM codeagent.team_jobs j JOIN codeagent.work_items w
+                 ON w.workspace_id = j.workspace_id AND w.id = j.work_item_id
+               WHERE j.workspace_id = %s AND j.status = 'failed' AND j.lease_until <= now()
+                 AND j.access = 'read_only' AND j.attempt < 3 AND w.status = 'pending'
+                 AND NOT EXISTS (SELECT 1 FROM codeagent.team_jobs n WHERE n.retry_of = j.id)
+                 AND NOT EXISTS (SELECT 1 FROM codeagent.team_jobs a
+                                 WHERE a.workspace_id = j.workspace_id AND a.work_item_id = j.work_item_id
+                                   AND a.status IN ('queued', 'running'))
+               ON CONFLICT DO NOTHING""", (self.workspace_id,),
+        )
 
     def check_team_reservation(self, ident, team_job):
         row = self.db.execute(
@@ -222,7 +237,7 @@ class TaskBoard:
         ident = decode_id(verification_id, "exec_")
         digest = command_hash(command) if command is not None else None
         entry = self.db.execute(
-            """SELECT e.id FROM codeagent.tool_executions e
+            """SELECT e.id, e.workdir, e.workspace_fingerprint, e.code_changed FROM codeagent.tool_executions e
                JOIN codeagent.tasks t ON t.id = e.task_id
                JOIN codeagent.sessions s ON s.id = t.session_id
                WHERE e.id = %s AND s.workspace_id = %s AND s.actor_id = %s
@@ -233,6 +248,17 @@ class TaskBoard:
         ).fetchone()
         if entry is None:
             raise TaskRuleError("Verification must reference your successful approved command after claiming this task")
+        from execution_runtime import CURRENT_RUN
+        from evidence_runtime import code_fingerprint
+
+        control = CURRENT_RUN.get()
+        root = getattr(self, "workspace", None) or (control.checkpoints.workspace if control and control.checkpoints else None)
+        if root is not None:
+            from pathlib import Path
+
+            if (entry[1] != str(Path(root).resolve()) or not entry[2] or entry[3]
+                    or code_fingerprint(root) != entry[2]):
+                raise TaskRuleError("Validation receipt does not match the current code; run the required command again")
         return ident
 
     def complete(self, task_id, verification_id=None, *, team_job=None):
@@ -240,12 +266,46 @@ class TaskBoard:
         with self.db.transaction():
             self.lock_workspace()
             self.expire_team_jobs()
+            conflicts = self.db.execute("""SELECT DISTINCT a.lead_session_id, a.command_sha256, a.fingerprint FROM codeagent.team_checks a
+                                           JOIN codeagent.team_checks b ON a.lead_session_id = b.lead_session_id
+                                            AND a.command_sha256 = b.command_sha256 AND a.fingerprint = b.fingerprint
+                                            AND a.passed <> b.passed AND a.resolved_by IS NULL AND b.resolved_by IS NULL
+                                           WHERE a.workspace_id = %s AND (a.work_item_id = %s OR b.work_item_id = %s)""",
+                                        (self.workspace_id, ident, ident)).fetchall()
+            if conflicts and verification_id is None:
+                raise TaskRuleError("Conflicting teammate evidence requires a fresh verification receipt")
             self.check_team_reservation(ident, team_job)
             row = self.row(ident)
             current = record(row, details=True)
             if current["status"] != "in_progress" or current["owner"] != self.actor_id:
                 raise TaskRuleError("Only the current owner may complete an in-progress task")
+            if current["unfinished_dependencies"]:
+                raise TaskRuleError("Dependencies require review before this task can complete",
+                                    blocked_by=current["unfinished_dependencies"])
             execution = self.verify_execution(verification_id, current["verification_command"], row[9])
+            for lead, command, fingerprint in conflicts:
+                latest = self.db.execute("""SELECT max(e.finished_at) FROM codeagent.team_checks c
+                                            JOIN codeagent.tool_executions e ON e.id = c.execution_id
+                                            WHERE c.lead_session_id = %s AND c.command_sha256 = %s
+                                              AND c.fingerprint = %s AND c.resolved_by IS NULL""",
+                                         (lead, command, fingerprint)).fetchone()[0]
+                fresh = self.db.execute("""SELECT e.id FROM codeagent.tool_executions e
+                                            JOIN codeagent.tasks t ON t.id = e.task_id
+                                            JOIN codeagent.sessions s ON s.id = t.session_id
+                                            WHERE s.workspace_id = %s AND s.actor_id = %s
+                                              AND e.command_sha256 = %s AND e.started_at > %s
+                                              AND e.started_at >= %s AND e.approval_status = 'approved'
+                                              AND e.execution_status = 'succeeded' AND e.exit_code = 0
+                                              AND e.result_ref IS NOT NULL AND e.code_changed = false
+                                            ORDER BY e.finished_at DESC LIMIT 1""",
+                                        (self.workspace_id, self.actor_id, command, latest, row[9])).fetchone()
+                if fresh is None:
+                    raise TaskRuleError("Each conflicting check requires a fresh successful verification receipt")
+                self.verify_execution(f"exec_{fresh[0].hex}", None, row[9])
+                self.db.execute("""UPDATE codeagent.team_checks SET resolved_by = %s
+                                   WHERE lead_session_id = %s AND command_sha256 = %s
+                                     AND fingerprint = %s AND resolved_by IS NULL""",
+                                (fresh[0], lead, command, fingerprint))
             self.db.execute(
                 """UPDATE codeagent.work_items SET status = 'completed', completed_at = now(), verification_execution_id = %s
                    WHERE workspace_id = %s AND id = %s""", (execution, self.workspace_id, ident),

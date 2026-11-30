@@ -2,6 +2,8 @@
 
 import s01_agent_loop as s01
 import s02_tool_use as s02
+from execution_runtime import CURRENT_RUN, ApprovalCancelled
+from schema_validation import error_result
 
 
 READ_ONLY_TOOLS = {"glob", "grep", "read_file"}
@@ -23,6 +25,10 @@ TOOL_INSTRUCTION = (
 
 
 def ask_permission(tool_name, args, workspace, *, target=None):
+    control = CURRENT_RUN.get()
+    if control and control.confirm:
+        with control.span("approval", tool=tool_name):
+            return control.confirm(tool_name, args, workspace, target=target)
     print(f"\n{tool_name} 请求执行")
     print(f"  工作目录 {workspace}")
     if target is not None:
@@ -32,9 +38,15 @@ def ask_permission(tool_name, args, workspace, *, target=None):
         label = ARGUMENT_LABELS.get(key, repr(key))
         print(f"  {label} {value!r}")
     try:
-        answer = input("允许本次操作？ [y/N] ")
+        if control:
+            with control.span("approval", tool=tool_name):
+                answer = input("允许本次操作？ [y/N] ")
+        else:
+            answer = input("允许本次操作？ [y/N] ")
     except EOFError:
         return False
+    except KeyboardInterrupt:
+        raise ApprovalCancelled() from None
     return answer.strip().lower() in {"y", "yes"}
 
 
@@ -63,7 +75,7 @@ def check_permission(call, workspace, *, command_parameters=None, confirm=None):
             if name == "edit_file" and not args["old_text"]:
                 raise ValueError("'old_text' must be a non-empty string")
     except (OSError, RuntimeError, ValueError) as exc:
-        return {"error": str(exc)}
+        return error_result(exc)
 
     if not (confirm or ask_permission)(name, args, workspace, target=target):
         return {"status": "permission_denied", "error": "User declined. The tool was not executed."}

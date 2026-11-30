@@ -40,7 +40,8 @@ class TeamStore:
 
     def next(self, worker):
         pending = self.db.execute(
-            "SELECT 1 FROM codeagent.team_jobs WHERE lead_session_id = %s AND status = 'queued' LIMIT 1", (self.session,),
+            """SELECT 1 FROM codeagent.team_jobs WHERE lead_session_id = %s
+               AND (status = 'queued' OR (status = 'running' AND lease_until <= now())) LIMIT 1""", (self.session,),
         ).fetchone()
         if pending is None:
             return None
@@ -83,6 +84,41 @@ class TeamStore:
             self.db.execute("UPDATE codeagent.team_jobs SET context_id = %s, audit_task_id = %s WHERE id = %s",
                             (journal.context_id, journal.task_id, job))
 
+    def record_checks(self, job):
+        with self.db.transaction():
+            self.board.lock_workspace()
+            self.db.execute("""INSERT INTO codeagent.team_checks
+                               (execution_id, job_id, workspace_id, work_item_id, lead_session_id, command_sha256, fingerprint, passed)
+                               SELECT e.id, j.id, j.workspace_id, j.work_item_id, j.lead_session_id,
+                                      e.command_sha256, e.workspace_fingerprint, e.exit_code = 0
+                               FROM codeagent.team_jobs j JOIN codeagent.tool_executions e ON e.task_id = j.audit_task_id
+                               WHERE j.id = %s AND j.status = 'running' AND j.lease_until > now()
+                                 AND e.tool_name = 'run_command' AND e.approval_status = 'approved'
+                                 AND e.execution_status IN ('succeeded', 'failed') AND e.exit_code IS NOT NULL
+                                 AND e.command_sha256 IS NOT NULL AND e.workspace_fingerprint IS NOT NULL
+                                 AND e.code_changed = false ON CONFLICT DO NOTHING""", (job,))
+            conflicts = self.db.execute("""SELECT a.execution_id, b.execution_id, a.command_sha256 FROM codeagent.team_checks a
+                                      JOIN codeagent.team_checks b ON a.lead_session_id = b.lead_session_id
+                                       AND a.command_sha256 = b.command_sha256 AND a.fingerprint = b.fingerprint
+                                       AND a.passed <> b.passed AND a.resolved_by IS NULL AND b.resolved_by IS NULL
+                                      WHERE a.job_id = %s""", (job,)).fetchall()
+            if conflicts:
+                # Invalidate earlier completion and completed descendants once contradictory evidence becomes known.
+                self.db.execute("""WITH RECURSIVE affected(id) AS (
+                                      SELECT DISTINCT a.work_item_id FROM codeagent.team_checks a
+                                      JOIN codeagent.team_checks b ON a.lead_session_id = b.lead_session_id
+                                       AND a.command_sha256 = b.command_sha256 AND a.fingerprint = b.fingerprint
+                                       AND a.passed <> b.passed AND a.resolved_by IS NULL AND b.resolved_by IS NULL
+                                      WHERE a.lead_session_id = %s
+                                      UNION
+                                      SELECT d.work_item_id FROM codeagent.work_item_dependencies d
+                                      JOIN affected a ON d.prerequisite_id = a.id WHERE d.workspace_id = %s
+                                    ) UPDATE codeagent.work_items SET status = 'pending', owner_id = NULL,
+                                        claimed_at = NULL, completed_at = NULL, verification_execution_id = NULL
+                                      WHERE workspace_id = %s AND id IN (SELECT id FROM affected) AND status = 'completed'""",
+                                (self.session, self.board.workspace_id, self.board.workspace_id))
+            return conflicts
+
     def finish(self, job, worker, item, status, content, state):
         ident = decode_id(item["id"], "task_")
         with self.db.transaction():
@@ -108,10 +144,16 @@ class TeamStore:
 
     def list_jobs(self):
         return self.db.execute(
-            """SELECT j.id, j.work_item_id, j.access, j.status, w.name, j.worktree_path, j.branch
+            """SELECT j.id, j.work_item_id, j.access, j.status, w.name, j.worktree_path, j.branch,
+                      j.cleanup_status, j.cleanup_reason, j.integration_commit, j.processes_verified, j.execution_closed_at
                FROM codeagent.team_jobs j LEFT JOIN codeagent.team_workers w ON w.id = j.worker_id
                WHERE j.lead_session_id = %s ORDER BY j.created_at DESC, j.id LIMIT 30""", (self.session,),
         ).fetchall()
+
+    def execution_closed(self, job, worker, verified):
+        self.db.execute("""UPDATE codeagent.team_jobs SET execution_closed_at = clock_timestamp(), processes_verified = %s
+                           WHERE id = %s AND worker_id = %s AND status IN ('completed', 'review', 'failed', 'cancelled')""",
+                        (verified, job, worker))
 
     def deliveries(self):
         return self.db.execute(

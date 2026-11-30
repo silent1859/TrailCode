@@ -4,6 +4,7 @@ from contextlib import contextmanager
 from threading import Event, Thread
 
 from postgres_store import DatabaseError
+from execution_runtime import BudgetExceeded, ModelResponseError, RunControl, RunStopped, running
 
 
 def report_results(run_agent, client, model, workspace, history, journal, events, stop):
@@ -13,7 +14,8 @@ def report_results(run_agent, client, model, workspace, history, journal, events
         "状态 review 表示改动待集成和验证。按用户的语言回复。"
     )}]
     recent_request = next((message for message in reversed(history) if message["role"] == "user"
-                           and "_team_event" not in message and "_background_operation" not in message), None)
+                           and "_team_event" not in message and "_background_operation" not in message
+                           and "_internal_source" not in message), None)
     if recent_request is not None:
         request.append({"role": "user", "content": recent_request["content"][-2_000:]})
     request.extend({"role": "user", "content": event["content"]} for event in events)
@@ -29,8 +31,9 @@ def report_results(run_agent, client, model, workspace, history, journal, events
 
     with journal.turn("[自动] 汇报队友结果"):
         journal.model_call()
-        answer = run_agent(client, model, request, workspace, tools=(), max_model_calls=1,
-                           tool_executor=reject_tool, on_complete=mark_complete, stop_requested=stop.is_set)
+        with running(RunControl(max_model_calls=1, timeout=20, stop_requested=stop.is_set)):
+            answer = run_agent(client, model, request, workspace, tools=(), max_model_calls=1,
+                               tool_executor=reject_tool, on_complete=mark_complete, stop_requested=stop.is_set)
         if not completed or not answer.strip():
             return False
         start = len(history)
@@ -54,6 +57,7 @@ def listen_for_team_results(team, agent_lock, client_factory, run_agent, model, 
 
     def listen():
         pending_ack = []
+        attempts = 0
         with client_factory(20) as client:
             while not stop.is_set():
                 if not team.results_ready.wait(0.25):
@@ -79,15 +83,24 @@ def listen_for_team_results(team, agent_lock, client_factory, run_agent, model, 
                             team.results_ready.set()
                         else:
                             retry = True
-                except (APIError, DatabaseError):
+                except (APIError, DatabaseError, BudgetExceeded, ModelResponseError):
                     retry = True
+                except RunStopped:
+                    return
                 finally:
                     agent_lock.release()
 
                 if retry and not stop.is_set():
-                    print("[Teams] 暂未能汇报队友结果，将重试")
-                    team.results_ready.set()
-                    stop.wait(2)
+                    attempts += 1
+                    if attempts < 3:
+                        print("[Teams] 暂未能汇报队友结果，将重试")
+                        team.results_ready.set()
+                        stop.wait(2)
+                    else:
+                        print("[Teams] 自动汇报连续失败 3 次，原始报告保留，等待下一条用户消息或新结果后重试")
+                        attempts = 0
+                else:
+                    attempts = 0
 
     worker = Thread(target=listen, name="team-result-delivery", daemon=True)
     worker.start()

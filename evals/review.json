@@ -1,0 +1,59 @@
+{
+  "cases": [
+    {
+      "id": "empty-list-access",
+      "diff": "diff --git a/items.py b/items.py\n--- a/items.py\n+++ b/items.py\n@@ -1,2 +1,2 @@\n def first_or_none(items):\n-    return items[0] if items else None\n+    return items[0]\n",
+      "expected": [
+        {
+          "path": "items.py",
+          "line": 2
+        }
+      ],
+      "replay_single": [
+        {
+          "content": "{\"findings\":[{\"path\":\"items.py\",\"line\":2,\"severity\":\"high\",\"title\":\"Empty list raises IndexError\",\"reason\":\"The removed guard allowed an empty list to return None.\"}]}"
+        }
+      ],
+      "replay_workflow": [
+        {
+          "match": "审查以下",
+          "content": "{\"findings\":[{\"path\":\"items.py\",\"line\":2,\"severity\":\"high\",\"title\":\"Empty list raises IndexError\",\"reason\":\"The removed guard allowed an empty list to return None.\"}]}"
+        },
+        {
+          "match": "审查以下",
+          "content": "{\"findings\":[{\"path\":\"items.py\",\"line\":2,\"severity\":\"high\",\"title\":\"Empty list raises IndexError\",\"reason\":\"The removed guard allowed an empty list to return None.\"}]}"
+        },
+        {
+          "match": "审查以下",
+          "content": "{\"findings\":[{\"path\":\"items.py\",\"line\":2,\"severity\":\"high\",\"title\":\"Empty list raises IndexError\",\"reason\":\"The removed guard allowed an empty list to return None.\"}]}"
+        },
+        {
+          "match": "candidate-001",
+          "content": "{\"groups\": [{\"candidate_ids\": [\"candidate-001\", \"candidate-002\", \"candidate-003\"], \"status\": \"confirmed\", \"finding\": {\"path\": \"items.py\", \"line\": 2, \"severity\": \"high\", \"title\": \"Empty list raises IndexError\", \"reason\": \"The removed guard allowed an empty list to return None.\"}, \"root_cause\": \"Removal of the empty-input guard\", \"explanation\": \"The old branch returned None for an empty input; the new branch indexes it.\", \"triggers\": [{\"candidate_ids\": [\"candidate-001\", \"candidate-002\", \"candidate-003\"], \"condition\": \"items=[]\", \"actual\": \"IndexError\", \"expected\": \"None\", \"evidence\": {\"path\": \"items.py\", \"line\": 2, \"quote\": \"return items[0]\"}}]}]}"
+        }
+      ]
+    },
+    {
+      "id": "clean-rename",
+      "diff": "diff --git a/items.py b/items.py\n--- a/items.py\n+++ b/items.py\n@@ -1,2 +1,2 @@\n-def count(xs):\n-    return len(xs)\n+def count(items):\n+    return len(items)\n",
+      "expected": [],
+      "replay_single": [
+        {
+          "content": "{\"findings\":[]}"
+        }
+      ],
+      "replay_workflow": [
+        {
+          "content": "{\"findings\":[]}"
+        },
+        {
+          "content": "{\"findings\":[]}"
+        },
+        {
+          "content": "{\"findings\":[]}"
+        }
+      ]
+    }
+  ],
+  "replay_contract": "three audits plus one reconciliation when nonempty; fixture responses test runtime only"
+}

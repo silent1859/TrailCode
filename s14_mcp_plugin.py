@@ -2,7 +2,7 @@
 
 from functools import partial
 
-from mcp_runtime import MCPState, parse_mcp_arguments
+from mcp_runtime import MCPState, parse_mcp_arguments, HOST_ALLOWED_TOOLS
 import s01_agent_loop as s01
 import s02_tool_use as s02
 import s03_permission as s03
@@ -49,7 +49,8 @@ def build_tool_pool(state, *, permission_hook=s03.check_permission, dispatch_wit
 
     hooks = s04.create_hooks(permission_hook=check_permission)
     execute = partial(s04.execute_tool, hooks, dispatch_with_operation=dispatch, journal=journal,
-                      background=background, additional_approval=approval_required)
+                      background=background, additional_approval=approval_required,
+                      retry_tools=frozenset(f"mcp__{server}__{name}" for server, name in HOST_ALLOWED_TOOLS))
     return tools, execute
 
 

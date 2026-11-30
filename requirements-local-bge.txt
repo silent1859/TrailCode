@@ -1,0 +1,7 @@
+-r requirements.txt
+sentence-transformers==3.4.1
+transformers==4.48.3
+huggingface-hub>=0.28,<1
+torch>=2.6,<3
+safetensors>=0.4.3
+sentencepiece>=0.2

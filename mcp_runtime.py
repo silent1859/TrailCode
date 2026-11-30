@@ -46,7 +46,8 @@ class MCPClient:
         try:
             return {"output": str(self.handlers[name](**arguments))}
         except Exception as exc:
-            return {"error": f"MCP tool {name!r} failed ({type(exc).__name__})"}
+            return {"error": f"MCP tool {name!r} failed ({type(exc).__name__})",
+                    "status": "unknown", "error_type": type(exc).__name__}
 
 
 def mock_tool(name, description, argument=None, **annotations):

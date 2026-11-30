@@ -1,0 +1,27 @@
+{
+  "parent_api_requests": 96,
+  "followup_api_requests": 3,
+  "actual_api_requests": 99,
+  "hard_request_limit": 100,
+  "received_token_soft_stop": 400000,
+  "known_total_tokens": 364772,
+  "followup_usage": {
+    "input_tokens": 10295,
+    "output_tokens": 2550,
+    "total_tokens": 12845,
+    "cache_hit_tokens": 3712,
+    "cache_miss_tokens": 6583,
+    "known_usage_requests": 3,
+    "missing_usage_requests": 0
+  },
+  "parent_usage": {
+    "input_tokens": 325607,
+    "output_tokens": 26320,
+    "total_tokens": 351927,
+    "cache_hit_tokens": 270592,
+    "cache_miss_tokens": 55015,
+    "known_usage_requests": 95,
+    "missing_usage_requests": 1
+  },
+  "missing_usage_requests": 1
+}

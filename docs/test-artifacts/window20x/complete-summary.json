@@ -1,0 +1,45 @@
+{
+  "parent_and_initial_comparison_api_requests": 94,
+  "correction_api_requests": 2,
+  "actual_api_requests": 96,
+  "known_total_tokens": 759280,
+  "missing_usage_requests": 2,
+  "previous": {
+    "parent_api_requests": 91,
+    "comparison_api_requests": 3,
+    "actual_api_requests": 94,
+    "known_total_tokens": 743255,
+    "missing_usage_requests": 2,
+    "parent_usage": {
+      "input_tokens": 702940,
+      "output_tokens": 16240,
+      "total_tokens": 719180,
+      "cache_hit_tokens": 492672,
+      "cache_miss_tokens": 210268,
+      "known_usage_requests": 89,
+      "missing_usage_requests": 2
+    },
+    "comparison_usage": {
+      "input_tokens": 17628,
+      "output_tokens": 6447,
+      "total_tokens": 24075,
+      "cache_hit_tokens": 5760,
+      "cache_miss_tokens": 11868,
+      "known_usage_requests": 3,
+      "missing_usage_requests": 0
+    },
+    "hard_request_limit": 100,
+    "received_token_soft_stop": 800000
+  },
+  "correction_usage": {
+    "input_tokens": 11811,
+    "output_tokens": 4214,
+    "total_tokens": 16025,
+    "cache_hit_tokens": 11392,
+    "cache_miss_tokens": 419,
+    "known_usage_requests": 2,
+    "missing_usage_requests": 0
+  },
+  "hard_request_limit": 100,
+  "received_token_soft_stop": 800000
+}

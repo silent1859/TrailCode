@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrailCode</title>
+<style>
+body{max-width:920px;margin:32px auto;padding:0 20px;font:16px/1.6 system-ui;background:#f7f8fa;color:#202630}header{display:flex;gap:12px;align-items:center;flex-wrap:wrap}h1{margin:0 auto 0 0;font-size:24px}button,select,textarea{font:inherit}button{cursor:pointer;padding:5px 14px}textarea{box-sizing:border-box;width:100%;min-height:100px;padding:12px}article,details{background:white;border:1px solid #d9dfe7;border-radius:8px;padding:16px;margin:16px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 ui-monospace,monospace}small,#notice{color:#536173}.approval{border-left:3px solid #9a6300;padding:10px 16px;margin:12px 0}form{position:sticky;bottom:0;background:#f7f8fa;padding:12px 0}#notice{min-height:26px}button:disabled{cursor:default;opacity:.5}
+</style>
+<header><h1>TrailCode</h1><select id="sessions" aria-label="会话"></select><button id="new">新建会话</button></header>
+<p>消息按轮次排队执行。刷新可接回原会话；后台中断后，发送新消息继续处理。</p>
+<div id="notice" role="status"></div>
+<details><summary>已保存的会话消息</summary><pre id="history"></pre></details>
+<main id="runs"></main>
+<form id="form"><textarea id="message" required placeholder="输入任务，或使用 /goal、/context、/team 等命令" aria-label="消息"></textarea><button id="send">发送</button><button type="button" id="retry" hidden>重试上次提交</button></form>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+const terminal = new Set(["completed", "paused", "cancelled", "failed", "interrupted"]);
+let session = localStorage.getItem("trailcode.session"), generation = 0, refreshing = false;
+let saved = JSON.parse(localStorage.getItem("trailcode.sessions") || "[]");
+const runs = new Map();
+function notice(text) { byId("notice").textContent = text; }
+async function api(path, body) {
+  const response = await fetch(path, body === undefined ? {} : {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || String(response.status));
+  return result;
+}
+function saveSession(id) {
+  session = id;
+  if (!saved.includes(id)) saved.push(id);
+  localStorage.setItem("trailcode.session", id);
+  localStorage.setItem("trailcode.sessions", JSON.stringify(saved));
+  byId("sessions").replaceChildren(...saved.map(value => {
+    const option = document.createElement("option"); option.value = value; option.textContent = value; return option;
+  }));
+  byId("sessions").value = id;
+}
+function card(id) {
+  if (runs.has(id)) return runs.get(id);
+  const element = document.createElement("article"), label = document.createElement("small");
+  const text = document.createElement("pre"), approvals = document.createElement("div"), stop = document.createElement("button");
+  stop.textContent = "停止此运行";
+  stop.onclick = async () => { try { await api(`/runs/${id}/cancel`, {}); notice("已请求停止"); } catch (error) { notice(error.message); } };
+  element.append(label, text, approvals, stop); byId("runs").append(element);
+  const state = {id, label, text, approvals, stop, cursor:0, partial:"", answer:"", pending:new Map(), stream:null, status:"queued", kind:"foreground"};
+  runs.set(id, state); return state;
+}
+function draw(state) {
+  state.label.textContent = `${state.kind === "team" ? "后台队友" : "前台轮次"} · ${state.status}${state.activity ? " · " + state.activity : ""} · ${state.id}`;
+  state.text.textContent = state.answer || state.partial;
+  state.stop.disabled = terminal.has(state.status);
+  state.approvals.replaceChildren();
+  for (const [id, approval] of state.pending) {
+    const box = document.createElement("div"), detail = document.createElement("pre"); box.className = "approval";
+    detail.textContent = `${approval.worker || ""} ${approval.tool}\n${approval.workspace || ""}\n${JSON.stringify(approval.arguments, null, 2)}`;
+    box.append(detail);
+    for (const [approved, label] of [[true,"允许本次操作"],[false,"拒绝"]]) {
+      const button = document.createElement("button"); button.textContent = label;
+      button.onclick = async () => {
+        try { await api(`/runs/${state.id}/approvals/${id}`, {approved}); state.pending.delete(id); draw(state); }
+        catch (error) { notice(error.message); }
+      };
+      box.append(button);
+    }
+    state.approvals.append(box);
+  }
+  if (terminal.has(state.status) && state.stream) { state.stream.close(); state.stream = null; }
+}
+function apply(state, seq, event) {
+  if (seq <= state.cursor) return;
+  state.cursor = seq;
+  if (event.kind === "text.delta") state.partial += event.text || "";
+  if (event.kind === "answer") state.answer = event.text || "";
+  if (event.kind === "notice") state.partial += (state.partial ? "\n" : "") + (event.text || "");
+  if (event.kind === "team.report") state.answer = JSON.stringify({status:event.status,...event.report}, null, 2);
+  if (event.kind === "model.started") state.activity = "等待模型";
+  if (event.kind === "tool.started") state.activity = "执行工具 " + event.tool;
+  if (["model.finished","tool.finished"].includes(event.kind) || event.kind.startsWith("run.")) state.activity = "";
+  if (event.kind === "approval.requested") state.pending.set(event.approval_id, event);
+  if (event.kind === "approval.resolved") state.pending.delete(event.approval_id);
+  if (event.kind === "run.started") state.status = "running";
+  if (event.kind === "run.finished") state.status = event.status;
+  if (event.kind === "run.paused") { state.status = "paused"; state.answer = event.reason || state.answer; }
+  if (event.kind === "run.cancelled") state.status = "cancelled";
+  if (event.kind === "run.interrupted") { state.status = "interrupted"; state.answer = event.reason; }
+  draw(state);
+}
+function subscribe(state) {
+  if (state.stream || terminal.has(state.status)) return;
+  const stream = new EventSource(`/runs/${state.id}/events?after=${state.cursor}`); state.stream = stream;
+  stream.onmessage = message => { try { apply(state, Number(message.lastEventId), JSON.parse(message.data)); } catch (error) { notice(error.message); } };
+  stream.onerror = () => { stream.close(); if (state.stream === stream) state.stream = null; };
+}
+async function refresh() {
+  if (!session || refreshing) return;
+  refreshing = true; const current = generation;
+  try {
+    const snapshot = await api(`/sessions/${session}`);
+    if (current !== generation) return;
+    byId("history").textContent = snapshot.messages.filter(item => item.message && ["user","assistant"].includes(item.message.role) && !item.message._internal_source)
+      .map(item => `${item.message.role}: ${item.message.content || ""}`).join("\n\n");
+    for (const run of snapshot.runs) {
+      const state = card(run.run_id); state.kind = run.kind;
+      for (const event of run.events) apply(state, event.seq, event.data);
+      // A stream may already have delivered newer events than this snapshot.
+      if (state.cursor <= run.cursor) {
+        state.status = run.status;
+        state.pending = new Map(run.pending_approvals.map(item => [item.approval_id, item]));
+      }
+      draw(state); subscribe(state);
+    }
+  } catch (error) { notice(error.message); }
+  finally { refreshing = false; }
+}
+async function select(id) {
+  generation++; for (const state of runs.values()) if (state.stream) state.stream.close();
+  runs.clear(); byId("runs").replaceChildren(); byId("history").textContent = ""; saveSession(id); await refresh();
+}
+byId("new").onclick = async () => { try { await select((await api("/sessions", {})).session_id); } catch (error) { notice(error.message); } };
+byId("sessions").onchange = event => select(event.target.value);
+async function submit(payload) {
+  byId("send").disabled = true;
+  try {
+    const result = await api(`/sessions/${payload.session}/messages`, {request_id:payload.request_id,message:payload.message});
+    localStorage.removeItem("trailcode.pending"); byId("retry").hidden = true;
+    if (payload.session === session) { byId("message").value = ""; card(result.run_id).status = result.status; await refresh(); }
+    notice("消息已接收");
+  } catch (error) { notice(`提交未确认，可用同一请求重试：${error.message}`); byId("retry").hidden = false; }
+  finally { byId("send").disabled = false; }
+}
+byId("form").onsubmit = async event => {
+  event.preventDefault(); if (!session || !byId("message").value.trim()) return;
+  if (localStorage.getItem("trailcode.pending")) { notice("上次提交尚未确认，请先重试，确认是否已接收。"); return; }
+  const payload = {session, request_id:crypto.randomUUID(), message:byId("message").value};
+  localStorage.setItem("trailcode.pending", JSON.stringify(payload)); await submit(payload);
+};
+byId("retry").onclick = () => { const payload = JSON.parse(localStorage.getItem("trailcode.pending") || "null"); if (payload) return submit(payload); };
+byId("retry").hidden = !localStorage.getItem("trailcode.pending");
+if (session) select(session); else byId("new").click();
+setInterval(refresh, 2000);
+</script>
+</html>

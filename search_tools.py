@@ -5,6 +5,7 @@ import json
 from pathlib import Path, PureWindowsPath
 import subprocess
 from tempfile import TemporaryFile
+from security_runtime import PRIVATE_PARTS, child_environment
 
 
 MAX_FILES = 100
@@ -12,7 +13,7 @@ MAX_MATCHES = 40
 MAX_PREVIEW_CHARS = 240
 MAX_PATTERN_CHARS = 1_000
 SEARCH_TIMEOUT = 10
-GREP_EXCLUSIONS = ("--iglob=!*.env", "--iglob=!.env.*", "--iglob=!.git", "--iglob=!.codeagent", "--iglob=!.venv")
+GREP_EXCLUSIONS = ("--iglob=!*.env", "--iglob=!.env.*", "--iglob=!.venv", *[f"--iglob=!{part}" for part in sorted(PRIVATE_PARTS)])
 
 
 def glob_option(pattern):
@@ -31,6 +32,7 @@ def run_rg(workspace, *args, stdout=subprocess.PIPE):
             ["rg", "--no-config", "--color=never", "--sort=path", *args],
             cwd=workspace, stdin=subprocess.DEVNULL, stdout=stdout, stderr=subprocess.PIPE,
             encoding="utf-8", errors="replace", timeout=SEARCH_TIMEOUT,
+            env=child_environment(),
         )
     except FileNotFoundError as exc:
         raise RuntimeError("Search requires ripgrep (rg) on PATH") from exc
@@ -43,7 +45,7 @@ def run_rg(workspace, *args, stdout=subprocess.PIPE):
 
 def glob_files(workspace, *, pattern):
     try:
-        output = run_rg(workspace, "--files", "--null", glob_option(pattern), "--", ".")
+        output = run_rg(workspace, "--files", "--null", glob_option(pattern), *GREP_EXCLUSIONS, "--", ".")
     except (OSError, RuntimeError, ValueError) as exc:
         return {"error": str(exc)}
     paths = output.rstrip("\0").split("\0") if output else []

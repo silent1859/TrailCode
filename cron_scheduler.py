@@ -200,7 +200,8 @@ class CronScheduler:
                 status = "cancelled"
                 return
             journal = PostgresJournal(store.db, *self.scope[:2], retain_content=self.journal.retain_content)
-            context = ContextManager(self.max_chars, journal=journal)
+            context = ContextManager(self.max_chars, context_window=getattr(self, "context_window", None),
+                                     output_tokens=getattr(self, "output_tokens", 4096), journal=journal)
             journal.record_history = context.index
             hooks = s04.create_hooks(permission_hook=scheduled_permission)
             todo = SimpleNamespace(todos=[])
@@ -223,7 +224,7 @@ class CronScheduler:
                 answer = agent_loop(
                     client, model, messages, workspace, tools=SCHEDULED_TOOLS, journal=journal,
                     tool_executor=execute_tool,
-                    prepare_request=lambda history, tools, ask: context.prepare(history, tools, ask, todo=todo),
+                    prepare_request=context.request_builder(todo),
                     stop_requested=self.stop.is_set,
                 )
                 if journal.responded and not denied:
