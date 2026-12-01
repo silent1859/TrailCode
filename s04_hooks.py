@@ -43,18 +43,22 @@ def execute_tool(hooks, call, workspace, *, dispatch=s02.execute_tool, journal=N
         additional_approval is not None and additional_approval(call)
     )
     operation = journal.tool_requested(call, approval_required) if journal is not None else None
-    run_later = background is not None and background.requested(call)
-    if run_later and background.is_full():
-        blocked = {"error": f"The session already has {background.limit} active background commands"}
-    else:
-        try:
-            blocked = hooks.trigger("PreToolUse", call, workspace)
-        except KeyboardInterrupt:
-            from execution_runtime import ApprovalCancelled
+    from security_runtime import check_tool_call
 
-            if journal:
-                journal.tool_blocked(operation, call, ApprovalCancelled.result)
-            raise ApprovalCancelled() from None
+    blocked = check_tool_call(call, workspace)
+    run_later = background is not None and background.requested(call)
+    if blocked is None:
+        if run_later and background.is_full():
+            blocked = {"error": f"The session already has {background.limit} active background commands"}
+        else:
+            try:
+                blocked = hooks.trigger("PreToolUse", call, workspace)
+            except KeyboardInterrupt:
+                from execution_runtime import ApprovalCancelled
+
+                if journal:
+                    journal.tool_blocked(operation, call, ApprovalCancelled.result)
+                raise ApprovalCancelled() from None
     if blocked is not None:
         if journal is not None:
             journal.tool_blocked(operation, call, blocked)

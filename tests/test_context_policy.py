@@ -54,7 +54,9 @@ class ContextPolicyTest(unittest.TestCase):
         self.assertEqual(summarize.call_count, count)
 
     def test_emergency_forces_compaction_below_normal_trigger(self):
-        context = ContextManager(context_window=16384)
+        # Leave room for the mandatory safety system instruction while keeping
+        # this fixture below the normal trigger and above the emergency target.
+        context = ContextManager(context_window=18432)
         history = history_fixture()
         summarize = Mock(side_effect=lambda prompt: summary_reply(prompt, SUMMARY_FIELDS))
         normal = context.prepare(history, [], summarize, todo=SimpleNamespace(todos=[]))

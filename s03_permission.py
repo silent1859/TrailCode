@@ -77,6 +77,17 @@ def check_permission(call, workspace, *, command_parameters=None, confirm=None):
     except (OSError, RuntimeError, ValueError) as exc:
         return error_result(exc)
 
+    from security_runtime import ExecutionPolicy, check_tool_call
+
+    blocked = check_tool_call(call, workspace)
+    if blocked is not None:
+        return blocked
+    if name == "run_command":
+        decision = ExecutionPolicy(workspace).check_command(args["command"])
+        from execution_runtime import report
+
+        report(f"[安全检查] {decision.action}：{decision.reason}")
+
     if not (confirm or ask_permission)(name, args, workspace, target=target):
         return {"status": "permission_denied", "error": "User declined. The tool was not executed."}
     return None

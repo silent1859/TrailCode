@@ -73,10 +73,12 @@ def memory_review_worker(dsn, store, workspace, api_key, model):
     def work():
         with OpenAI(api_key=api_key, base_url="https://api.deepseek.com", timeout=20, max_retries=0) as client:
             def ask(prompt):
+                from security_runtime import secure_messages
+
                 response = client.chat.completions.create(
                     model=model, max_tokens=750, extra_body={"thinking": {"type": "disabled"}},
-                    messages=[{"role": "system", "content": "按要求复核资料，只返回 JSON。"},
-                              {"role": "user", "content": prompt}],
+                    messages=secure_messages([{"role": "system", "content": "按要求复核资料，只返回 JSON。"},
+                              {"role": "user", "content": prompt}]),
                 )
                 choice = response.choices[0]
                 if choice.finish_reason != "stop" or not choice.message.content:

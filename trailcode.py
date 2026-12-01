@@ -61,7 +61,7 @@ def integrated(args=None):
 
 def run_task(args):
     from contextlib import nullcontext
-    from s07_skill_loading import discover_skills, LOAD_SKILL
+    from s07_skill_loading import discover_skills, LOAD_SKILL, LIST_SKILLS
     from s08_context_compact import ContextManager, CONTEXT_TOOLS
     from workflow_runtime import WORKFLOW_TOOL, dispatch_workflow
 
@@ -100,7 +100,7 @@ def run_task(args):
     context = ContextManager(args.context_chars, context_window=getattr(args, "context_window", None),
                              output_tokens=getattr(args, "output_tokens", 4096))
     todo = SimpleNamespace(todos=[])
-    tools = [*s02.TOOLS, LOAD_SKILL, *CONTEXT_TOOLS, WORKFLOW_TOOL]
+    tools = [*s02.TOOLS, LOAD_SKILL, LIST_SKILLS, *CONTEXT_TOOLS, WORKFLOW_TOOL]
     allowed = set(args.allow_tool or ("glob", "grep", "read_file"))
     known = {tool["function"]["name"] for tool in tools}
     if not allowed <= known:
@@ -109,8 +109,10 @@ def run_task(args):
     goal = GoalController()
     if args.goal:
         goal.command(f"/goal {args.goal}", 1)
-    history = [{"role": "system", "content": "按真实工具证据完成任务。技能目录：" + json.dumps(loader.catalog(), ensure_ascii=False)},
-               {"role": "user", "content": task}]
+    from security_runtime import secure_messages
+
+    history = secure_messages([{"role": "system", "content": "按真实工具证据完成任务。技能目录：" + json.dumps(loader.catalog(), ensure_ascii=False)},
+               {"role": "user", "content": task}])
     hooks = s04.create_hooks(permission_hook=lambda call, root: None if call.function.name in allowed else {
         "status": "permission_denied", "error": "Tool not allowed for this run"})
     answer, status = "", "failed"
@@ -118,7 +120,7 @@ def run_task(args):
         def dispatch(call, root):
             if call.function.name == "Workflow":
                 return dispatch_workflow(client, model, call, root)
-            if call.function.name == "load_skill":
+            if call.function.name in {"load_skill", "list_skills"}:
                 result = loader.dispatch(call, root)
                 if "content" in result:
                     loaded_skills.append({"name": result["name"], "path": result["path"],

@@ -142,8 +142,10 @@ def field_value(value, name, default=None):
 
 
 def model_request(client, *, purpose="agent", stream=False, **request):
+    from security_runtime import secure_messages
+
     control = CURRENT_RUN.get()
-    request["messages"] = protocol_messages(request["messages"])
+    request["messages"] = secure_messages(protocol_messages(request["messages"]))
     for attempt in range(2):
         quota = MODEL_REQUEST_LIMIT.get()
         if quota is not None:

@@ -15,6 +15,9 @@ def validate_window(value):
 
 
 def estimate_request(messages, tools=()):
+    from security_runtime import secure_messages
+
+    messages = secure_messages(messages)
     projected = [{key: value for key, value in message.items() if not key.startswith("_")} for message in messages]
     size = len(json.dumps({"messages": projected, "tools": tools}, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
     return math.ceil((math.ceil(size / 2) + 16 * len(messages) + 64 * len(tools) + 256) * 1.1)

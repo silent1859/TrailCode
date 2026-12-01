@@ -105,22 +105,25 @@ def run_subagent(client, model, prompt, workspace, *, context_chars=None, parent
                 return s02.execute_tool(call, root, edit_details=True)
 
             def execute(call, root):
+                return s04.execute_tool(hooks, call, root, dispatch=dispatch, journal=journal)
+
+            def record_results(results):
                 nonlocal evidence_count
-                output = s04.execute_tool(hooks, call, root, dispatch=dispatch, journal=journal)
-                if call.function.name in s03.CONFIRM_TOOLS:
-                    status = output.get("status") or ("failed" if "error" in output or output.get("exit_code", 0)
-                                                     else "succeeded")
-                    evidence.append({"tool": call.function.name, "status": status, **{
-                        key: output[key] for key in ("path", "start_line", "changed", "exit_code", "execution_id",
-                                                    "workdir", "workspace_fingerprint", "code_changed_during_command")
-                        if key in output
-                    }})
-                    evidence_count += 1
-                return output
+                for call, output in results:
+                    if call.function.name in s03.CONFIRM_TOOLS:
+                        status = output.get("status") or ("failed" if "error" in output or output.get("exit_code", 0)
+                                                         else "succeeded")
+                        evidence.append({"tool": call.function.name, "status": status, **{
+                            key: output[key] for key in ("path", "start_line", "changed", "exit_code", "execution_id",
+                                                        "workdir", "workspace_fingerprint", "code_changed_during_command")
+                            if key in output
+                        }})
+                        evidence_count += 1
 
             summary = s01.agent_loop(
                 client, model, messages, workspace, tools=tools, tool_executor=execute,
                 max_model_calls=MAX_SUBAGENT_MODEL_CALLS, journal=journal,
+                after_tool_round=record_results,
                 prepare_request=context.request_builder(todo),
                 on_model_response=context.note_model_response,
                 stop_requested=stop_requested,

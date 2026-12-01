@@ -108,19 +108,9 @@ TOOL_PARAMETERS = {tool["function"]["name"]: tool["function"]["parameters"] for 
 
 
 def workspace_path(workspace, path, *, follow_leaf=True):
-    if not isinstance(path, str) or not path.strip():
-        raise ValueError("'path' must be a non-empty string")
-    root = Path(workspace).resolve()
-    relative_path = Path(path)
-    if relative_path.anchor:
-        raise ValueError("Use a path relative to the workspace")
-    if os.name == "nt" and any(":" in part for part in relative_path.parts):
-        raise ValueError("Use a regular file path")
-    candidate = root / relative_path
-    target = candidate.resolve()
-    if not target.is_relative_to(root):
-        raise ValueError("Path is outside the workspace")
-    return target if follow_leaf else candidate
+    from security_runtime import ExecutionPolicy
+
+    return ExecutionPolicy(workspace).resolve_relative(path, follow_leaf=follow_leaf)
 
 
 def read_file(workspace, *, path, start_line=1, line_count=DEFAULT_LINE_COUNT):

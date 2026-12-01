@@ -111,7 +111,8 @@ class LocalSDKTest(unittest.TestCase):
             answer = loop.agent_loop(client, "local-fixture", [{"role": "user", "content": "task"}], Path.cwd(), tools=[], prepare_request=prepare)
             self.assertEqual(answer, "done")
             prepare.emergency.assert_called_once()
-            self.assertEqual([row["messages"][0]["content"] for row in requests], ["long", "short"])
+            self.assertEqual([next(message["content"] for message in row["messages"] if message["role"] == "user")
+                              for row in requests], ["long", "short"])
 
     def test_cancellation_returns_promptly_and_late_response_cannot_dispatch(self):
         entered, release, returned = Event(), Event(), Event()

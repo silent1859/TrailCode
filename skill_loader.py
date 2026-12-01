@@ -1,12 +1,15 @@
 """Discover skill metadata and read registered instruction files on demand."""
 
 from codecs import BOM_UTF8
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from io import BytesIO
 import json
 from pathlib import Path
 import re
 
 import yaml
+
+from skill_trust import SkillTrustStore, snapshot
 
 
 MAX_HEADER_BYTES = 16_384
@@ -67,13 +70,20 @@ class Skill:
     name: str
     description: str
     directory: Path
+    fingerprint: str = ""
+    requires_trust: bool = False
 
 
 class SkillLoader:
-    def __init__(self):
+    def __init__(self, *, workspace=None, trust_store=None):
         self.skills = {}
+        self.pending = {}
+        self.workspace = Path(workspace).resolve() if workspace is not None else None
+        self.trust_store = trust_store if trust_store is not None else SkillTrustStore()
 
-    def scan(self, root, namespace):
+    def scan(self, root, namespace, *, require_trust=False):
+        if require_trust and Path(root).is_symlink():
+            raise ValueError("Untrusted skill discovery root cannot be a symbolic link")
         root = Path(root).resolve()
         if not root.is_dir():
             raise ValueError(f"Skills directory does not exist: {root}")
@@ -84,33 +94,88 @@ class SkillLoader:
                 directory = manifest.parent.resolve()
                 if not directory.is_relative_to(root):
                     raise ValueError("Skill directory is outside the discovery root")
-                with skill_file(directory, "SKILL.md").open("rb") as file:
-                    name, description = read_metadata(file)
+                if require_trust:
+                    if manifest.parent.is_symlink() or directory != manifest.parent.absolute():
+                        raise ValueError("Project skill directory cannot be redirected")
+                    fingerprint, files = snapshot(directory)
+                    name, description = read_metadata(BytesIO(files["SKILL.md"]))
+                else:
+                    fingerprint = ""
+                    with skill_file(directory, "SKILL.md").open("rb") as file:
+                        name, description = read_metadata(file)
             except (OSError, RuntimeError, ValueError) as exc:
                 print(f"[Skills] 跳过 {str(manifest)!r} ({exc})")
                 continue
 
             key = f"{namespace}/{name}"
-            skill = Skill(name, description, directory)
-            existing = self.skills.get(key)
+            skill = Skill(name, description, directory, fingerprint, require_trust)
+            existing = self.skills.get(key) or self.pending.get(key)
             if existing is not None and existing.directory != directory:
                 raise ValueError(f"Duplicate skill identifier: {key}")
-            self.skills[key] = skill
+            if require_trust and (self.workspace is None or not self.trust_store.trusted(
+                    self.workspace, key, directory, fingerprint)):
+                self.pending[key] = skill
+            else:
+                self.skills[key] = skill
+
+    def _snapshot(self, name, skill):
+        fingerprint, files = snapshot(skill.directory)
+        if (fingerprint != skill.fingerprint or not self.trust_store.trusted(
+                self.workspace, name, skill.directory, fingerprint)):
+            self.skills.pop(name, None)
+            self.pending[name] = replace(skill, fingerprint=fingerprint)
+            raise ValueError("Skill content changed or trust was revoked. Use /skills trust to review it again")
+        return files
 
     def catalog(self):
+        for name, skill in list(self.skills.items()):
+            if skill.requires_trust:
+                try:
+                    self._snapshot(name, skill)
+                except (OSError, RuntimeError, ValueError):
+                    self.skills.pop(name, None)
+                    self.pending[name] = skill
         return [{"name": key, "description": self.skills[key].description} for key in sorted(self.skills)]
+
+    def preview(self, name, resource=None):
+        skill = self.pending.get(name) or self.skills.get(name)
+        if skill is None or not skill.requires_trust:
+            raise ValueError("Unknown project/external skill; restart to discover newly added skills")
+        fingerprint, files = snapshot(skill.directory)
+        current_name, _ = read_metadata(BytesIO(files["SKILL.md"]))
+        if current_name != skill.name:
+            raise ValueError("Skill name changed. Restart to refresh discovery")
+        preview = {"name": name, "source": str(skill.directory), "fingerprint": fingerprint,
+                   "files": sorted(files), "manifest": files["SKILL.md"].decode("utf-8-sig")}
+        if resource is not None:
+            if resource not in files:
+                raise ValueError("Choose an exact relative file name from the skill preview")
+            preview.update(resource=resource, content=read_text(BytesIO(files[resource])))
+        return preview
+
+    def approve(self, name, expected_fingerprint):
+        preview = self.preview(name)
+        if preview["fingerprint"] != expected_fingerprint:
+            raise ValueError("Skill changed during approval. Review the new content first")
+        skill = self.pending.get(name) or self.skills[name]
+        _, description = read_metadata(BytesIO(preview["manifest"].encode("utf-8")))
+        self.trust_store.approve(self.workspace, name, skill.directory, expected_fingerprint)
+        self.skills[name] = replace(skill, description=description, fingerprint=expected_fingerprint)
+        self.pending.pop(name, None)
 
     def load(self, name, resource=None):
         if not isinstance(name, str) or not name.strip():
             return {"error": "'name' must be a non-empty registered skill identifier"}
         skill = self.skills.get(name)
         if skill is None:
-            return {"error": "Unknown skill", "available": sorted(self.skills)}
+            return {"error": "Skill is not trusted. Ask the user to review /skills trust" if name in self.pending else "Unknown skill",
+                    "available": [item["name"] for item in self.catalog()]}
         try:
+            files = self._snapshot(name, skill) if skill.requires_trust else None
             if resource is None:
                 path = "SKILL.md"
                 target = skill_file(skill.directory, path)
-                with target.open("rb") as file:
+                with (BytesIO(files[path]) if files is not None else target.open("rb")) as file:
                     current_name, _ = read_metadata(file)
                     if current_name != skill.name:
                         raise ValueError("Skill name changed. Restart the agent to refresh its catalog")
@@ -125,10 +190,11 @@ class SkillLoader:
                 references = (skill.directory / "references").resolve()
                 if not references.is_relative_to(skill.directory):
                     raise ValueError("References directory is outside the registered skill")
-                with skill_file(references, Path(*path.parts[1:])).open("rb") as file:
+                target = skill_file(references, Path(*path.parts[1:]))
+                with (BytesIO(files[path.as_posix()]) if files is not None else target.open("rb")) as file:
                     content = read_text(file)
                 path = path.as_posix()
-        except (OSError, RuntimeError, ValueError) as exc:
+        except (OSError, RuntimeError, ValueError, KeyError) as exc:
             return {"error": str(exc)}
         return {"name": name, "path": path, "content": content}
 
@@ -137,6 +203,8 @@ class SkillLoader:
             args = json.loads(call.function.arguments)
         except json.JSONDecodeError:
             return {"error": "Tool arguments must be valid JSON"}
+        if call.function.name == "list_skills":
+            return {"skills": self.catalog()} if args == {} else {"error": "Expected an empty object"}
         if not isinstance(args, dict) or "name" not in args or args.keys() - {"name", "resource"}:
             return {"error": "Expected 'name' and optionally 'resource'"}
         if "resource" in args and not isinstance(args["resource"], str):

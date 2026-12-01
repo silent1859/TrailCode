@@ -278,7 +278,20 @@ def agent_loop(client, model, messages, workspace, *, tools=TOOLS, tool_executor
                         control.reserve("tool")
                     result = error_result(error)
                 else:
-                    result = round_executor(call, workspace)
+                    from security_runtime import check_tool_call
+
+                    blocked = check_tool_call(call, workspace)
+                    if blocked is not None:
+                        if control:
+                            control.reserve("tool")
+                            control.event("tool.blocked", tool=call.function.name, tool_call_id=call.id,
+                                          reason=blocked["error"], policy_denied=True)
+                        if journal is not None:
+                            operation = journal.tool_requested(call, call.function.name in {"write_file", "edit_file", "run_command"})
+                            journal.tool_blocked(operation, call, blocked)
+                        result = blocked
+                    else:
+                        result = round_executor(call, workspace)
                 results.append((call, result))
                 if result.get("status") == "invalid_arguments":
                     invalid = call.function.name
@@ -367,6 +380,9 @@ def main(*, chapter="s01 Agent Loop", tools=TOOLS, tool_executor=execute_tool, t
         if journal.restored_messages:
             messages = journal.restored_messages
         print("[恢复] 已载入原会话。上轮中断的操作需核验，输入新消息开始下一轮。")
+    from security_runtime import secure_messages
+
+    messages[:] = secure_messages(messages)
     session_identifier = str(journal.session_id) if journal is not None else uuid4().hex
 
     print(f"{chapter} | {model} | {workspace} | 输入 /exit 退出")

@@ -75,6 +75,25 @@ Web 为本机单用户服务，绑定 `127.0.0.1`，使用配置的组织和用�
 
 主要接口：`POST /sessions`、`POST /sessions/<id>/messages`、`GET /sessions/<id>`、`GET /runs/<id>/events?after=<seq>`、`POST /runs/<id>/cancel`、`POST /runs/<id>/approvals/<approval_id>`。提交体为 `{"request_id":"客户端稳定 ID","message":"消息"}`，审批体为 `{"approved":true}`。
 
+## 安全与 Skill 信任
+
+2026-12-01 加入四项防护：项目 Skill 内容信任、Shell 风险分类、统一执行策略，以及资料与指令边界。实现、验证口径与限制见[安全防护说明](docs/security-hardening-20261201.md)。
+
+内置 Skill 随程序提供；工作区 `.codeagent/skills` 与 `--skills-dir` 指定的外部 Skill 均需用户逐项信任。未信任内容的描述和正文不会进入模型目录。以下命令在 CLI 或本地 Web 聊天中使用：
+
+```text
+/skills
+/skills inspect project/example
+/skills inspect project/example references/guide.md
+/skills trust project/example
+```
+
+信任前展示来源、文件列表、内容指纹与清单正文；可用 `inspect` 查看清单中的其他文本文件。确认后按工作区、技能标识、目录和整个技能文件树的 SHA-256 记录信任。正文、引用文件或其他文件的增删改都会使后续加载失效，需重新确认；新增技能需要重启发现。信任记录在用户目录 `~/.trailcode/trusted_skills.json`，不随项目复制。模型没有授予信任的工具；无交互运行只读取已有信任，不自动批准。`list_skills` 返回当前可信目录。
+
+Shell 分类区分简单读取、需要核对和直接拒绝，分别处理 PowerShell 与 POSIX 引号、分隔符及部分嵌套命令。识别到的提权、系统管理及部分根目录递归删除调用会被拒绝；其他 Shell 调用仍沿用逐次人工审批，简单读取也不自动放行。无交互任务的 `--allow-tool` 是该次任务的预授权，但不能绕过硬性拒绝规则。
+
+文件路径与敏感目录检查集中到 `ExecutionPolicy`，主循环、执行前 Hook、文件工具及 Shell 启动处复核。CLI、Web、同步子 Agent、队友和后台命令共用这些检查；定时任务保留只读工具集合。模型请求统一加入资料与授权边界提示，其开销计入 Token 预算；旧会话恢复也适用。提示词、内容指纹与命令文本规则不构成操作系统沙箱，不能保证识别所有注入或阻止获批 Shell 的全部文件、网络访问。
+
 ## 离线执行与评测
 
 普通无交互执行默认只允许读取类工具；`--allow-tool` 明确配置本次任务可用工具。允许写入或命令意味着为该无交互任务预先授权对应工具，请按实际任务指定。

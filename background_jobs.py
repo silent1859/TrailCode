@@ -81,6 +81,12 @@ def capture(file):
 def run_background_process(command, workspace, cancel, timeout):
     if cancel.is_set():
         return {"status": "cancelled", "error": "Cancelled before launching the command"}
+    from security_runtime import ExecutionPolicy, SecurityDenied
+
+    try:
+        ExecutionPolicy(workspace).check_command(command)
+    except SecurityDenied as exc:
+        return {"status": "permission_denied", "policy_denied": True, "executed": False, "error": str(exc)}
     argv, env = s01.command_invocation(command)
     job = None
     options = {} if os.name == "nt" else {"start_new_session": True}
