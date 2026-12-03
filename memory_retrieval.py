@@ -14,6 +14,7 @@ from time import monotonic
 from embedding_service import EmbeddingError, normalized_vectors, service_from_environment
 from execution_runtime import CURRENT_RUN
 from memory_store import contains_secret
+from redis_runtime import configured_backend
 
 
 STOP_WORDS = frozenset("a an the and or to of in on is for please user assistant".split())
@@ -110,6 +111,66 @@ class VectorCache:
             db.execute("DELETE FROM vectors")
 
 
+class RedisVectorCache:
+    """Content-addressed shared vectors, with the existing SQLite cache as fallback."""
+    def __init__(self, backend, fallback):
+        self.backend, self.fallback = backend, fallback
+        self.path = fallback.path
+        self.last_keys = []
+
+    def load(self, identities, model):
+        valid = {}
+        self.last_keys = [[model, name, digest] for name, digest in identities.items()]
+        keys = [self.backend.key("memory-vector", key) for key in self.last_keys]
+        values = []
+        for offset in range(0, len(keys), 128):
+            batch = keys[offset:offset + 128]
+            values.extend(self.backend.call(lambda: self.backend.client.mget(batch), [None] * len(batch)))
+        for name, raw in zip(identities, values):
+            try:
+                if raw is not None and len(raw) <= 262144:
+                    valid[name] = normalized_vectors([json.loads(raw)], 1)[0]
+            except (EmbeddingError, ValueError, TypeError, UnicodeError):
+                continue
+        if len(valid) < len(identities) and self.fallback.path.exists():
+            local = self.fallback.load(identities, model)
+            recovered = {name: vector for name, vector in local.items() if name not in valid}
+            valid.update(recovered)
+            if recovered and monotonic() >= self.backend.retry_after:
+                self.save(identities, model, recovered)
+        return valid
+
+    def save(self, identities, model, vectors, revisions=None):
+        def save():
+            with self.backend.client.pipeline(transaction=False) as pipe:
+                for name, vector in vectors.items():
+                    pipe.set(self.backend.key("memory-vector", [model, name, identities[name]]),
+                             json.dumps(vector, allow_nan=False), ex=86400)
+                pipe.execute()
+            return True
+        if vectors and not self.backend.call(save, False):
+            self.fallback.save(identities, model, vectors, revisions)
+
+    def load_query(self, model, query):
+        raw = self.backend.get_json("query-vector", [model, query])
+        if raw is None:
+            return None
+        try:
+            return normalized_vectors([raw], 1)[0]
+        except (EmbeddingError, ValueError, TypeError):
+            self.backend.delete("query-vector", [model, query])
+            return None
+
+    def save_query(self, model, query, vector):
+        self.backend.set_json("query-vector", [model, query], vector, ttl=3600)
+
+    def clear(self):
+        for key in self.last_keys:
+            self.backend.delete("memory-vector", key)
+        if self.fallback.path.exists():
+            self.fallback.clear()
+
+
 class HybridRetriever:
     def __init__(self, *, provider=None, cache=None, mode="hybrid", top_k=20, output_k=20, rrf_constant=60, max_requests=8,
                  unavailable_reason="embedding_not_configured"):
@@ -126,8 +187,9 @@ class HybridRetriever:
                           and (item.name not in details or details[item.name][1] not in {"pending", "stale"})), key=lambda item: item.name)
         by_name = {item.name: item for item in entries}
         sparse = [name for name, score in bm25(entries, query)][:self.top_k] if self.mode != "dense" else []
-        dense, error, cache_hits = [], None, 0
-        if not entries and self.cache is not None and self.cache.path.exists():
+        dense, error, cache_hits, query_cache_hit = [], None, 0, False
+        redis_failures = self.cache.backend.failures if isinstance(self.cache, RedisVectorCache) else 0
+        if not entries and self.cache is not None and (isinstance(self.cache, RedisVectorCache) or self.cache.path.exists()):
             try:
                 self.cache.clear()
             except (EmbeddingError, OSError, sqlite3.Error):
@@ -146,21 +208,30 @@ class HybridRetriever:
                 missing = [item for item in entries if item.name not in vectors]
                 if getattr(self.provider, "backend", None) != "local_sentence_transformers" and math.ceil(len(missing) / 32) + 1 > self.max_requests:
                     raise EmbeddingError("embedding_search_request_limit")
+                new_vectors = {}
                 for offset in range(0, len(missing), 32):
                     control = CURRENT_RUN.get()
                     if control:
                         control.check()
                     batch = missing[offset:offset + 32]
                     encoded = normalized_vectors(self.provider.encode([document(item) for item in batch]), len(batch))
-                    vectors.update({item.name: vector for item, vector in zip(batch, encoded)})
-                query_vector = normalized_vectors(self.provider.encode([query]), 1)[0]
+                    new_vectors.update({item.name: vector for item, vector in zip(batch, encoded)})
+                vectors.update(new_vectors)
+                query_vector = cache.load_query(self.provider.identity, query) if hasattr(cache, "load_query") else None
+                query_cache_hit = query_vector is not None
+                if query_vector is None:
+                    query_vector = normalized_vectors(self.provider.encode([query]), 1)[0]
+                    if hasattr(cache, "save_query"):
+                        cache.save_query(self.provider.identity, query, query_vector)
                 dimension = len(query_vector)
                 if any(len(vector) != dimension for vector in vectors.values()):
                     if cache:
                         cache.clear()
+                        if hasattr(cache, "save_query"):
+                            cache.backend.delete("query-vector", [self.provider.identity, query])
                     raise EmbeddingError("embedding_cached_dimension_mismatch")
                 if cache:
-                    cache.save(identities, self.provider.identity, vectors,
+                    cache.save(identities, self.provider.identity, new_vectors,
                                {item.name: details[item.name][0] if item.name in details else fingerprint(item) for item in entries})
                 ranked = sorted(((name, sum(a * b for a, b in zip(query_vector, vector))) for name, vector in vectors.items()),
                                 key=lambda row: (-row[1], row[0]))
@@ -178,7 +249,10 @@ class HybridRetriever:
             names, effective = rrf([sparse, dense], constant=self.rrf_constant, limit=self.output_k), "hybrid"
         diagnostics = {"requested_mode": self.mode, "effective_mode": effective, "eligible_count": len(entries),
                        "bm25_ids": sparse, "dense_ids": dense, "fused_ids": names, "dense_error": error,
-                       "cache_hits": cache_hits, "model_identity": getattr(self.provider, "identity", None),
+                       "cache_hits": cache_hits, "query_cache_hit": query_cache_hit,
+                       "cache_backend": "redis" if isinstance(self.cache, RedisVectorCache) else "sqlite" if self.cache else "none",
+                       "redis_failures": self.cache.backend.failures - redis_failures if isinstance(self.cache, RedisVectorCache) else 0,
+                       "model_identity": getattr(self.provider, "identity", None),
                        "embedding_model": getattr(self.provider, "model", None), "embedding_revision": getattr(self.provider, "revision", None),
                        "embedding_requests": getattr(self.provider, "requests", 0) - requests_before,
                        "embedding_backend": getattr(self.provider, "backend", None),
@@ -201,6 +275,9 @@ def configured_retriever(workspace, store):
     if not directory.is_relative_to(root):
         raise ValueError("Vector cache is outside the workspace")
     cache = VectorCache(directory / (sha256(scope.encode()).hexdigest() + ".sqlite3"), root=root) if provider else None
+    backend = configured_backend(["memory", scope]) if cache else None
+    if backend:
+        cache = RedisVectorCache(backend, cache)
     return HybridRetriever(provider=provider, cache=cache, unavailable_reason=reason)
 
 

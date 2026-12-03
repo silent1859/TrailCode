@@ -20,6 +20,15 @@ $env:CODEAGENT_ACTOR_ID = 'me'
 
 `DEEPSEEK_MODEL` 可指定模型，默认值为代码中的 `deepseek-flash`，需与自己的服务端可用模型一致。`CODEAGENT_AUTO_MEMORY=off` 可关闭自动记忆提取。程序不会自动写入这些环境变量。
 
+可选 Redis 加速已接入：共享记忆/查询向量缓存、Web 审批/取消/事件通知及固定游标的事件快照缓存。PostgreSQL 继续保存审批和恢复记录，Redis 不可用时自动回退。
+
+```powershell
+docker compose -f compose.redis.yml up -d
+$env:CODEAGENT_REDIS_URL = 'redis://127.0.0.1:6379/0'
+```
+
+配置、缓存失效与实测见 [Redis 接入说明](docs/redis-acceleration-20261203.md)。18项专项通过；启用隔离数据库的完整248项为245通过、1个此前保留的窗口断言失败、2个符号链接条件跳过，页面3通过。未重新调用模型API。
+
 数据库初始化会按顺序执行 `sql/` 中尚未安装的迁移。升级已有数据库前应保留备份。本轮新增迁移为 009–013。
 
 ```powershell

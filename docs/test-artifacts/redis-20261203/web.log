@@ -1,0 +1,11 @@
+✔ snapshot and live events deduplicate text and close completed subscriptions (9.7678ms)
+✔ approvals restored from a snapshot target the exact operation (2.0844ms)
+✔ unconfirmed submissions retain their request ID across retries (2.5168ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 87.1219

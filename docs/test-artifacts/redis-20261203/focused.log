@@ -1,0 +1,27 @@
+test_connection_loss_falls_back_to_reconciliation_interval (test_redis_runtime.RealRedisTest.test_connection_loss_falls_back_to_reconciliation_interval) ... ok
+test_cross_client_notification_and_shared_vectors (test_redis_runtime.RealRedisTest.test_cross_client_notification_and_shared_vectors) ... ok
+test_unreachable_server_returns_promptly_without_losing_dense_results (test_redis_runtime.RealRedisTest.test_unreachable_server_returns_promptly_without_losing_dense_results) ... ok
+test_backend_is_optional_and_invalid_url_never_exposes_credentials (test_redis_runtime.RedisRuntimeTest.test_backend_is_optional_and_invalid_url_never_exposes_credentials) ... ok
+test_changed_memory_and_pending_state_cannot_reuse_stale_result (test_redis_runtime.RedisRuntimeTest.test_changed_memory_and_pending_state_cannot_reuse_stale_result) ... ok
+test_close_and_cancellation_release_waiters (test_redis_runtime.RedisRuntimeTest.test_close_and_cancellation_release_waiters) ... ok
+test_corrupt_snapshot_is_rebuilt_from_database (test_redis_runtime.RedisRuntimeTest.test_corrupt_snapshot_is_rebuilt_from_database) ... ok
+test_corrupt_vectors_and_wrong_dimensions_recover (test_redis_runtime.RedisRuntimeTest.test_corrupt_vectors_and_wrong_dimensions_recover) ... ok
+test_event_snapshot_cache_uses_watermark_and_never_caches_approvals (test_redis_runtime.RedisRuntimeTest.test_event_snapshot_cache_uses_watermark_and_never_caches_approvals) ... ok
+test_json_cache_is_bounded_and_invalid_data_is_a_miss (test_redis_runtime.RedisRuntimeTest.test_json_cache_is_bounded_and_invalid_data_is_a_miss) ... ok
+test_local_notification_cannot_be_lost_between_query_and_wait (test_redis_runtime.RedisRuntimeTest.test_local_notification_cannot_be_lost_between_query_and_wait) ... ok
+test_redis_outage_uses_sqlite_and_does_not_disable_dense_retrieval (test_redis_runtime.RedisRuntimeTest.test_redis_outage_uses_sqlite_and_does_not_disable_dense_retrieval) ... ok
+test_scope_model_content_and_ttl_isolate_shared_vectors (test_redis_runtime.RedisRuntimeTest.test_scope_model_content_and_ttl_isolate_shared_vectors) ... ok
+test_shared_document_and_query_hits_avoid_all_repeat_encoding (test_redis_runtime.RedisRuntimeTest.test_shared_document_and_query_hits_avoid_all_repeat_encoding) ... ok
+test_cached_snapshot_does_not_bypass_actor_authorization (test_redis_runtime.RedisWebIntegrationTest.test_cached_snapshot_does_not_bypass_actor_authorization) ... ok
+test_cancel_from_another_service_wakes_running_control (test_redis_runtime.RedisWebIntegrationTest.test_cancel_from_another_service_wakes_running_control) ... ok
+test_lost_redis_approval_notification_recovers_via_database_recheck (test_redis_runtime.RedisWebIntegrationTest.test_lost_redis_approval_notification_recovers_via_database_recheck) ... ok
+test_remote_approval_uses_committed_database_result_and_cached_snapshot (test_redis_runtime.RedisWebIntegrationTest.test_remote_approval_uses_committed_database_result_and_cached_snapshot) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 5.199s
+
+OK
+[PostgreSQL] 会话 183a1f8d-79bc-4646-bfa5-efc36f5b1217
+[PostgreSQL] 会话 4e185369-c665-49c4-b6ef-7f7e3c985ce3
+[PostgreSQL] 会话 807b0fdd-d4f8-4f34-8107-b0060f2abef9
+[PostgreSQL] 会话 596be6b0-29c9-4b00-a86e-6c47dccfce11

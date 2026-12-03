@@ -16,6 +16,7 @@ from uuid import UUID, uuid4
 from execution_runtime import BudgetExceeded, EVENT_WRITING, RunControl, RunStopped, running
 from memory_store import contains_secret
 from postgres_store import DatabaseError, PostgresJournal, connect
+from redis_runtime import WakeupHub, configured_backend
 
 
 TERMINAL = {"completed", "paused", "cancelled", "failed", "interrupted"}
@@ -41,14 +42,18 @@ class WebService:
         with connect(dsn) as db:
             db.require_schema(13)
             self.workspace_id, self.actor = db.register_workspace(self.workspace, organization, actor)
+        self.redis = configured_backend(["web", str(self.workspace_id), str(self.actor)])
+        self.wakeup = WakeupHub(self.redis)
         self.cancellation_monitor = Thread(target=self.watch_cancellations, daemon=True, name="web-cancellation")
         self.cancellation_monitor.start()
 
     def watch_cancellations(self):
-        while not self.stop.wait(0.1):
+        while not self.stop.is_set():
+            version = self.wakeup.stamp("cancellations")
             with self.lock:
                 controls = dict(self.controls)
             if not controls:
+                self.wakeup.wait("cancellations", version, 0.1, self.stop)
                 continue
             try:
                 with connect(self.dsn) as db:
@@ -58,7 +63,8 @@ class WebService:
                     controls[str(ident)].cancel.set()
             except DatabaseError:
                 # Execution still observes its time budget if storage is temporarily unavailable.
-                continue
+                pass
+            self.wakeup.wait("cancellations", version, self.wakeup.interval(0.1), self.stop)
 
     @contextmanager
     def team_scope(self, team, worker, job, control):
@@ -125,6 +131,7 @@ class WebService:
                                                  (session, request_id)).fetchone()
             if previous != hashed:
                 raise ValueError("request_id was already used for different content")
+        self.wakeup.notify("session:" + str(session))
         self.start(session)
         return {"run_id": str(run_id), "status": status}
 
@@ -138,6 +145,23 @@ class WebService:
             status = {"run.finished": event.get("status", "completed"), "run.paused": "paused", "run.cancelled": "cancelled"}.get(event["kind"])
             if status:
                 db.execute("UPDATE codeagent.web_runs SET status = %s WHERE id = %s", (status, run_id))
+        self.wakeup.notify("run:" + str(run_id))
+
+    def snapshot_events(self, db, run_id, high):
+        # Authorization and current watermark are always read from PostgreSQL first.
+        identity = [str(run_id), high]
+        cached = self.redis.get_json("event-snapshot", identity) if self.redis else None
+        if (isinstance(cached, list) and len(cached) == high
+                and all(isinstance(row, dict) and type(row.get("seq")) is int
+                        and row["seq"] == index and isinstance(row.get("data"), dict)
+                        for index, row in enumerate(cached, 1))):
+            return cached
+        rows = db.execute("SELECT seq, data FROM codeagent.web_events WHERE run_id = %s AND seq <= %s ORDER BY seq",
+                          (run_id, high)).fetchall()
+        events = [{"seq": number, "data": data} for number, data in rows]
+        if self.redis:
+            self.redis.set_json("event-snapshot", identity, events, ttl=60)
+        return events
 
     def snapshot(self, session_id):
         with connect(self.dsn) as db, db.transaction():
@@ -150,11 +174,11 @@ class WebService:
                               (session,)).fetchall()
             run_states = []
             for ident, status, seq, kind in runs:
-                events = db.execute("SELECT seq, data FROM codeagent.web_events WHERE run_id = %s AND seq <= %s ORDER BY seq", (ident, seq)).fetchall()
+                events = self.snapshot_events(db, ident, seq)
                 approvals = db.execute("SELECT id, tool, arguments FROM codeagent.web_approvals WHERE run_id = %s AND status = 'pending' ORDER BY created_at, id", (ident,)).fetchall()
                 run_states.append({"run_id": str(ident), "status": status, "cursor": seq, "kind": kind,
                                    "pending_approvals": [{"approval_id": str(a), "tool": tool, "arguments": arguments} for a, tool, arguments in approvals],
-                                   "events": [{"seq": number, "data": data} for number, data in events]})
+                                   "events": events})
             return {"session_id": str(session), "messages": [{"ref_id": ref, "seq": seq, "message": message} for ref, seq, message in history],
                     "runs": run_states}
 
@@ -168,6 +192,8 @@ class WebService:
             control = self.controls.get(str(run_id))
             if control:
                 control.cancel.set()
+        self.wakeup.notify("cancellations")
+        self.wakeup.notify("run:" + str(run_id))
         return {"cancel_requested": True}
 
     def approve(self, run_id, approval_id, approved):
@@ -180,6 +206,7 @@ class WebService:
                                 RETURNING id""", ("approved" if approved else "denied", UUID(approval_id), run[0], run[0])).fetchone()
             if row is None:
                 raise ValueError("Approval is no longer pending")
+        self.wakeup.notify("run:" + str(run_id))
         return {"accepted": True}
 
     def confirm(self, run_id, control, tool, arguments, workspace, **details):
@@ -193,13 +220,16 @@ class WebService:
                            "arguments": arguments, "workspace": str(workspace),
                            "target": str(details.get("target") or ""), "worker": details.get("worker")})
         try:
-            while not self.stop.wait(0.1):
+            while not self.stop.is_set():
+                version = self.wakeup.stamp("run:" + str(run_id))
                 control.check()
                 with connect(self.dsn) as db:
                     state = db.execute("SELECT status FROM codeagent.web_approvals WHERE id = %s", (identifier,)).fetchone()[0]
                 if state != "pending":
                     self.emit(run_id, {"kind": "approval.resolved", "approval_id": str(identifier), "status": state})
                     return state == "approved"
+                self.wakeup.wait("run:" + str(run_id), version,
+                                 min(self.wakeup.interval(0.1), max(0, control.remaining())), control.cancel)
             raise RunStopped("服务停止")
         finally:
             with connect(self.dsn) as db:
@@ -233,7 +263,8 @@ class WebService:
                         owner.execute("UPDATE codeagent.web_runs SET status = 'paused' WHERE id = %s AND status = 'running'", (current,))
                         with self.lock:
                             self.controls.pop(str(current), None)
-                    while not self.stop.wait(0.1):
+                    while not self.stop.is_set():
+                        version = self.wakeup.stamp("session:" + str(session))
                         with owner.transaction():
                             row = owner.execute("SELECT id, message, GREATEST(0, EXTRACT(EPOCH FROM (clock_timestamp() - created_at)) * 1000) FROM codeagent.web_runs WHERE session_id = %s AND status = 'queued' AND kind = 'foreground' ORDER BY created_at, id LIMIT 1 FOR UPDATE SKIP LOCKED",
                                                 (session,)).fetchone()
@@ -246,6 +277,7 @@ class WebService:
                                 self.executor(current, row[1], self)
                                 continue
                             return row[1]
+                        self.wakeup.wait("session:" + str(session), version, self.wakeup.interval(0.1), self.stop)
                     raise EOFError
 
                 def control_factory(control):
@@ -301,6 +333,7 @@ class WebService:
 
     def close(self):
         self.stop.set()
+        self.wakeup.close()
         with self.lock:
             for control in self.controls.values():
                 control.cancel.set()
@@ -382,6 +415,7 @@ def handler_for(service):
                 self.end_headers()
                 streaming = True
                 while not service.stop.is_set():
+                    version = service.wakeup.stamp("run:" + str(run[0]))
                     with connect(service.dsn) as db:
                         rows = db.execute("SELECT seq, data FROM codeagent.web_events WHERE run_id = %s AND seq > %s ORDER BY seq LIMIT 200", (run[0], after)).fetchall()
                         state, high = db.execute("SELECT status, event_seq FROM codeagent.web_runs WHERE id = %s", (run[0],)).fetchone()
@@ -394,7 +428,7 @@ def handler_for(service):
                     if not rows:
                         self.wfile.write(b": waiting\n\n")
                         self.wfile.flush()
-                        service.stop.wait(0.5)
+                        service.wakeup.wait("run:" + str(run[0]), version, service.wakeup.interval(0.5), service.stop)
             except (BrokenPipeError, ConnectionResetError):
                 pass
             except (ValueError, DatabaseError):

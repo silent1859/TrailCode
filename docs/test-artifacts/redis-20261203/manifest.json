@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-03",
+  "files": [
+    {
+      "path": "redis_runtime.py",
+      "sha256": "e4710e5b93addce6d825cc42053ca6f3475d77fef665564fd8d55c7f8fea1609",
+      "bytes": 5498
+    },
+    {
+      "path": "memory_retrieval.py",
+      "sha256": "49a7641c1aa4703e533b1bf57c64d657687386a4bf3f6e82ff8368abcf50d222",
+      "bytes": 15366
+    },
+    {
+      "path": "web_runtime.py",
+      "sha256": "94c3c2bcb572adc58ed0f4fbd502f9122943c8a400f084e64af614a357d61bee",
+      "bytes": 25819
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "096b15651371a48e8394ca497831194d1a64bb5f14951b081023333085dd271d",
+      "bytes": 43
+    },
+    {
+      "path": "compose.redis.yml",
+      "sha256": "f3ac59a8cf0029e542b078a1f36835f42e98d6b84360aa4693a9177e4ee8c1c1",
+      "bytes": 325
+    },
+    {
+      "path": "tests/test_redis_runtime.py",
+      "sha256": "43632bb4b61996eb2a1b247cf589e9cd3f83a191cd63ab048a30cd9e34751588",
+      "bytes": 16646
+    },
+    {
+      "path": "evals/redis_probe.py",
+      "sha256": "38813158006f2e3fefbfbceeb3b44e263cc8d5b59aa18e64c87833d8c374636c",
+      "bytes": 6053
+    },
+    {
+      "path": "docs/redis-acceleration-20261203.md",
+      "sha256": "05d04ca27a3b6f1ad04581effa8f0a48848b13a323261114d3f205b8ea6ede47",
+      "bytes": 7240
+    },
+    {
+      "path": "docs/test-artifacts/redis-20261203/focused.log",
+      "sha256": "57ebdf2b38814c970d17882eccf90310ccefc9d97517a9ca78d447cab5cec92e",
+      "bytes": 3327
+    },
+    {
+      "path": "docs/test-artifacts/redis-20261203/measurements.json",
+      "sha256": "55a4ed7dd1b883e68920b101fcf3adae2f0e21937f3f9ea2b8f497c1c38e22ab",
+      "bytes": 827
+    },
+    {
+      "path": "docs/test-artifacts/redis-20261203/offline.log",
+      "sha256": "a64462dff895e4813572e17e01d3b0b2457c446dad8c9c1a8fb70fafb3d983c0",
+      "bytes": 19076
+    },
+    {
+      "path": "docs/test-artifacts/redis-20261203/validation.json",
+      "sha256": "dc275fd75d86621eea50c1be98ca217d998e3d3d6aa953f0e71618765e94a4ad",
+      "bytes": 707
+    },
+    {
+      "path": "docs/test-artifacts/redis-20261203/web.log",
+      "sha256": "40942af1d62dcf493b7d4d689cdfb146c947ce924f15334894c219e8a6b31155",
+      "bytes": 369
+    }
+  ],
+  "note": "Exact local bytes; Git may normalize text line endings. Manifest excludes itself."
+}

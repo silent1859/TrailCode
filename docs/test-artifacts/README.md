@@ -4,6 +4,7 @@
 
 | 测试轮次 | 报告 | 指标 |
 | --- | --- | --- |
+| 2026-12-03 Redis通知与缓存 | [报告](../redis-acceleration-20261203.md) | [验证](redis-20261203/validation.json)、[测量](redis-20261203/measurements.json)、[完整日志](redis-20261203/offline.log)、[专项](redis-20261203/focused.log)、[哈希](redis-20261203/manifest.json) |
 | 2026-11-30全新输入100次API | [报告](../fresh-api-test-report-20261130.md) | [汇总](fresh-20261130/summary.json)、[离线分析](fresh-20261130/analysis.json)、[语义复核](fresh-20261130/semantic-review.json)、[模型输出](fresh-20261130/case-results.json)、[离线日志](fresh-20261130/offline.log)、[哈希](fresh-20261130/manifest.json) |
 | 2026-11-30Workflow逐项触发覆盖（零新增API） | [报告](../workflow-trigger-coverage.md) | [验证汇总](workflow-triggers-20261130/validation.json)、[回放](workflow-triggers-20261130/replay.json)、[最终日志](workflow-triggers-20261130/offline-final.log)、[长路径诊断](workflow-triggers-20261130/long-path-diagnostic.log) |
 | 2026-11-30后续连续分段机制（零新增API） | [报告](../pamu-style-summary-chunking.md) | [覆盖回放](pamu-chunking-20261130/coverage.json)、[验证汇总](pamu-chunking-20261130/validation.json)、[离线日志](pamu-chunking-20261130/offline.log) |

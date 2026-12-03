@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-03",
+  "redis_focused": {
+    "tests": 18,
+    "passed": 18,
+    "failed": 0,
+    "skipped": 0
+  },
+  "full": {
+    "tests": 248,
+    "passed": 245,
+    "failed": 1,
+    "skipped": 2,
+    "duration_seconds": 39.805,
+    "retained_failure": "test_context_window_and_pins_restore_from_durable_checkpoint",
+    "skips": "Two Windows symbolic-link tests"
+  },
+  "web": {
+    "tests": 3,
+    "passed": 3
+  },
+  "real_redis": true,
+  "real_postgres": true,
+  "containers": "Isolated containers removed after tests and probe",
+  "model_api_requests": 0,
+  "note": "Final focused and full runs include reconnection and warming of existing SQLite vectors into Redis."
+}

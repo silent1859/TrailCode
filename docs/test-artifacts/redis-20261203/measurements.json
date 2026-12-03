@@ -1,0 +1,31 @@
+{
+  "scope": "One isolated run; same authored fixture and counter encoder; no model API or actual BGE latency benchmark.",
+  "web_without_redis": {
+    "idle_window_seconds": 1.05,
+    "approval_reads_during_idle": 8,
+    "three_snapshot_event_reads": 3,
+    "approved": true,
+    "snapshot_unchanged": true
+  },
+  "web_with_redis": {
+    "idle_window_seconds": 1.05,
+    "approval_reads_during_idle": 2,
+    "three_snapshot_event_reads": 1,
+    "approved": true,
+    "snapshot_unchanged": true
+  },
+  "vectors_sqlite": {
+    "searches": 5,
+    "documents": 8,
+    "encoder_calls": 6,
+    "encoded_texts": 13,
+    "final_query_cache_hit": false
+  },
+  "vectors_redis": {
+    "searches": 5,
+    "documents": 8,
+    "encoder_calls": 2,
+    "encoded_texts": 9,
+    "final_query_cache_hit": true
+  }
+}
